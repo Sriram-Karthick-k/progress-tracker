@@ -74,7 +74,7 @@ export function TableOfContents({ headings }: { headings: Heading[] }) {
   return (
     <aside className="hidden w-60 shrink-0 xl:block">
       {/* sticky + capped to the viewport: the header stays put and only the list scrolls */}
-      <nav aria-label="On this page" className="sticky top-8 flex max-h-[calc(100vh-4rem)] flex-col">
+      <nav aria-label="On this page" className="sticky top-8 flex max-h-[calc(100vh-6.5rem)] flex-col">
         <div className="mb-3 flex shrink-0 items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-500">
           On this page
           <span className="tabular-nums normal-case tracking-normal">{Math.round(progress * 100)}%</span>

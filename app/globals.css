@@ -895,3 +895,12 @@ article[data-board] .md-body h2::before {
   background-color: rgb(250 204 21 / 0.75);
   color: #111827;
 }
+
+/* read aloud (components/notebook/ReadAloud.tsx): the sentence being spoken, and the word */
+::highlight(ra-sentence) {
+  background-color: rgb(99 102 241 / 0.2);
+}
+::highlight(ra-word) {
+  background-color: rgb(99 102 241 / 0.95);
+  color: #ffffff;
+}
