@@ -24,7 +24,8 @@ The patterns are the tools, and each note in `practice/` shows them applied to o
 | Problem | Type | Status | Note |
 |---|---|---|---|
 | Rate limiter | LLD | Requirements and design written. The review step is still open. | [Rate limiter](/notebook/system-design/practice/lld/rate-limiter) |
-| Order book | LLD | Problem posted. Requirements not asked yet. | [Order book](/notebook/system-design/practice/lld/order-book) |
+| Order book | LLD | In progress: requirements being gathered | [Order book](/notebook/system-design/practice/lld/order-book) |
+| Key-value store with expiry | LLD | Coded and tested (38 checks). The review step is open. | [Key-value store with expiry](/notebook/system-design/practice/lld/key-value-store) |
 | Train ticket booking | HLD | Done: scope, numbers, architecture, flows, API, data model and 16 decisions on one canvas | [Design a train ticket booking system](/notebook/system-design/practice/hld/train-ticket-booking) |
 | Train ticket booking | LLD | To do: classes, interfaces, patterns and concurrency for seat holds | Not written yet |
 
