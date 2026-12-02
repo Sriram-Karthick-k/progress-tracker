@@ -1773,6 +1773,150 @@
       "notes": "",
       "attempts": 0,
       "touched": 1795478952751
+    },
+    "p-lc1584": {
+      "status": "DONE",
+      "confidence": 0,
+      "revisit": false,
+      "notes": "",
+      "attempts": 0,
+      "touched": 1796228549000
+    },
+    "p-lc309": {
+      "status": "DONE",
+      "confidence": 0,
+      "revisit": false,
+      "notes": "",
+      "attempts": 0,
+      "touched": 1796172746000
+    },
+    "p-lc452": {
+      "status": "DONE",
+      "confidence": 0,
+      "revisit": false,
+      "notes": "",
+      "attempts": 0,
+      "touched": 1795848560000
+    },
+    "p-lc516": {
+      "status": "DONE",
+      "confidence": 0,
+      "revisit": false,
+      "notes": "",
+      "attempts": 0,
+      "touched": 1795621801000
+    },
+    "p-lc416": {
+      "status": "DONE",
+      "confidence": 0,
+      "revisit": false,
+      "notes": "",
+      "attempts": 0,
+      "touched": 1795568961000
+    },
+    "p-lc221": {
+      "status": "DONE",
+      "confidence": 0,
+      "revisit": false,
+      "notes": "",
+      "attempts": 0,
+      "touched": 1795566276000
+    },
+    "p-lc767": {
+      "status": "DONE",
+      "confidence": 0,
+      "revisit": false,
+      "notes": "",
+      "attempts": 0,
+      "touched": 1795484028000
+    },
+    "p-lc1094": {
+      "status": "DONE",
+      "confidence": 0,
+      "revisit": false,
+      "notes": "",
+      "attempts": 0,
+      "touched": 1795481737000
+    },
+    "p-lc860": {
+      "status": "DONE",
+      "confidence": 0,
+      "revisit": false,
+      "notes": "",
+      "attempts": 0,
+      "touched": 1795480514000
+    },
+    "p-lc621": {
+      "status": "DONE",
+      "confidence": 0,
+      "revisit": false,
+      "notes": "",
+      "attempts": 0,
+      "touched": 1795020692000
+    },
+    "p-lc134": {
+      "status": "DONE",
+      "confidence": 0,
+      "revisit": false,
+      "notes": "",
+      "attempts": 0,
+      "touched": 1795018725000
+    },
+    "p-lc1143": {
+      "status": "DONE",
+      "confidence": 0,
+      "revisit": false,
+      "notes": "",
+      "attempts": 0,
+      "touched": 1794961999000
+    },
+    "p-lc983": {
+      "status": "DONE",
+      "confidence": 0,
+      "revisit": false,
+      "notes": "",
+      "attempts": 0,
+      "touched": 1794935505000
+    },
+    "p-lc45": {
+      "status": "DONE",
+      "confidence": 0,
+      "revisit": false,
+      "notes": "",
+      "attempts": 0,
+      "touched": 1794925303000
+    },
+    "p-lc435": {
+      "status": "DONE",
+      "confidence": 0,
+      "revisit": false,
+      "notes": "",
+      "attempts": 0,
+      "touched": 1794853261000
+    },
+    "p-lc57": {
+      "status": "DONE",
+      "confidence": 0,
+      "revisit": false,
+      "notes": "",
+      "attempts": 0,
+      "touched": 1794849842000
+    },
+    "p-lc56": {
+      "status": "DONE",
+      "confidence": 0,
+      "revisit": false,
+      "notes": "",
+      "attempts": 0,
+      "touched": 1794848104000
+    },
+    "p-lc997": {
+      "status": "DONE",
+      "confidence": 0,
+      "revisit": false,
+      "notes": "",
+      "attempts": 0,
+      "touched": 1795798771000
     }
   },
   "activity": {
@@ -1820,13 +1964,18 @@
     "2026-09-15": 9,
     "2026-09-16": 4,
     "2026-11-09": 54,
-    "2026-11-16": 13,
-    "2026-11-17": 4,
-    "2026-11-24": 4
+    "2026-11-16": 16,
+    "2026-11-17": 6,
+    "2026-11-24": 7,
+    "2026-12-02": 2,
+    "2026-11-28": 1,
+    "2026-11-25": 3,
+    "2026-11-18": 3,
+    "2026-11-27": 1
   },
   "goal": 3,
   "customCards": [],
-  "lastRoute": "/problems?pattern=Dynamic+Programming+%E2%80%93+1D",
+  "lastRoute": "/problems",
   "scroll": {
     "/problems?pattern=Two+Pointers": 0,
     "/problems?pattern=Sliding%20Window": 0,
@@ -1879,6 +2028,226 @@
   },
   "events": [
     {
+      "id": "ev-1796229734166-itsz83",
+      "ts": 1796228549000,
+      "itemId": "p-lc1584",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1796229734167-7d1qbw",
+      "ts": 1796228549000,
+      "itemId": "p-lc1584",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1796229734177-x64fuu",
+      "ts": 1796172746000,
+      "itemId": "p-lc309",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1796229734177-8iaaj1",
+      "ts": 1796172746000,
+      "itemId": "p-lc309",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1796229734177-wvhmqe",
+      "ts": 1795848560000,
+      "itemId": "p-lc452",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1796229734177-j9ssl3",
+      "ts": 1795848560000,
+      "itemId": "p-lc452",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1796230842742-xrecxu",
+      "ts": 1795798771000,
+      "itemId": "p-lc997",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1796230842743-fm148v",
+      "ts": 1795798771000,
+      "itemId": "p-lc997",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1796229734177-l6330g",
+      "ts": 1795621801000,
+      "itemId": "p-lc516",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1796229734177-a2qlal",
+      "ts": 1795621801000,
+      "itemId": "p-lc516",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1796229734177-xzmr47",
+      "ts": 1795568961000,
+      "itemId": "p-lc416",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1796229734177-y2yu2i",
+      "ts": 1795568961000,
+      "itemId": "p-lc416",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1796229734177-icbzyo",
+      "ts": 1795566276000,
+      "itemId": "p-lc221",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1796229734177-p5a5pg",
+      "ts": 1795566276000,
+      "itemId": "p-lc221",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1796229734177-51kleg",
+      "ts": 1795484028000,
+      "itemId": "p-lc767",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1796229734177-1olngx",
+      "ts": 1795484028000,
+      "itemId": "p-lc767",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1796229734177-vp7a6g",
+      "ts": 1795481737000,
+      "itemId": "p-lc1094",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1796229734177-edai04",
+      "ts": 1795481737000,
+      "itemId": "p-lc1094",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1796229734177-9u3sny",
+      "ts": 1795480514000,
+      "itemId": "p-lc860",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1796229734177-6jodqk",
+      "ts": 1795480514000,
+      "itemId": "p-lc860",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
       "id": "ev-1795478952751-j28j8s",
       "ts": 1795478952751,
       "itemId": "p-lc91",
@@ -1923,6 +2292,94 @@
       }
     },
     {
+      "id": "ev-1796229734177-m0yiun",
+      "ts": 1795020692000,
+      "itemId": "p-lc621",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1796229734178-8dtwbg",
+      "ts": 1795020692000,
+      "itemId": "p-lc621",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1796229734178-ucqheb",
+      "ts": 1795018725000,
+      "itemId": "p-lc134",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1796229734178-fcmxec",
+      "ts": 1795018725000,
+      "itemId": "p-lc134",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1796229734178-5ms693",
+      "ts": 1794961999000,
+      "itemId": "p-lc1143",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1796229734178-76cth8",
+      "ts": 1794961999000,
+      "itemId": "p-lc1143",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1796229734178-7o2hq5",
+      "ts": 1794935505000,
+      "itemId": "p-lc983",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1796229734178-6j3vag",
+      "ts": 1794935505000,
+      "itemId": "p-lc983",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
       "id": "ev-1794927828837-76fu7s",
       "ts": 1794927828837,
       "itemId": "p-lc322",
@@ -1963,6 +2420,94 @@
         "confidence": {
           "from": 0,
           "to": 4
+        }
+      }
+    },
+    {
+      "id": "ev-1796229734178-ep124w",
+      "ts": 1794925303000,
+      "itemId": "p-lc45",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1796229734178-cc923c",
+      "ts": 1794925303000,
+      "itemId": "p-lc45",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1796229734178-935clq",
+      "ts": 1794853261000,
+      "itemId": "p-lc435",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1796229734179-tol1xf",
+      "ts": 1794853261000,
+      "itemId": "p-lc435",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1796229734179-kvwaus",
+      "ts": 1794849842000,
+      "itemId": "p-lc57",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1796229734179-2396s2",
+      "ts": 1794849842000,
+      "itemId": "p-lc57",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1796229734179-j6luel",
+      "ts": 1794848104000,
+      "itemId": "p-lc56",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1796229734179-nj0l5l",
+      "ts": 1794848104000,
+      "itemId": "p-lc56",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
         }
       }
     },
@@ -5881,402 +6426,11 @@
           "to": true
         }
       }
-    },
-    {
-      "id": "ev-1786871255132-h8p3ud",
-      "ts": 1786871255132,
-      "itemId": "p-lc235",
-      "changes": {
-        "status": {
-          "from": "LEARNING",
-          "to": "DONE"
-        }
-      }
-    },
-    {
-      "id": "ev-1786871254975-xpmfy1",
-      "ts": 1786871254975,
-      "itemId": "p-lc235",
-      "changes": {
-        "status": {
-          "from": "ATTEMPTED",
-          "to": "LEARNING"
-        }
-      }
-    },
-    {
-      "id": "ev-1786871254796-79xsxm",
-      "ts": 1786871254796,
-      "itemId": "p-lc235",
-      "changes": {
-        "status": {
-          "from": "TODO",
-          "to": "ATTEMPTED"
-        }
-      }
-    },
-    {
-      "id": "ev-1786871254445-8y0zpo",
-      "ts": 1786871254445,
-      "itemId": "p-lc235",
-      "changes": {
-        "confidence": {
-          "from": 0,
-          "to": 5
-        }
-      }
-    },
-    {
-      "id": "ev-1786870925183-fwpza9",
-      "ts": 1786870925183,
-      "itemId": "p-lc98",
-      "changes": {
-        "revisit": {
-          "from": false,
-          "to": true
-        }
-      }
-    },
-    {
-      "id": "ev-1786870924740-ihmiiv",
-      "ts": 1786870924740,
-      "itemId": "p-lc98",
-      "changes": {
-        "status": {
-          "from": "LEARNING",
-          "to": "DONE"
-        }
-      }
-    },
-    {
-      "id": "ev-1786870924135-kxfr7t",
-      "ts": 1786870924135,
-      "itemId": "p-lc98",
-      "changes": {
-        "status": {
-          "from": "ATTEMPTED",
-          "to": "LEARNING"
-        }
-      }
-    },
-    {
-      "id": "ev-1786870923714-3817ta",
-      "ts": 1786870923714,
-      "itemId": "p-lc98",
-      "changes": {
-        "status": {
-          "from": "TODO",
-          "to": "ATTEMPTED"
-        }
-      }
-    },
-    {
-      "id": "ev-1786870923347-qvzeok",
-      "ts": 1786870923347,
-      "itemId": "p-lc98",
-      "changes": {
-        "confidence": {
-          "from": 0,
-          "to": 4
-        }
-      }
-    },
-    {
-      "id": "ev-1786870406042-f32ek8",
-      "ts": 1786870406042,
-      "itemId": "p-lc236",
-      "changes": {
-        "revisit": {
-          "from": false,
-          "to": true
-        }
-      }
-    },
-    {
-      "id": "ev-1786870405614-ceyv8r",
-      "ts": 1786870405614,
-      "itemId": "p-lc236",
-      "changes": {
-        "status": {
-          "from": "LEARNING",
-          "to": "DONE"
-        }
-      }
-    },
-    {
-      "id": "ev-1786870405447-hllu3j",
-      "ts": 1786870405447,
-      "itemId": "p-lc236",
-      "changes": {
-        "status": {
-          "from": "ATTEMPTED",
-          "to": "LEARNING"
-        }
-      }
-    },
-    {
-      "id": "ev-1786870405236-ixcho3",
-      "ts": 1786870405236,
-      "itemId": "p-lc236",
-      "changes": {
-        "status": {
-          "from": "TODO",
-          "to": "ATTEMPTED"
-        }
-      }
-    },
-    {
-      "id": "ev-1786870403657-fe75ez",
-      "ts": 1786870403657,
-      "itemId": "p-lc236",
-      "changes": {
-        "confidence": {
-          "from": 0,
-          "to": 4
-        }
-      }
-    },
-    {
-      "id": "ev-1786868588257-y8de87",
-      "ts": 1786868588257,
-      "itemId": "p-lc1448",
-      "changes": {
-        "revisit": {
-          "from": false,
-          "to": true
-        }
-      }
-    },
-    {
-      "id": "ev-1786868587692-7zyqm6",
-      "ts": 1786868587692,
-      "itemId": "p-lc1448",
-      "changes": {
-        "status": {
-          "from": "LEARNING",
-          "to": "DONE"
-        }
-      }
-    },
-    {
-      "id": "ev-1786868587535-0p1icu",
-      "ts": 1786868587535,
-      "itemId": "p-lc1448",
-      "changes": {
-        "status": {
-          "from": "ATTEMPTED",
-          "to": "LEARNING"
-        }
-      }
-    },
-    {
-      "id": "ev-1786868587334-xy6lof",
-      "ts": 1786868587334,
-      "itemId": "p-lc1448",
-      "changes": {
-        "status": {
-          "from": "TODO",
-          "to": "ATTEMPTED"
-        }
-      }
-    },
-    {
-      "id": "ev-1786868586735-olwklm",
-      "ts": 1786868586735,
-      "itemId": "p-lc1448",
-      "changes": {
-        "confidence": {
-          "from": 0,
-          "to": 5
-        }
-      }
-    },
-    {
-      "id": "ev-1786803315778-ggs81k",
-      "ts": 1786803315778,
-      "itemId": "p-lc113",
-      "changes": {
-        "revisit": {
-          "from": false,
-          "to": true
-        }
-      }
-    },
-    {
-      "id": "ev-1786803315315-cnbe0r",
-      "ts": 1786803315315,
-      "itemId": "p-lc113",
-      "changes": {
-        "status": {
-          "from": "LEARNING",
-          "to": "DONE"
-        }
-      }
-    },
-    {
-      "id": "ev-1786803315164-vwggj4",
-      "ts": 1786803315164,
-      "itemId": "p-lc113",
-      "changes": {
-        "status": {
-          "from": "ATTEMPTED",
-          "to": "LEARNING"
-        }
-      }
-    },
-    {
-      "id": "ev-1786803314963-rt4mq4",
-      "ts": 1786803314963,
-      "itemId": "p-lc113",
-      "changes": {
-        "status": {
-          "from": "TODO",
-          "to": "ATTEMPTED"
-        }
-      }
-    },
-    {
-      "id": "ev-1786803313936-jxu8um",
-      "ts": 1786803313936,
-      "itemId": "p-lc113",
-      "changes": {
-        "confidence": {
-          "from": 0,
-          "to": 5
-        }
-      }
-    },
-    {
-      "id": "ev-1786801233011-dyrpxs",
-      "ts": 1786801233011,
-      "itemId": "p-lc112",
-      "changes": {
-        "revisit": {
-          "from": false,
-          "to": true
-        }
-      }
-    },
-    {
-      "id": "ev-1786801232530-saxvel",
-      "ts": 1786801232530,
-      "itemId": "p-lc112",
-      "changes": {
-        "status": {
-          "from": "LEARNING",
-          "to": "DONE"
-        }
-      }
-    },
-    {
-      "id": "ev-1786801231869-zu0ed5",
-      "ts": 1786801231869,
-      "itemId": "p-lc112",
-      "changes": {
-        "status": {
-          "from": "ATTEMPTED",
-          "to": "LEARNING"
-        }
-      }
-    },
-    {
-      "id": "ev-1786801231688-y8p9q2",
-      "ts": 1786801231688,
-      "itemId": "p-lc112",
-      "changes": {
-        "status": {
-          "from": "TODO",
-          "to": "ATTEMPTED"
-        }
-      }
-    },
-    {
-      "id": "ev-1786801230992-oebt8d",
-      "ts": 1786801230992,
-      "itemId": "p-lc112",
-      "changes": {
-        "confidence": {
-          "from": 0,
-          "to": 4
-        }
-      }
-    },
-    {
-      "id": "ev-1786801228505-i3gxiq",
-      "ts": 1786801228505,
-      "itemId": "p-lc572",
-      "changes": {
-        "status": {
-          "from": "LEARNING",
-          "to": "DONE"
-        }
-      }
-    },
-    {
-      "id": "ev-1786801228343-m0kkke",
-      "ts": 1786801228343,
-      "itemId": "p-lc572",
-      "changes": {
-        "status": {
-          "from": "ATTEMPTED",
-          "to": "LEARNING"
-        }
-      }
-    },
-    {
-      "id": "ev-1786801228161-v7c15w",
-      "ts": 1786801228161,
-      "itemId": "p-lc572",
-      "changes": {
-        "status": {
-          "from": "TODO",
-          "to": "ATTEMPTED"
-        }
-      }
-    },
-    {
-      "id": "ev-1786801227555-7hsi66",
-      "ts": 1786801227555,
-      "itemId": "p-lc572",
-      "changes": {
-        "confidence": {
-          "from": 0,
-          "to": 5
-        }
-      }
-    },
-    {
-      "id": "ev-1786801224902-ydhgua",
-      "ts": 1786801224902,
-      "itemId": "p-lc101",
-      "changes": {
-        "status": {
-          "from": "LEARNING",
-          "to": "DONE"
-        }
-      }
-    },
-    {
-      "id": "ev-1786801224731-efrxfd",
-      "ts": 1786801224731,
-      "itemId": "p-lc101",
-      "changes": {
-        "status": {
-          "from": "ATTEMPTED",
-          "to": "LEARNING"
-        }
-      }
-    },
-    {
-      "id": "ev-1786801224520-orqn8f",
-      "ts": 1786801224520,
-      "itemId": "p-lc101",
-      "changes": {
-        "status": {
-          "from": "TODO",
-          "to": "ATTEMPTED"
-        }
-      }
     }
-  ]
+  ],
+  "leetcode": {
+    "username": "user6175a",
+    "lastSync": 1796232438472,
+    "lastAdded": 0
+  }
 }

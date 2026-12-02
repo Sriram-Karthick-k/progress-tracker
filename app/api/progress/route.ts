@@ -13,7 +13,19 @@ const EDITABLE = process.env.NEXT_PUBLIC_NOTES_READONLY !== "1";
 // GET must not be prerendered at build time — it reads the live file.
 export const dynamic = "force-dynamic";
 
-const EMPTY = { progress: {}, activity: {}, goal: null, customCards: [], lastRoute: null, scroll: {}, events: [] };
+const EMPTY = { progress: {}, activity: {}, goal: null, customCards: [], lastRoute: null, scroll: {}, events: [], leetcode: null };
+
+// { username, lastSync, lastAdded } or null; the username is checked the same way /api/leetcode checks it
+function cleanLeetCode(v: unknown) {
+  if (!v || typeof v !== "object") return null;
+  const o = v as Record<string, unknown>;
+  if (typeof o.username !== "string" || !/^[A-Za-z0-9_-]{1,40}$/.test(o.username)) return null;
+  return {
+    username: o.username,
+    lastSync: typeof o.lastSync === "number" ? o.lastSync : 0,
+    lastAdded: typeof o.lastAdded === "number" ? o.lastAdded : 0,
+  };
+}
 
 type Saved = { progress?: object; activity?: object; events?: unknown[]; customCards?: unknown[] };
 
@@ -54,6 +66,7 @@ export async function POST(req: NextRequest) {
     lastRoute: typeof body.lastRoute === "string" ? body.lastRoute : null,
     scroll: typeof body.scroll === "object" && body.scroll !== null ? body.scroll : {},
     events: Array.isArray(body.events) ? body.events : [],
+    leetcode: cleanLeetCode(body.leetcode),
   };
   // A page that failed to load your data (or a stale tab) holds a blank store.
   // Refuse to let it replace a file that has real progress in it.

@@ -15,6 +15,7 @@ import {
   Database,
   Brain,
   History,
+  Trophy,
   PanelLeftClose,
   Search as SearchIcon,
   type LucideIcon,
@@ -157,6 +158,7 @@ export function Sidebar({
 
       {heading("DSA")}
       {link("/problems", "Problems", ListChecks, lcPct, path === "/problems")}
+      {link("/contest", "Contests", Trophy, null, path === "/contest" || path.startsWith("/contest/"))}
       {link("/topics/ds-algo", "Data Structures", Boxes, dsAlgoPct, path === "/topics/ds-algo")}
 
       {heading("Topics")}

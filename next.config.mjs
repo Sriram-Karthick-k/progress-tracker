@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Tests can build and serve somewhere else (NEXT_DIST_DIR=.next/test) without touching the real build.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   reactStrictMode: true,
   // No SQLite, no Prisma. Progress lives in localStorage; notes live as markdown
   // files. The /api/notes route (writes note files) is enabled only in "local"

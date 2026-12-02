@@ -7,6 +7,7 @@ import { AppShell } from "@/components/AppShell";
 import { CommandPalette } from "@/components/CommandPalette";
 import { NoteEditorHost } from "@/components/notebook/NoteEditorHost";
 import { AutoSync } from "@/components/notebook/AutoSync";
+import { LeetCodeSync } from "@/components/LeetCodeSync";
 import { RouteResume } from "@/components/RouteResume";
 
 export const metadata: Metadata = {
@@ -34,6 +35,7 @@ export default function RootLayout({
             <CommandPalette />
             <NoteEditorHost />
             <AutoSync />
+            <LeetCodeSync />
           </ProgressProvider>
         </ThemeProvider>
       </body>

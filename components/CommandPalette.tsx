@@ -33,6 +33,7 @@ function buildIndex(): Hit[] {
     { title: "Roadmaps", href: "/roadmap" },
     { title: "Bookmarks", href: "/notes" },
     { title: "LeetCode Problems", href: "/problems" },
+    { title: "Contests", href: "/contest" },
     { title: "SQL Practice", href: "/sql-practice" },
     { title: "Topics", href: "/topics" },
   ].forEach((p) => hits.push({ group: "Pages", title: p.title, sub: "go to page", href: p.href }));

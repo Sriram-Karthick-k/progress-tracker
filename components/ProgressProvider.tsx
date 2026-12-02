@@ -23,7 +23,8 @@ type Ctx = {
   ready: boolean;
   map: ProgressMap;
   get: (id: string) => Progress;
-  update: (id: string, patch: Partial<Progress>) => void;
+  /** `at` (epoch ms) backdates the change, e.g. to when a LeetCode submission was made. */
+  update: (id: string, patch: Partial<Progress>, at?: number) => void;
   replaceAll: (map: ProgressMap) => void;
 };
 
@@ -53,10 +54,10 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
-  const update = useCallback((id: string, patch: Partial<Progress>) => {
+  const update = useCallback((id: string, patch: Partial<Progress>, at?: number) => {
     setMap((prev) => {
       const before: Progress = { ...DEFAULT_PROGRESS, ...(prev[id] || {}) };
-      const stamped = { ...patch, touched: Date.now() };
+      const stamped = { ...patch, touched: at ?? Date.now() };
       const merged: Progress = { ...before, ...stamped };
       const next = { ...prev, [id]: merged };
       persist(next, id, stamped);
@@ -73,11 +74,11 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       if (patch.revisit !== undefined && patch.revisit !== before.revisit) {
         changes.revisit = { from: before.revisit, to: patch.revisit };
       }
-      if (Object.keys(changes).length) recordEvent(id, changes);
+      if (Object.keys(changes).length) recordEvent(id, changes, at);
 
       return next;
     });
-    recordActivity();
+    recordActivity(at);
   }, []);
 
   const replaceAll = useCallback((incoming: ProgressMap) => {

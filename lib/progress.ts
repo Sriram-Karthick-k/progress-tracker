@@ -38,7 +38,11 @@ type Store = {
   scroll: Record<string, number>;
   /** Chronological log of real changes (newest first), capped — see recordEvent. */
   events: ActivityEvent[];
+  /** The LeetCode account to read solved problems from (see components/LeetCodeSync.tsx). */
+  leetcode: LeetCodeLink | null;
 };
+
+export type LeetCodeLink = { username: string; lastSync: number; lastAdded: number };
 
 export const DEFAULT_PROGRESS: Progress = {
   status: "TODO",
@@ -56,7 +60,7 @@ export const DEFAULT_PROGRESS: Progress = {
 // once per page load, and debounce-saves the whole store after every change.
 // ---------------------------------------------------------------------------
 
-const EMPTY: Store = { progress: {}, activity: {}, goal: null, customCards: [], lastRoute: null, scroll: {}, events: [] };
+const EMPTY: Store = { progress: {}, activity: {}, goal: null, customCards: [], lastRoute: null, scroll: {}, events: [], leetcode: null };
 const MAX_EVENTS = 400; // caps content/progress.json growth; oldest events drop off
 
 let store: Store = { ...EMPTY };
@@ -173,6 +177,7 @@ function mergeLegacy(server: Store, legacy: Partial<Store>): Store {
     lastRoute: server.lastRoute,
     scroll: server.scroll,
     events: server.events,
+    leetcode: server.leetcode,
   };
 }
 
@@ -255,9 +260,10 @@ export function loadActivity(): ActivityMap {
   return store.activity;
 }
 
-export function recordActivity() {
+/** `at` (epoch ms) backdates the entry, e.g. to the day a LeetCode submission was made. */
+export function recordActivity(at?: number) {
   if (typeof window === "undefined") return;
-  const key = new Date().toISOString().slice(0, 10);
+  const key = new Date(at ?? Date.now()).toISOString().slice(0, 10);
   store.activity = { ...store.activity, [key]: (store.activity[key] ?? 0) + 1 };
   scheduleSave();
   window.dispatchEvent(new Event("prep-activity"));
@@ -270,18 +276,32 @@ export function loadEvents(): ActivityEvent[] {
 }
 
 /** Append one entry to the activity log. `changes` must be non-empty. */
-export function recordEvent(itemId: string, changes: ActivityEvent["changes"]) {
+export function recordEvent(itemId: string, changes: ActivityEvent["changes"], at?: number) {
   if (typeof window === "undefined") return;
   if (Object.keys(changes).length === 0) return;
+  const ts = at ?? Date.now();
   const ev: ActivityEvent = {
     id: `ev-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-    ts: Date.now(),
+    ts,
     itemId,
     changes,
   };
-  store.events = [ev, ...store.events].slice(0, MAX_EVENTS);
+  // newest first; a backdated entry goes to its place in time, not to the top
+  store.events = (at ? [...store.events, ev].sort((a, b) => b.ts - a.ts) : [ev, ...store.events]).slice(0, MAX_EVENTS);
   scheduleSave();
   window.dispatchEvent(new Event("prep-activity"));
+}
+
+/* ---- LeetCode link ---- */
+
+export function getLeetCode(): LeetCodeLink | null {
+  return store.leetcode;
+}
+
+export function setLeetCode(link: LeetCodeLink | null) {
+  store.leetcode = link;
+  scheduleSave();
+  window.dispatchEvent(new Event("prep-leetcode"));
 }
 
 /* ---- daily goal (streak card) ---- */

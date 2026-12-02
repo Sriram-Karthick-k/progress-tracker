@@ -5,19 +5,23 @@ import Link from "next/link";
 import { GitBranch, Boxes } from "lucide-react";
 import { PageHeader } from "@/components/ui";
 import { ProblemsClient } from "@/components/ProblemsClient";
+import { LeetCodeStatus } from "@/components/LeetCodeSync";
 import { PROBLEMS } from "@/lib/seed-data";
 import { useProgress } from "@/components/ProgressProvider";
+import { useContestProblems } from "@/components/useContestProblems";
 
 export default function ProblemsPage() {
   const { get } = useProgress();
-  const solved = PROBLEMS.filter((p) => get(p.id).status === "DONE").length;
+  const { extras } = useContestProblems(); // contest problems that are not built in are part of the list too
+  const all = [...PROBLEMS, ...extras];
+  const solved = all.filter((p) => get(p.id).status === "DONE").length;
 
   return (
     <div className="px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
       <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
         <PageHeader
           title="LeetCode Problems"
-          subtitle={`${solved} of ${PROBLEMS.length} solved · filter by company, pattern, difficulty or status.`}
+          subtitle={`${solved} of ${all.length} solved · filter by company, pattern, difficulty or status.`}
         />
         <div className="flex gap-2">
           <Link
@@ -34,6 +38,7 @@ export default function ProblemsPage() {
           </Link>
         </div>
       </div>
+      <LeetCodeStatus />
       {/* Suspense: useSearchParams() requires a boundary during static prerender */}
       <Suspense>
         <ProblemsClient />

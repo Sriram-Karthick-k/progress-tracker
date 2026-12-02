@@ -31,7 +31,7 @@ If requirements or design run long, the tests are cut down, not the code.
 - [x] **2** Entities and owners listed, with an interface only where a rule can change
 - [x] **3** Core code runs
 - [x] **4** `Main` shows the happy path, two edge cases and one concurrency check
-- [ ] **5** Review done, and a new requirement tried
+- [x] **5** Review done, and a new requirement tried
 
 ## Requirements gathered
 
@@ -143,6 +143,33 @@ The engine holds two structures. The map `store` (key to value) holds the data. 
 
 ## What the new requirement changed
 
-_Filled in during the review._
+The new requirement, given at the review:
+
+> The store holds at most N entries. When it is full and a new key is added, the least recently used entry is dropped. A read counts as a use.
+
+This is a design analysis of how much changes. It was not coded.
+
+| Class | Changes? | Why |
+|---|---|---|
+| `Key`, `Value`, `ExpiryEntry`, `KeyNotFoundException` | No | None of them knows about capacity |
+| `KeyStoreEngine` | Yes | It needs a `maxEntries` argument in the constructor, an eviction step in `add`, and a way to remember the order of use |
+| `cleanerLoop` and `purgeExpired` | No | An evicted key leaves a stale `ExpiryEntry` in the queue, and the stale check already ignores an entry whose key is gone or has another expiry |
+| `Main` | Add tests | The oldest entry is evicted, a read protects an entry, and the cap holds when many threads add at once |
+
+The hard part is `get`. Until now a read changed nothing, so a `ConcurrentHashMap` was enough and reads ran in parallel. With LRU, a read changes the order of use, so a read is a write.
+
+| Option | How | Trade-off |
+|---|---|---|
+| `LinkedHashMap` in access order, behind one lock | Every operation takes the lock, and `removeEldestEntry` evicts | Simple and correct for a 45-minute round, but reads no longer run in parallel. A read-write lock does not help, because reads write |
+| Keep the `ConcurrentHashMap` and add a second structure for the order | A concurrent list or queue of keys, updated on every read | Many moving parts, and the map and the order structure must stay in step |
+| Approximate LRU, or a library such as Caffeine | Sampling or a CLOCK algorithm | Cheap reads, but the eviction is not exactly the least recently used |
+
+Questions to put to the interviewer: Is an expired entry evicted before a live one? Does `update` count as a use? Does a `get` of a missing key count?
+
+One trade-off to state: the stale queue entries of evicted keys stay until their original time, so with long TTLs the queue can hold more entries than the map.
+
+What the session showed:
+- The speculative `KeyStoreOptions.size` field of the first diagram was dropped because no requirement asked for it. This new requirement is the first time a size is needed, and it costs one constructor argument, so leaving it out was right.
+- A design where a rule has its own interface or its own check (the stale check) absorbed the new requirement with no change in the cleaner.
 
 **Related:** [System design practice: the map](/notebook/system-design/practice/overview) · [LLD cheatsheet](/notebook/system-design/practice/lld/cheatsheet) · [LLD session 1: Rate limiter](/notebook/system-design/practice/lld/rate-limiter)

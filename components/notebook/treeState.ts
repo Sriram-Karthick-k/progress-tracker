@@ -64,6 +64,12 @@ export function setFolderOpen(folder: string, open: boolean) {
   if (state[folder] !== open) commit({ ...state, [folder]: open });
 }
 
+/** Close every folder in `folders` (all of them, so none falls back to "open because it holds the current note"). */
+export function collapseAll(folders: string[]) {
+  load();
+  commit(Object.fromEntries(folders.map((f) => [f, false])));
+}
+
 /** Open every folder on the way to the note being read, so it is never hidden inside a collapsed folder. */
 export function revealNote(active: string) {
   load();

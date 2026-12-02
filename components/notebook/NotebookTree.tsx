@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ChevronRight,
+  ChevronsDownUp,
   FileText,
   Folder,
   FolderOpen,
@@ -15,12 +16,16 @@ import {
   Lock,
 } from "lucide-react";
 import type { NoteNode } from "@/lib/notes";
-import { isLocked, LOCKED_MESSAGE } from "@/lib/noteLock";
+import { containsLocked, isLocked, LOCKED_MESSAGE } from "@/lib/noteLock";
 import { noteApi, openNoteEditor, cleanPath } from "@/components/notebook/noteClient";
 import { NOTES_EDITABLE as EDITABLE } from "@/components/notebook/editable";
-import { revealNote, setFolderOpen, useFolderOpen } from "@/components/notebook/treeState";
+import { collapseAll, revealNote, setFolderOpen, useFolderOpen } from "@/components/notebook/treeState";
 
 const noteHref = (slug: string[]) => "/notebook/" + slug.join("/");
+
+// every folder in the tree as "a", "a/b", ... (what the collapse-all button closes)
+const folderIds = (nodes: NoteNode[]): string[] =>
+  nodes.flatMap((n) => (n.type === "folder" ? [n.slug.join("/"), ...folderIds(n.children)] : []));
 
 type MenuState = { node: NoteNode; x: number; y: number } | null;
 type Dialog =
@@ -195,6 +200,9 @@ export function NotebookTree({ tree, active, trailing }: { tree: NoteNode[]; act
       {/* header + root create actions */}
       <div className="mb-2 flex items-center gap-1 px-1">
         <span className="mr-auto text-[10px] font-bold uppercase tracking-wider text-slate-600">Notebook</span>
+        <button onClick={() => collapseAll(folderIds(tree))} title="Collapse all folders" aria-label="Collapse all folders" className="grid h-7 w-7 place-items-center rounded-md text-slate-500 transition hover:text-white">
+          <ChevronsDownUp size={15} />
+        </button>
         {EDITABLE && (
           <>
             <button onClick={() => openDialog({ kind: "newFile", parent: [] })} title="New note" aria-label="New note" className="grid h-7 w-7 place-items-center rounded-md text-slate-500 transition hover:text-white">
@@ -231,10 +239,15 @@ export function NotebookTree({ tree, active, trailing }: { tree: NoteNode[]; act
               <button className={menuItem} onClick={() => openDialog({ kind: "newFolder", parent: menu.node.slug })}>
                 <FolderPlus size={14} /> New nested folder
               </button>
-              <div className="my-1 border-t border-white/10" />
-              <button className={`${menuItem} text-rose-300 hover:text-rose-200`} onClick={() => openDialog({ kind: "deleteFolder", slug: menu.node.slug })}>
-                <Trash2 size={14} /> Delete folder
-              </button>
+              {/* a folder that holds a locked note (lib/noteLock.ts) cannot be deleted */}
+              {!containsLocked(menu.node.slug) && (
+                <>
+                  <div className="my-1 border-t border-white/10" />
+                  <button className={`${menuItem} text-rose-300 hover:text-rose-200`} onClick={() => openDialog({ kind: "deleteFolder", slug: menu.node.slug })}>
+                    <Trash2 size={14} /> Delete folder
+                  </button>
+                </>
+              )}
             </>
           ) : (
             <>
