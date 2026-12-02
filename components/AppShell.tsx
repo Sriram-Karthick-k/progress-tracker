@@ -8,10 +8,14 @@ import { Sidebar } from "@/components/Sidebar";
 const isDesktop = () => typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches;
 
 // App frame: collapsible sidebar on desktop, slide-in drawer + top bar on mobile.
+// Inside the Notebook this sidebar steps aside: the Notebook's own sidebar (NotebookShell) uses the same
+// look, shows the note tree, and swaps to the app menu with one click, so there is only ever one sidebar.
 export function AppShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false); // mobile drawer
-  const [collapsed, setCollapsed] = useState(false); // desktop hidden
+  const [userCollapsed, setCollapsed] = useState(false); // desktop hidden (the user's own choice)
   const path = usePathname();
+  const inNotebook = path === "/notebook" || path.startsWith("/notebook/");
+  const collapsed = userCollapsed || inNotebook;
 
   useEffect(() => setOpen(false), [path]);
 
@@ -45,12 +49,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <Sidebar mobileOpen={open} collapsed={collapsed} onNavigate={() => setOpen(false)} onHide={hideSidebar} />
 
-      {/* desktop reopen button — only when collapsed */}
+      {/* desktop reopen button — only when the user collapsed the sidebar (the Notebook has its own sidebar) */}
       <button
         onClick={() => setCollapsedPersist(false)}
         aria-label="Show sidebar"
         className={`fixed left-3 top-3 z-40 hidden h-9 w-9 place-items-center rounded-lg border border-white/10 bg-slate-950/80 text-slate-300 backdrop-blur transition hover:text-white ${
-          collapsed ? "lg:grid" : "lg:hidden"
+          userCollapsed && !inNotebook ? "lg:grid" : "lg:hidden"
         }`}
       >
         <PanelLeft size={18} />
@@ -58,7 +62,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* when collapsed, reserve a left gutter on desktop so the floating reopen
           button never overlaps page content */}
-      <div className={`flex min-w-0 flex-1 flex-col ${collapsed ? "lg:pl-14" : ""}`}>
+      <div className={`flex min-w-0 flex-1 flex-col ${userCollapsed && !inNotebook ? "lg:pl-14" : ""}`}>
         {/* mobile top bar */}
         <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-white/10 bg-slate-950/70 px-4 py-2.5 backdrop-blur lg:hidden">
           <button

@@ -56,8 +56,8 @@ function NoteItem({ node, active, depth, onMenu }: { node: Extract<NoteNode, { t
         aria-current={on ? "page" : undefined}
         onContextMenu={(e) => { e.preventDefault(); if (!locked) onMenu(node, e.clientX, e.clientY); }}
         style={{ paddingLeft: 8 + depth * 14 }}
-        className={`flex min-w-0 flex-1 items-center gap-2 rounded-lg py-1.5 pr-7 text-sm transition ${
-          on ? "bg-indigo-500/15 font-medium text-white" : "text-slate-400 hover:bg-white/[0.03] hover:text-slate-200"
+        className={`flex min-w-0 flex-1 items-center gap-2 rounded-lg border py-1.5 pr-7 text-sm transition ${
+          on ? "border-white/10 bg-white/[0.06] font-medium text-white" : "border-transparent text-slate-400 hover:bg-white/[0.03] hover:text-slate-200"
         }`}
       >
         <FileText size={14} className="shrink-0 opacity-70" />
