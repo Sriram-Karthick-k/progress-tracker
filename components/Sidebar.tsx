@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -27,7 +26,7 @@ import { weightedPct } from "@/lib/status";
 import { roundStatuses } from "@/lib/progress";
 import { useProgress } from "./ProgressProvider";
 import { ThemeToggle } from "./ThemeToggle";
-import { SyncButton } from "./notebook/SyncButton";
+import { SyncButton, timeAgo, useNotesSync } from "./notebook/SyncButton";
 import { NOTES_EDITABLE } from "./notebook/editable";
 import { domainIcon } from "./learn/domainIcons";
 
@@ -152,62 +151,39 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-/** Notes sync, theme and the progress note at the bottom of the sidebar. */
+/** One card at the bottom of the sidebar: when the notes last synced (with the sync button) and the theme. */
 export function SidebarFooter() {
-  const [lastSyncTs, setLastSyncTs] = useState<number | null | undefined>(undefined); // undefined = not fetched yet
-  const [, forceTick] = useState(0); // re-render every minute so "X ago" stays fresh
+  const { lastSyncTs, syncing, message, failed, sync } = useNotesSync();
 
-  useEffect(() => {
-    if (!NOTES_EDITABLE) return;
-    function refresh() {
-      fetch("/api/sync", { cache: "no-store" })
-        .then((r) => r.json())
-        .then((j) => setLastSyncTs(j.disabled ? undefined : j.lastSyncTs))
-        .catch(() => {});
-    }
-    refresh(); // initial
-    window.addEventListener("prep-sync", refresh); // after manual OR auto sync
-    const tick = setInterval(() => forceTick((n) => n + 1), 60_000);
-    return () => {
-      window.removeEventListener("prep-sync", refresh);
-      clearInterval(tick);
-    };
-  }, []);
+  // dot: red = last sync failed, amber = never / more than a day, green = recent, blue = running
+  const dot = syncing
+    ? "animate-pulse bg-sky-400"
+    : failed
+      ? "bg-rose-400"
+      : lastSyncTs === undefined || lastSyncTs === null || Date.now() - lastSyncTs > 86_400_000
+        ? "bg-amber-400"
+        : "bg-emerald-400";
+  const line = syncing ? "Syncing…" : message || (lastSyncTs === undefined ? "Checking…" : lastSyncTs === null ? "Never synced" : `Synced ${timeAgo(lastSyncTs)}`);
 
-  function timeAgo(ts: number | null | undefined): string {
-    if (ts === undefined) return "…";
-    if (ts === null) return "never";
-    const diff = Date.now() - ts;
-    if (diff < 60_000) return "just now";
-    const mins = Math.floor(diff / 60_000);
-    if (mins < 60) return `${mins}m ago`;
-    const hrs = Math.floor(mins / 60);
-    if (hrs < 24) return `${hrs}h ago`;
-    return `${Math.floor(hrs / 24)}d ago`;
-  }
-
+  // one slim row: sync status on the left, two small icon buttons on the right
   return (
-    <>
-      {NOTES_EDITABLE && (
-        <div className="mb-2">
-          <div className="mb-1.5 px-1 text-[10px] font-bold uppercase tracking-wider text-slate-600">Notes</div>
-          <SyncButton />
-          <div className="mt-1.5 px-1 text-[11px] text-slate-600">
-            Last synced: <span className="text-slate-400">{timeAgo(lastSyncTs)}</span>
-          </div>
-        </div>
+    <div
+      className="mt-2 flex items-center gap-2 border-t border-white/10 px-1 pt-3"
+      title={`Progress saves to content/progress.json.${NOTES_EDITABLE ? " Notes auto-sync once a day, or sync any time." : " Use Sync to commit it with your notes."}`}
+    >
+      {NOTES_EDITABLE ? (
+        <>
+          <span className={`h-2 w-2 shrink-0 rounded-full ${dot}`} />
+          <span className={`min-w-0 flex-1 truncate text-xs ${failed ? "text-rose-300" : "text-slate-400"}`} title={line}>
+            {line}
+          </span>
+          <SyncButton syncing={syncing} onClick={sync} />
+        </>
+      ) : (
+        <span className="flex-1 text-xs text-slate-500">Theme</span>
       )}
-      <div className="mb-2">
-        <div className="mb-1.5 px-1 text-[10px] font-bold uppercase tracking-wider text-slate-600">Theme</div>
-        <ThemeToggle />
-      </div>
-      <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3 text-xs text-slate-500">
-        Progress saves to <span className="text-slate-300">content/progress.json</span>.
-        {NOTES_EDITABLE
-          ? " Auto-syncs once a day, or hit Sync anytime."
-          : " Use Sync to commit it with your notes."}
-      </div>
-    </>
+      <ThemeToggle iconOnly />
+    </div>
   );
 }
 

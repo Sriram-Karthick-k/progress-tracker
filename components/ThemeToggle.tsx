@@ -43,7 +43,8 @@ function Swatch({ name, size = 14 }: { name: ThemeName; size?: number }) {
   );
 }
 
-export function ThemeToggle() {
+/** `iconOnly`: just the theme swatch as a small button (the sidebar footer); the list opens upward from it. */
+export function ThemeToggle({ iconOnly = false }: { iconOnly?: boolean }) {
   const { pref, setPref } = useTheme();
 
   function choose(e: React.MouseEvent, value: ThemePref) {
@@ -71,14 +72,24 @@ export function ThemeToggle() {
 
   return (
     <details className="group relative">
-      <summary className="flex cursor-pointer list-none items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs font-medium text-slate-300 transition hover:border-white/20 hover:text-white">
-        <span className="flex items-center gap-2">
-          {pref === "system" ? <Monitor size={14} /> : <Swatch name={pref} />}
-          {pref === "system" ? "System" : THEMES[pref].label}
-        </span>
-        <span className="text-slate-500 transition group-open:rotate-180">▾</span>
-      </summary>
-      <div className="absolute bottom-full left-0 z-20 mb-1.5 max-h-[70vh] w-full overflow-y-auto rounded-xl border border-white/10 bg-slate-950 p-1.5 shadow-card">
+      {iconOnly ? (
+        <summary
+          title={`Theme: ${pref === "system" ? "System" : THEMES[pref].label}`}
+          aria-label="Change theme"
+          className="grid h-8 w-8 cursor-pointer list-none place-items-center rounded-lg text-slate-400 transition hover:bg-white/[0.06] hover:text-white group-open:bg-white/[0.06] group-open:text-white"
+        >
+          {pref === "system" ? <Monitor size={15} /> : <Swatch name={pref} size={16} />}
+        </summary>
+      ) : (
+        <summary className="flex cursor-pointer list-none items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs font-medium text-slate-300 transition hover:border-white/20 hover:text-white">
+          <span className="flex items-center gap-2">
+            {pref === "system" ? <Monitor size={14} /> : <Swatch name={pref} />}
+            {pref === "system" ? "System" : THEMES[pref].label}
+          </span>
+          <span className="text-slate-500 transition group-open:rotate-180">▾</span>
+        </summary>
+      )}
+      <div className={`absolute bottom-full z-20 mb-1.5 max-h-[70vh] overflow-y-auto ${iconOnly ? "right-0 w-48" : "left-0 w-full"} rounded-xl border border-white/10 bg-slate-950 p-1.5 shadow-card`}>
         {item("system", "System (auto)", <Monitor size={13} className="shrink-0" />)}
         {GROUPS.map((g) => (
           <div key={g.title} className="mt-1.5">
