@@ -1975,7 +1975,7 @@
   },
   "goal": 3,
   "customCards": [],
-  "lastRoute": "/problems",
+  "lastRoute": "/contest/3",
   "scroll": {
     "/problems?pattern=Two+Pointers": 0,
     "/problems?pattern=Sliding%20Window": 0,
@@ -2024,7 +2024,8 @@
     "/notebook/cheat-sheets/cpp": 0,
     "/notebook/cheat-sheets/java": 200,
     "/problems?pattern=Backtracking": 1715,
-    "/problems?pattern=Dynamic+Programming+%E2%80%93+1D": 300
+    "/problems?pattern=Dynamic+Programming+%E2%80%93+1D": 300,
+    "/contest/3": 0
   },
   "events": [
     {
@@ -6430,7 +6431,7 @@
   ],
   "leetcode": {
     "username": "user6175a",
-    "lastSync": 1796233735397,
+    "lastSync": 1796264439061,
     "lastAdded": 0
   }
 }
