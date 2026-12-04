@@ -1917,6 +1917,22 @@
       "notes": "",
       "attempts": 0,
       "touched": 1795798771000
+    },
+    "p-lc191": {
+      "status": "DONE",
+      "confidence": 0,
+      "revisit": false,
+      "notes": "",
+      "attempts": 0,
+      "touched": 1796312617000
+    },
+    "p-lc160": {
+      "status": "DONE",
+      "confidence": 0,
+      "revisit": false,
+      "notes": "",
+      "attempts": 0,
+      "touched": 1796313269000
     }
   },
   "activity": {
@@ -1971,7 +1987,8 @@
     "2026-11-28": 1,
     "2026-11-25": 3,
     "2026-11-18": 3,
-    "2026-11-27": 1
+    "2026-11-27": 1,
+    "2026-12-03": 2
   },
   "goal": 3,
   "customCards": [],
@@ -2028,6 +2045,28 @@
     "/contest/3": 0
   },
   "events": [
+    {
+      "id": "ev-1796313326616-wztw3y",
+      "ts": 1796313269000,
+      "itemId": "p-lc160",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1796312633119-5vtb9b",
+      "ts": 1796312617000,
+      "itemId": "p-lc191",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
     {
       "id": "ev-1796229734166-itsz83",
       "ts": 1796228549000,
@@ -6405,33 +6444,11 @@
           "to": "ATTEMPTED"
         }
       }
-    },
-    {
-      "id": "ev-1786981346449-qo4t71",
-      "ts": 1786981346449,
-      "itemId": "p-lc108",
-      "changes": {
-        "confidence": {
-          "from": 0,
-          "to": 5
-        }
-      }
-    },
-    {
-      "id": "ev-1786871255747-r6g2b6",
-      "ts": 1786871255747,
-      "itemId": "p-lc235",
-      "changes": {
-        "revisit": {
-          "from": false,
-          "to": true
-        }
-      }
     }
   ],
   "leetcode": {
     "username": "user6175a",
-    "lastSync": 1796264439061,
-    "lastAdded": 0
+    "lastSync": 1796313326616,
+    "lastAdded": 1
   }
 }

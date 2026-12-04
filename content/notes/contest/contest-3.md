@@ -2,8 +2,8 @@
 
 | # | Problem | Level | Points | Start date | Start time | Status |
 |---|---|---|---|---|---|---|
-| Q1 | [191 Number of 1 Bits](https://leetcode.com/problems/number-of-1-bits/) | Easy | 3 | | | Not started |
-| Q2 | [160 Intersection of Two Linked Lists](https://leetcode.com/problems/intersection-of-two-linked-lists/) | Easy | 3 | | | Not started |
+| Q1 | [191 Number of 1 Bits](https://leetcode.com/problems/number-of-1-bits/) | Easy | 3 | | | Solved |
+| Q2 | [160 Intersection of Two Linked Lists](https://leetcode.com/problems/intersection-of-two-linked-lists/) | Easy | 3 | | | Solved |
 | Q3 | [232 Implement Queue using Stacks](https://leetcode.com/problems/implement-queue-using-stacks/) | Easy | 3 | | | Not started |
 | Q4 | [168 Excel Sheet Column Title](https://leetcode.com/problems/excel-sheet-column-title/) | Easy | 3 | | | Not started |
 | Q5 | [1137 N-th Tribonacci Number](https://leetcode.com/problems/n-th-tribonacci-number/) | Easy | 3 | | | Not started |
