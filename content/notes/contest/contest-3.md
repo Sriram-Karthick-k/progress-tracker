@@ -5,11 +5,11 @@
 | Q1 | [191 Number of 1 Bits](https://leetcode.com/problems/number-of-1-bits/) | Easy | 3 | | | Solved |
 | Q2 | [160 Intersection of Two Linked Lists](https://leetcode.com/problems/intersection-of-two-linked-lists/) | Easy | 3 | | | Solved |
 | Q3 | [232 Implement Queue using Stacks](https://leetcode.com/problems/implement-queue-using-stacks/) | Easy | 3 | | | Not started |
-| Q4 | [168 Excel Sheet Column Title](https://leetcode.com/problems/excel-sheet-column-title/) | Easy | 3 | | | Not started |
-| Q5 | [1137 N-th Tribonacci Number](https://leetcode.com/problems/n-th-tribonacci-number/) | Easy | 3 | | | Not started |
-| Q6 | [763 Partition Labels](https://leetcode.com/problems/partition-labels/) | Medium | 4 | | | Not started |
-| Q7 | [274 H-Index](https://leetcode.com/problems/h-index/) | Medium | 4 | | | Not started |
-| Q8 | [48 Rotate Image](https://leetcode.com/problems/rotate-image/) | Medium | 4 | | | Not started |
+| Q4 | [168 Excel Sheet Column Title](https://leetcode.com/problems/excel-sheet-column-title/) | Easy | 3 | | | Solved |
+| Q5 | [1137 N-th Tribonacci Number](https://leetcode.com/problems/n-th-tribonacci-number/) | Easy | 3 | | | Solved |
+| Q6 | [763 Partition Labels](https://leetcode.com/problems/partition-labels/) | Medium | 4 | | | Solved |
+| Q7 | [274 H-Index](https://leetcode.com/problems/h-index/) | Medium | 4 | | | Solved |
+| Q8 | [48 Rotate Image](https://leetcode.com/problems/rotate-image/) | Medium | 4 | | | Solved |
 | Q9 | [986 Interval List Intersections](https://leetcode.com/problems/interval-list-intersections/) | Medium | 4 | | | Not started |
 | Q10 | [1319 Number of Operations to Make Network Connected](https://leetcode.com/problems/number-of-operations-to-make-network-connected/) | Medium | 5 | | | Not started |
 | Q11 | [8 String to Integer (atoi)](https://leetcode.com/problems/string-to-integer-atoi/) | Medium | 5 | | | Not started |
