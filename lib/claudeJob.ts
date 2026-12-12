@@ -11,12 +11,12 @@
 // The page only ever sees short step labels ("Checking LeetCode problem 787"), never what Claude says,
 // because a DSA session is blind: even a remark like "this one is a classic DP" would spoil it.
 
-import { spawn, type ChildProcess } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
+import { findClaude, killTree, runClaude, textOf } from "./claudeRun";
 import { PRACTICE_DIR, nextSessionNumber } from "./practice";
-import { parseSession } from "./practiceParse";
+import { MAX_BOX_MINUTES, MIN_BOX_MINUTES, formatTimeBox, parseSession } from "./practiceParse";
 
 export type JobTrack = "dsa" | "mysql";
 export type JobState = "running" | "done" | "failed" | "stopped";
@@ -24,6 +24,7 @@ export type JobView = {
   id: string;
   track: JobTrack;
   count: number;
+  timeBoxMinutes: number | null; // chosen by the user, or null for the default (30 min per problem, 15 per task)
   number: number;
   state: JobState;
   startedAt: number;
@@ -34,28 +35,13 @@ export type JobView = {
   costUsd: number | null;
 };
 
-const MODEL = "sonnet";
-const MAX_BUDGET_USD = "3";
 const MAX_MINUTES = 20;
 const LIMITS: Record<JobTrack, number> = { dsa: 25, mysql: 12 };
 
 type Job = JobView & { child: ChildProcess | null; lastCheck: "READY" | "NOT READY" | null; timer: NodeJS.Timeout | null };
 const g = ((globalThis as unknown as { __practiceJob?: { job: Job | null } }).__practiceJob ??= { job: null });
 
-/** The `claude` executable: on PATH, or in the installer's default folder. */
-export function findClaude(): string | null {
-  const exe = process.platform === "win32" ? ["claude.exe"] : ["claude"];
-  const dirs = [...(process.env.PATH ?? "").split(path.delimiter), path.join(os.homedir(), ".local", "bin")].filter(Boolean);
-  for (const d of dirs) for (const e of exe) {
-    const p = path.join(d, e);
-    try {
-      if (fs.statSync(p).isFile()) return p;
-    } catch {
-      /* not here */
-    }
-  }
-  return null;
-}
+export { findClaude };
 
 export function jobView(): JobView | null {
   const j = g.job;
@@ -65,22 +51,25 @@ export function jobView(): JobView | null {
   return { ...view, steps: view.steps.slice(-14) };
 }
 
-function promptFor(track: JobTrack, n: number, count: number) {
+function promptFor(track: JobTrack, n: number, count: number, box: number | null) {
   const goal = track === "dsa" ? `Create practice ${n}: DSA, a blind set of ${count} problems.` : `Create practice ${n}: MySQL, ${count} tasks.`;
   return [
     goal,
+    box ? `The user chose the time box: ${formatTimeBox(box)} in total. Use exactly that on the facts line, as the overview says for a custom time box.` : "",
     "First read content/notes/practice/overview.md completely and follow it exactly.",
     `Work on your own, without asking questions. The note must be content/notes/practice/practice-${n}.md.`,
-    `Run node scripts/practice-tools.mjs check ${n} and fix everything until it prints READY.`,
+    `Run node scripts/practice-tools.mjs check ${n}${box ? ` --time-box ${box}` : ""} and fix everything until it prints READY.`,
     "Finish with the short reply the overview describes.",
-  ].join(" ");
+  ]
+    .filter(Boolean)
+    .join(" ");
 }
 
 const base = (p: unknown) => path.basename(String(p ?? ""));
 
 /** A short, harmless label for what Claude is doing, or null for steps not worth showing. */
 function stepLabel(name: string, input: Record<string, unknown> | undefined): string | null {
-  if (name === "Bash") {
+  if (name === "Bash" || name === "PowerShell") {
     const c = String(input?.command ?? "");
     if (/practice-tools\.mjs\s+pool/.test(c)) return "Reading what you have solved and what past sessions used";
     if (/practice-tools\.mjs\s+export/.test(c)) return "Reading what you have solved";
@@ -93,12 +82,6 @@ function stepLabel(name: string, input: Record<string, unknown> | undefined): st
   if (name === "Write" || name === "Edit") return `Writing ${base(input?.file_path)}`;
   if (name === "Read") return /overview\.md$/i.test(String(input?.file_path ?? "")) ? "Reading the rules" : null;
   return null;
-}
-
-function textOf(content: unknown): string {
-  if (typeof content === "string") return content;
-  if (Array.isArray(content)) return content.map((c) => (typeof c?.text === "string" ? c.text : "")).join("\n");
-  return "";
 }
 
 function push(j: Job, label: string) {
@@ -144,7 +127,8 @@ function finish(j: Job, code: number | null) {
     /* nothing was written */
   }
   const session = written ? parseSession(path.basename(file), fs.readFileSync(file, "utf8")) : null;
-  if (session && j.lastCheck === "READY") {
+  const boxOk = !j.timeBoxMinutes || session?.timeBoxMinutes === j.timeBoxMinutes;
+  if (session && j.lastCheck === "READY" && boxOk) {
     j.state = "done";
     j.title = session.title;
     j.error = null;
@@ -154,38 +138,27 @@ function finish(j: Job, code: number | null) {
   if (written) {
     // never leave a half-made session in the list
     fs.rmSync(file, { force: true });
-    j.error = "The session did not pass its checks, so it was discarded. Try again.";
+    j.error = !boxOk && j.lastCheck === "READY" ? `The session did not get the ${formatTimeBox(j.timeBoxMinutes!)} time box, so it was discarded. Try again.` : "The session did not pass its checks, so it was discarded. Try again.";
   } else if (!j.error) {
     j.error = code === 0 ? "Claude finished without writing a session note." : "Claude stopped before it finished. Try again.";
   }
 }
 
-export function startJob(track: JobTrack, count: number): { ok: true; job: JobView } | { ok: false; error: string } {
+export function startJob(track: JobTrack, count: number, timeBoxMinutes: number | null = null): { ok: true; job: JobView } | { ok: false; error: string } {
   if (g.job?.state === "running") return { ok: false, error: "A session is already being created." };
   if (!(track in LIMITS)) return { ok: false, error: "Unknown kind." };
   if (!Number.isInteger(count) || count < 1 || count > LIMITS[track]) return { ok: false, error: `Ask for 1 to ${LIMITS[track]} ${track === "dsa" ? "problems" : "tasks"} per session.` };
+  if (timeBoxMinutes !== null && (!Number.isInteger(timeBoxMinutes) || timeBoxMinutes < MIN_BOX_MINUTES || timeBoxMinutes > MAX_BOX_MINUTES)) return { ok: false, error: "The time box must be 5 minutes to 60 days." };
   const claude = findClaude();
   if (!claude) return { ok: false, error: "The claude command was not found on this PC." };
 
   const number = nextSessionNumber();
-  const args = [
-    "-p",
-    promptFor(track, number, count),
-    "--output-format", "stream-json",
-    "--verbose",
-    "--no-session-persistence",
-    "--setting-sources", "project,local",
-    "--strict-mcp-config",
-    "--model", MODEL,
-    "--max-budget-usd", MAX_BUDGET_USD,
-    "--permission-mode", "dontAsk",
-    "--allowedTools", "Read,Glob,Grep,Edit(/content/notes/practice/**),Write(/content/notes/practice/**),Bash(node scripts/practice-tools.mjs:*)",
-  ];
 
   const job: Job = {
     id: `${Date.now()}`,
     track,
     count,
+    timeBoxMinutes,
     number,
     state: "running",
     startedAt: Date.now(),
@@ -200,47 +173,24 @@ export function startJob(track: JobTrack, count: number): { ok: true; job: JobVi
   };
   g.job = job;
 
-  try {
-    const child = spawn(claude, args, { cwd: process.cwd(), stdio: ["ignore", "pipe", "pipe"], windowsHide: true, env: process.env });
-    job.child = child;
-    let buf = "";
-    child.stdout.on("data", (d: Buffer) => {
-      buf += d.toString("utf8");
-      let i: number;
-      while ((i = buf.indexOf("\n")) >= 0) {
-        const line = buf.slice(0, i).trim();
-        buf = buf.slice(i + 1);
-        if (!line) continue;
-        try {
-          handleEvent(job, JSON.parse(line));
-        } catch {
-          /* not an event line */
-        }
-      }
-    });
-    child.stderr.on("data", () => {
-      /* progress noise; never shown */
-    });
-    child.on("error", (e) => {
-      job.error = `Could not start Claude: ${e.message}`;
+  const run = runClaude({
+    claude,
+    prompt: promptFor(track, number, count, timeBoxMinutes),
+    allowedTools: "Read,Glob,Grep,Edit(/content/notes/practice/**),Write(/content/notes/practice/**),Bash(node scripts/practice-tools.mjs:*),PowerShell(node scripts/practice-tools.mjs:*)",
+    maxMinutes: MAX_MINUTES,
+    onEvent: (ev) => handleEvent(job, ev),
+    onClose: (code) => finish(job, code),
+    onError: (message) => {
+      job.error = message;
       finish(job, null);
-    });
-    child.on("close", (code) => finish(job, code));
-    job.timer = setTimeout(() => {
+    },
+    onTimeout: () => {
       job.error = `Stopped after ${MAX_MINUTES} minutes.`;
-      killTree(child);
-    }, MAX_MINUTES * 60_000);
-  } catch (e) {
-    job.error = `Could not start Claude: ${(e as Error).message}`;
-    finish(job, null);
-  }
+    },
+  });
+  job.child = run.child;
+  job.timer = run.timer;
   return { ok: true, job: jobView()! };
-}
-
-function killTree(child: ChildProcess) {
-  if (!child.pid) return;
-  if (process.platform === "win32") spawn("taskkill", ["/pid", String(child.pid), "/T", "/F"], { windowsHide: true });
-  else child.kill("SIGTERM");
 }
 
 export function stopJob(): boolean {

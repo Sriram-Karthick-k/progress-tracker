@@ -2057,8 +2057,6 @@
     "2026-12-09": 3,
     "2026-12-10": 4
   },
-  "goal": 3,
-  "customCards": [],
   "lastRoute": "/practice",
   "scroll": {
     "/problems?pattern=Two+Pointers": 0,
@@ -2111,7 +2109,8 @@
     "/problems?pattern=Dynamic+Programming+%E2%80%93+1D": 300,
     "/contest/3": 1205,
     "/contest": 91,
-    "/practice": 0
+    "/practice": 0,
+    "/practice/3": 1005
   },
   "events": [
     {
@@ -6517,7 +6516,7 @@
   ],
   "leetcode": {
     "username": "user6175a",
-    "lastSync": 1797099855169,
+    "lastSync": 1797102872207,
     "lastAdded": 0
   }
 }

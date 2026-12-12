@@ -13,7 +13,6 @@ export type Progress = {
 
 export type ProgressMap = Record<string, Partial<Progress>>;
 export type ActivityMap = Record<string, number>; // "YYYY-MM-DD" -> update count
-export type StoredCustomCard = { id: string; front: string; back: string };
 
 /** One row in the Activity Log: what changed on one item, and what it changed from/to. */
 export type ActivityEvent = {
@@ -30,8 +29,6 @@ export type ActivityEvent = {
 type Store = {
   progress: ProgressMap;
   activity: ActivityMap;
-  goal: number | null;
-  customCards: StoredCustomCard[];
   /** Path + query string of the page you were last on — for resume-on-open. */
   lastRoute: string | null;
   /** Scroll Y per exact route, captured only when you leave that route. */
@@ -60,7 +57,7 @@ export const DEFAULT_PROGRESS: Progress = {
 // once per page load, and debounce-saves the whole store after every change.
 // ---------------------------------------------------------------------------
 
-const EMPTY: Store = { progress: {}, activity: {}, goal: null, customCards: [], lastRoute: null, scroll: {}, events: [], leetcode: null };
+const EMPTY: Store = { progress: {}, activity: {}, lastRoute: null, scroll: {}, events: [], leetcode: null };
 const MAX_EVENTS = 400; // caps content/progress.json growth; oldest events drop off
 
 let store: Store = { ...EMPTY };
@@ -129,23 +126,14 @@ function flushOnHide() {
 const LEGACY_KEYS = {
   progress: "interviewPrepProgress.v1",
   activity: "interviewPrepActivity.v1",
-  goal: "dailyGoal.v1",
-  cards: "flashcards.custom.v1",
 };
 
 function readLegacy(): Partial<Store> | null {
   try {
     const progress = JSON.parse(localStorage.getItem(LEGACY_KEYS.progress) || "null");
     const activity = JSON.parse(localStorage.getItem(LEGACY_KEYS.activity) || "null");
-    const goalRaw = Number(localStorage.getItem(LEGACY_KEYS.goal));
-    const customCards = JSON.parse(localStorage.getItem(LEGACY_KEYS.cards) || "null");
-    if (!progress && !activity && !goalRaw && !customCards) return null;
-    return {
-      progress: progress ?? {},
-      activity: activity ?? {},
-      goal: goalRaw > 0 ? goalRaw : null,
-      customCards: Array.isArray(customCards) ? customCards : [],
-    };
+    if (!progress && !activity) return null;
+    return { progress: progress ?? {}, activity: activity ?? {} };
   } catch {
     return null;
   }
@@ -163,17 +151,10 @@ function mergeLegacy(server: Store, legacy: Partial<Store>): Store {
   for (const [day, n] of Object.entries(legacy.activity ?? {})) {
     activity[day] = Math.max(activity[day] ?? 0, n);
   }
-  const ids = new Set(server.customCards.map((c) => c.id));
-  const customCards = [
-    ...server.customCards,
-    ...(legacy.customCards ?? []).filter((c) => !ids.has(c.id)),
-  ];
   // lastRoute/scroll/events are new fields legacy data never had — always server's
   return {
     progress,
     activity,
-    goal: server.goal ?? legacy.goal ?? null,
-    customCards,
     lastRoute: server.lastRoute,
     scroll: server.scroll,
     events: server.events,
@@ -237,7 +218,6 @@ async function hydrate(): Promise<void> {
     });
     // wake anything that mounted before hydration finished
     window.dispatchEvent(new Event("prep-activity"));
-    window.dispatchEvent(new Event("prep-flashcards"));
   })();
   return hydrating;
 }
@@ -302,28 +282,6 @@ export function setLeetCode(link: LeetCodeLink | null) {
   store.leetcode = link;
   scheduleSave();
   window.dispatchEvent(new Event("prep-leetcode"));
-}
-
-/* ---- daily goal (streak card) ---- */
-
-export function getGoalStored(): number | null {
-  return store.goal;
-}
-
-export function setGoalStored(n: number) {
-  store.goal = n;
-  scheduleSave();
-}
-
-/* ---- custom flashcards ---- */
-
-export function getCustomCardsRaw(): StoredCustomCard[] {
-  return store.customCards;
-}
-
-export function setCustomCardsRaw(cards: StoredCustomCard[]) {
-  store.customCards = cards;
-  scheduleSave();
 }
 
 /* ---- resume-where-you-left-off ---- */

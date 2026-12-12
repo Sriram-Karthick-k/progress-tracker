@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, BookOpen, Check, Code2, Copy, Database, Loader2, Minus, Plus, Sparkles, Square, X } from "lucide-react";
 import type { JobView } from "@/lib/claudeJob";
+import { MAX_BOX_MINUTES, MIN_BOX_MINUTES, dueAt, formatTimeBox, isLongBox } from "@/lib/practiceParse";
 
 export type Track = "dsa" | "mysql";
 
@@ -13,18 +14,44 @@ export const TRACK_LABEL: Record<Track, string> = { dsa: "DSA", mysql: "MySQL" }
 const MAX: Record<Track, number> = { dsa: 25, mysql: 12 };
 const PER_ITEM_MIN: Record<Track, number> = { dsa: 30, mysql: 15 };
 
+type Unit = "minutes" | "hours" | "days" | "weeks";
+const UNIT_MIN: Record<Unit, number> = { minutes: 1, hours: 60, days: 1440, weeks: 10080 };
+const PRESETS = [
+  { key: "auto", label: "Auto", min: null },
+  { key: "1d", label: "1 day", min: 1440 },
+  { key: "3d", label: "3 days", min: 4320 },
+  { key: "1w", label: "1 week", min: 10080 },
+  { key: "custom", label: "Custom", min: null },
+] as const;
+type PresetKey = (typeof PRESETS)[number]["key"];
+
+/** The settings the dialog opens with (a weekly plan asks for a session like this). */
+export type SessionPreset = { track: Track; count: number; timeBoxMinutes: number | null };
+
+/** A time box in minutes as the dialog's controls show it. */
+function boxControls(box: number | null): { preset: PresetKey; n: number; unit: Unit } {
+  if (box === null) return { preset: "auto", n: 2, unit: "weeks" };
+  const known = PRESETS.find((p) => p.min === box);
+  const unit: Unit = box % 10080 === 0 ? "weeks" : box % 1440 === 0 ? "days" : box % 60 === 0 ? "hours" : "minutes";
+  return { preset: known ? known.key : "custom", n: box / UNIT_MIN[unit], unit };
+}
+
 /** The words that start a session in Claude Code (the skill does the rest). */
-export function promptFor(track: Track, next: number, count: number) {
+export function promptFor(track: Track, next: number, count: number, box: number | null = null) {
+  const time = box ? ` With a time box of ${formatTimeBox(box)}.` : "";
   return track === "dsa"
-    ? `Create practice ${next}: DSA, a blind set of ${count} problems. Use the practice skill.`
-    : `Create practice ${next}: MySQL, ${count} tasks. Use the practice skill.`;
+    ? `Create practice ${next}: DSA, a blind set of ${count} problems.${time} Use the practice skill.`
+    : `Create practice ${next}: MySQL, ${count} tasks.${time} Use the practice skill.`;
 }
 
 const clock = (ms: number) => {
   const s = Math.max(0, Math.floor(ms / 1000));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };
-const hm = (min: number) => `${Math.floor(min / 60) ? `${Math.floor(min / 60)}h ` : ""}${min % 60 ? `${min % 60}m` : ""}`.trim();
+const todayLocal = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
 
 /** What a running job is doing: step labels only, never what Claude says (a DSA set is blind). */
 function Progress({ job, now, onStop }: { job: JobView; now: number; onStop: () => void }) {
@@ -32,7 +59,7 @@ function Progress({ job, now, onStop }: { job: JobView; now: number; onStop: () 
   return (
     <div>
       <div className="flex items-center gap-2 text-sm font-semibold text-white">
-        <Loader2 size={15} className="animate-spin text-indigo-300" /> Creating practice {job.number} · {TRACK_LABEL[job.track]} · {job.count} {job.track === "dsa" ? "problems" : "tasks"}
+        <Loader2 size={15} className="animate-spin text-indigo-300" /> Creating practice {job.number} · {TRACK_LABEL[job.track]} · {job.count} {job.track === "dsa" ? "problems" : "tasks"}{job.timeBoxMinutes ? ` · ${formatTimeBox(job.timeBoxMinutes)}` : ""}
         <span className="ml-auto text-xs font-normal tabular-nums text-slate-400">{clock(now - job.startedAt)}</span>
       </div>
       <ul className="mt-4 space-y-2 text-sm">
@@ -52,12 +79,16 @@ function Progress({ job, now, onStop }: { job: JobView; now: number; onStop: () 
   );
 }
 
-export function NewSessionButton({ next }: { next: number }) {
+export function NewSessionButton({ next, preset: given, compact, onCreated }: { next: number; preset?: SessionPreset; compact?: boolean; onCreated?: (n: number) => void }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const [track, setTrack] = useState<Track>("dsa");
-  const [count, setCount] = useState(5);
+  const start = boxControls(given?.timeBoxMinutes ?? null);
+  const [track, setTrack] = useState<Track>(given?.track ?? "dsa");
+  const [count, setCount] = useState(given ? Math.min(MAX[given.track], Math.max(1, given.count)) : 5);
+  const [preset, setPreset] = useState<PresetKey>(start.preset);
+  const [customN, setCustomN] = useState(start.n);
+  const [customUnit, setCustomUnit] = useState<Unit>(start.unit);
   const [copied, setCopied] = useState(false);
   const [available, setAvailable] = useState(false);
   const [job, setJob] = useState<JobView | null>(null);
@@ -96,8 +127,9 @@ export function NewSessionButton({ next }: { next: number }) {
     if (job?.state === "done" && watched.current.has(job.id) && refreshed.current !== job.id) {
       refreshed.current = job.id;
       router.refresh();
+      onCreated?.(job.number);
     }
-  }, [job, router]);
+  }, [job, router, onCreated]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -108,13 +140,25 @@ export function NewSessionButton({ next }: { next: number }) {
   const reported = job && watched.current.has(job.id) && job.id !== hidden ? job : null; // a running job, or one that ended while this page was open
   const finished = reported && reported.state !== "running" ? reported : null;
   const max = MAX[track];
-  const minutes = track === "dsa" && count > 10 ? 0 : count * PER_ITEM_MIN[track];
-  const prompt = promptFor(track, next, count);
+  const autoMinutes = track === "dsa" && count > 10 ? 0 : count * PER_ITEM_MIN[track];
+  const customMinutes = Math.round(customN * UNIT_MIN[customUnit]);
+  const box = preset === "auto" ? null : preset === "custom" ? customMinutes : PRESETS.find((p) => p.key === preset)!.min;
+  const boxBad = preset === "custom" && !(customMinutes >= MIN_BOX_MINUTES && customMinutes <= MAX_BOX_MINUTES);
+  const prompt = promptFor(track, next, count, boxBad ? null : box);
+  const hint = (() => {
+    if (preset === "auto") return autoMinutes ? `${formatTimeBox(autoMinutes)} in total, ${PER_ITEM_MIN[track]} minutes per ${track === "dsa" ? "problem" : "task"}` : "Untimed: more than 10 problems have no clock";
+    if (boxBad) return "Pick between 5 minutes and 60 days.";
+    if (!isLongBox(box)) return `${formatTimeBox(box!)} on the clock for all ${count}`;
+    const days = Math.round(box! / 1440);
+    const due = new Date(dueAt(todayLocal(), box)!.getTime() - 60_000); // the last day, as the session page shows it
+    return `A deadline, not a clock: due ${due.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })} · about ${Math.ceil(count / days)} a day`;
+  })();
 
   async function generate() {
+    if (boxBad) return;
     setError("");
     setHidden(null);
-    const r = await fetch("/api/practice/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ track, count }) }).catch(() => null);
+    const r = await fetch("/api/practice/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ track, count, timeBoxMinutes: box }) }).catch(() => null);
     const d = await r?.json().catch(() => ({}));
     if (!r?.ok) setError(d?.error || "Could not start.");
     else {
@@ -155,7 +199,7 @@ export function NewSessionButton({ next }: { next: number }) {
   const dialog = (
     <div className="fixed inset-0 z-50 grid place-items-center p-4">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setOpen(false)} />
-      <div role="dialog" aria-modal="true" aria-label="New practice session" className="relative w-full max-w-lg rounded-2xl border border-white/10 bg-slate-900 p-6 shadow-2xl">
+      <div role="dialog" aria-modal="true" aria-label="New practice session" className="relative max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-white/10 bg-slate-900 p-6 shadow-2xl">
         <button onClick={() => setOpen(false)} aria-label="Close" className="absolute right-4 top-4 rounded-md p-1 text-slate-500 transition hover:text-white">
           <X size={16} />
         </button>
@@ -202,7 +246,7 @@ export function NewSessionButton({ next }: { next: number }) {
             <div className="mt-5 flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3">
               <div>
                 <div className="text-sm font-semibold text-white">{track === "dsa" ? "Problems" : "Tasks"}</div>
-                <div className="text-xs text-slate-500">{track === "dsa" && count > 10 ? "untimed" : `${hm(minutes)} time box`}</div>
+                <div className="text-xs text-slate-500">up to {max} in one session</div>
               </div>
               <div className="flex items-center gap-1">
                 <button onClick={() => setCount((c) => Math.max(1, c - 1))} aria-label="Fewer" className="grid h-8 w-8 place-items-center rounded-lg border border-white/10 text-slate-300 transition hover:border-white/25 hover:text-white">
@@ -223,8 +267,55 @@ export function NewSessionButton({ next }: { next: number }) {
               </div>
             </div>
 
+            <div className="mt-3 rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3">
+              <div className="flex items-center justify-between gap-3">
+                <div className="text-sm font-semibold text-white">Time box</div>
+                <div className="text-[11px] text-slate-500">a day or more is a deadline, like a weekly challenge</div>
+              </div>
+              <div role="radiogroup" aria-label="Time box" className="mt-2.5 flex flex-wrap gap-1.5">
+                {PRESETS.map((p) => (
+                  <button
+                    key={p.key}
+                    role="radio"
+                    aria-checked={preset === p.key}
+                    onClick={() => setPreset(p.key)}
+                    className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                      preset === p.key ? "border-indigo-400/60 bg-indigo-500/15 text-indigo-200" : "border-white/10 text-slate-400 hover:border-white/25 hover:text-white"
+                    }`}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+              {preset === "custom" && (
+                <div className="mt-2.5 flex items-center gap-2">
+                  <input
+                    type="number"
+                    min={1}
+                    value={customN}
+                    onChange={(e) => setCustomN(Math.max(0, Number(e.target.value) || 0))}
+                    aria-label="Time box amount"
+                    className="w-20 rounded-lg border border-white/10 bg-slate-950/70 px-2.5 py-1.5 text-sm font-semibold tabular-nums text-white outline-none focus:border-indigo-400/60"
+                  />
+                  <select
+                    value={customUnit}
+                    onChange={(e) => setCustomUnit(e.target.value as Unit)}
+                    aria-label="Time box unit"
+                    className="rounded-lg border border-white/10 bg-slate-950/70 px-2.5 py-1.5 text-sm font-semibold text-white outline-none focus:border-indigo-400/60"
+                  >
+                    {(["minutes", "hours", "days", "weeks"] as const).map((u) => (
+                      <option key={u} value={u}>
+                        {u}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+              <div className={`mt-2.5 text-xs ${boxBad ? "text-rose-300" : "text-slate-400"}`}>{hint}</div>
+            </div>
+
             {available ? (
-              <button onClick={generate} className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-500 px-4 py-3 text-sm font-semibold text-onaccent transition hover:bg-indigo-400">
+              <button onClick={generate} disabled={boxBad} className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-500 px-4 py-3 text-sm font-semibold text-onaccent transition hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-50">
                 <Sparkles size={15} /> Generate with Claude
               </button>
             ) : (
@@ -268,7 +359,11 @@ export function NewSessionButton({ next }: { next: number }) {
         )}
         <button
           onClick={() => setOpen(true)}
-          className="inline-flex items-center gap-2 rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-onaccent shadow-lg shadow-indigo-500/20 transition hover:bg-indigo-400"
+          className={
+            compact
+              ? "inline-flex items-center gap-1.5 rounded-lg border border-indigo-400/50 bg-indigo-500/15 px-2.5 py-1 text-xs font-semibold text-slate-100 transition hover:bg-indigo-500/25"
+              : "inline-flex items-center gap-2 rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-onaccent shadow-lg shadow-indigo-500/20 transition hover:bg-indigo-400"
+          }
         >
           {running && reported ? (
             <>
@@ -276,7 +371,7 @@ export function NewSessionButton({ next }: { next: number }) {
             </>
           ) : (
             <>
-              <Plus size={16} /> New session
+              <Plus size={compact ? 13 : 16} /> {compact ? "Create session" : "New session"}
             </>
           )}
         </button>

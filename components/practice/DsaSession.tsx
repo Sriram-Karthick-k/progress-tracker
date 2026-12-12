@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, ExternalLink, Flag, RotateCcw, SkipForward, Trophy, X } from "lucide-react";
 import { Card } from "@/components/ui";
 import { useProgress } from "@/components/ProgressProvider";
-import type { DsaProblem, DsaSession as DsaSessionData, PracticeStatus } from "@/lib/practiceParse";
+import { isLongBox, type DsaProblem, type DsaSession as DsaSessionData, type PracticeStatus } from "@/lib/practiceParse";
+import { DeadlinePanel } from "./DeadlinePanel";
 import { DeleteSession } from "./DeleteSession";
 import { PracticeTimer } from "./PracticeTimer";
 import { LEVEL_COLOR, STATUS_STYLE, appId, effectiveStatus, isFinished, summarize, useRecordLeetCodeSolves } from "./shared";
@@ -173,7 +174,11 @@ export function DsaSession({ session, prev, next }: { session: DsaSessionData; p
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-6 lg:self-start">
-          <PracticeTimer n={session.n} minutes={session.timeBoxMinutes} />
+          {isLongBox(session.timeBoxMinutes) ? (
+            <DeadlinePanel day={session.day} minutes={session.timeBoxMinutes} solved={sum.solved} total={sum.total} finished={sum.finished} />
+          ) : (
+            <PracticeTimer n={session.n} minutes={session.timeBoxMinutes} />
+          )}
           <Card className="p-5">
             <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
               <Trophy size={14} /> Score

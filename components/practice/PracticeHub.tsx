@@ -1,11 +1,13 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, ChevronRight, Code2, Database } from "lucide-react";
 import { Card } from "@/components/ui";
+import { Ring } from "@/components/Ring";
 import { useProgress } from "@/components/ProgressProvider";
-import type { Session } from "@/lib/practiceParse";
+import { formatTimeBox, isLongBox, type Session } from "@/lib/practiceParse";
+import { deadlineLabel } from "./DeadlinePanel";
 import { DeleteSession } from "./DeleteSession";
 import { NewSessionButton, TRACK_LABEL, type Track } from "./NewSession";
 import { LEVEL_COLOR, STATUS_STYLE, appId, effectiveStatus, isFinished, numberOf, summarize, useRecordLeetCodeSolves, type Summary } from "./shared";
@@ -22,39 +24,13 @@ const KIND: Record<Track, { icon: typeof Code2; tile: string; bar: string; text:
   mysql: { icon: Database, tile: "bg-amber-500/15 text-amber-300", bar: "from-amber-500 to-orange-400", text: "text-amber-300" },
 };
 
-const hm = (min: number) => `${Math.floor(min / 60) ? `${Math.floor(min / 60)}h ` : ""}${min % 60 ? `${min % 60}m` : ""}`.trim();
+const DUE_TONE = { ok: "text-slate-400", soon: "text-amber-300", over: "text-rose-400" } as const;
 
-/** A progress ring with its label in the middle. */
-function Ring({ pct, size = 96, stroke = 9, children }: { pct: number; size?: number; stroke?: number; children?: React.ReactNode }) {
-  const id = useId();
-  const r = (size - stroke) / 2;
-  const c = 2 * Math.PI * r;
-  return (
-    <div className="relative shrink-0" style={{ width: size, height: size }}>
-      <svg width={size} height={size} className="-rotate-90">
-        <defs>
-          <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#818cf8" />
-            <stop offset="100%" stopColor="#34d399" />
-          </linearGradient>
-        </defs>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="currentColor" strokeWidth={stroke} className="text-white/10" />
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          fill="none"
-          stroke={`url(#${id})`}
-          strokeWidth={stroke}
-          strokeLinecap="round"
-          strokeDasharray={c}
-          strokeDashoffset={c * (1 - Math.min(1, pct / 100))}
-          className="transition-[stroke-dashoffset] duration-700"
-        />
-      </svg>
-      <div className="absolute inset-0 grid place-items-center text-center">{children}</div>
-    </div>
-  );
+/** "5 days left" for an unfinished weekly-style session; nothing for short or finished ones. */
+function dueText(s: Session, sum: Summary) {
+  if (!isLongBox(s.timeBoxMinutes) || sum.state === "Finished") return null;
+  const d = deadlineLabel(s.day, s.timeBoxMinutes);
+  return d ? <span className={`font-semibold ${DUE_TONE[d.tone]}`}>{d.text}</span> : null;
 }
 
 /** One tile per item: its level on the bottom edge, its status in the fill. */
@@ -154,6 +130,7 @@ export function PracticeHub({ sessions, next }: { sessions: Session[]; next: num
                   <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider">
                     <span className="text-slate-500">{target.sum.state === "In progress" ? "Continue" : "Up next"}</span>
                     <span className={KIND[target.s.kind].text}>Practice {target.s.n} · {TRACK_LABEL[target.s.kind]}</span>
+                    {dueText(target.s, target.sum)}
                   </div>
                   <div className="mt-1 truncate text-xl font-semibold text-white">{target.s.title}</div>
                   {upNext >= 0 && (
@@ -253,7 +230,8 @@ export function PracticeHub({ sessions, next }: { sessions: Session[]; next: num
                       </span>
                     )}
                     <span>{s.items.length} {s.kind === "dsa" ? "problems" : "tasks"}</span>
-                    {s.timeBoxMinutes ? <span>{hm(s.timeBoxMinutes)}</span> : <span>untimed</span>}
+                    {s.timeBoxMinutes ? <span>{formatTimeBox(s.timeBoxMinutes)}</span> : <span>untimed</span>}
+                    {dueText(s, sum)}
                   </div>
                 </div>
                 <div className="hidden max-w-[16rem] shrink-0 lg:block">

@@ -117,10 +117,38 @@ const normLevel = (s: string): Level | "" => {
   return x === "easy" ? "Easy" : x === "medium" ? "Medium" : x === "hard" ? "Hard" : "";
 };
 
+/** The time box of a note, in minutes: "Time box: 2 hours 30 minutes in total, ..." or "1 week", "7 days"; null for "none" or no line. */
 function minutesOf(text: string): number | null {
-  const m = text.match(/time box:\s*(?:(\d+)\s*hours?)?\s*(?:(?:and\s*)?(\d+)\s*minutes?)?/i);
-  if (!m || (!m[1] && !m[2])) return null;
-  return Number(m[1] || 0) * 60 + Number(m[2] || 0);
+  const line = text.match(/time box:([^\n]*)/i)?.[1] ?? "";
+  const head = line.split(/[,.]|\bin total\b/i)[0]; // only the duration, not "26 points" after it
+  const n = (unit: string) => Number(head.match(new RegExp(`(\\d+)\\s*(?:${unit})\\b`, "i"))?.[1] ?? 0);
+  const min = n("weeks?") * 10080 + n("days?") * 1440 + n("hours?|hrs?") * 60 + n("minutes?|mins?");
+  return min > 0 ? min : null;
+}
+
+const MIN_DAY = 1440;
+/** The time box a user may ask for when creating a session: 5 minutes to 60 days. */
+export const MIN_BOX_MINUTES = 5;
+export const MAX_BOX_MINUTES = 60 * MIN_DAY;
+const plural = (n: number, unit: string) => `${n} ${unit}${n === 1 ? "" : "s"}`;
+
+/** 10080 -> "1 week", 4320 -> "3 days", 150 -> "2 hours 30 minutes": the words a Time box line uses. */
+export function formatTimeBox(min: number): string {
+  if (min >= 10080 && min % 10080 === 0) return plural(min / 10080, "week");
+  if (min >= MIN_DAY && min % MIN_DAY === 0) return plural(min / MIN_DAY, "day");
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return [h ? plural(h, "hour") : "", m ? plural(m, "minute") : ""].filter(Boolean).join(" ");
+}
+
+/** A time box of a day or more is a deadline counted from the practice day (a weekly challenge), not a stopwatch. */
+export const isLongBox = (min: number | null): min is number => min !== null && min >= MIN_DAY;
+
+/** When a long time box ends: the practice day's midnight plus the box ("Practice day 12-12" + 7 days ends 12-19 00:00). */
+export function dueAt(day: string | null, min: number | null): Date | null {
+  if (!day || !isLongBox(min)) return null;
+  const [y, m, d] = day.split("-").map(Number);
+  return new Date(y, m - 1, d, 0, min, 0, 0); // Date rolls the minutes over into days
 }
 
 /** One "## Q<k>. ..." section of a MySQL note: its statement, schema, solution and ordering rule. */

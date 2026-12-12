@@ -9,7 +9,8 @@
 //       a LeetCode problem's level, tags and statement, so you can judge it before picking it
 //   node scripts/practice-tools.mjs solved <numbers...>   |   export
 //       have I solved it? / everything the app knows about the user, as one block to paste into a chat
-//   node scripts/practice-tools.mjs check <practice number>
+//   node scripts/practice-tools.mjs check <practice number> [--time-box <minutes>]
+//       (--time-box: the user chose the time box, e.g. 10080 for a week; the Time box line must say exactly that)
 //       validates content/notes/practice/practice-<N>.md. DSA: every problem against LeetCode.
 //       MySQL: every task is run on the MySQL container (needs Docker; it is started if it is not running)
 //
@@ -26,7 +27,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PRACTICE_DIR = path.join(ROOT, "content", "notes", "practice");
 const imp = (rel) => import(pathToFileURL(path.join(ROOT, rel)).href);
 const { PROBLEMS, PATTERN_ORDER } = await imp("lib/problems.ts");
-const { parseSession } = await imp("lib/practiceParse.ts");
+const { parseSession, formatTimeBox } = await imp("lib/practiceParse.ts");
 
 /* ------------------------------- shared helpers ------------------------------- */
 
@@ -220,7 +221,12 @@ async function check(arg) {
   ok(c.items.every((p, i) => p.q === `Q${i + 1}`), "rows are labelled Q1..Q" + k + " in order", "row labels must be Q1, Q2, ... in order");
   ok(!!c.day, `Practice day: ${c.day}`, 'missing "**Practice day: YYYY-MM-DD.**" line', "warn");
   const perItem = c.kind === "dsa" ? 30 : 15;
-  if (c.kind === "mysql" || k <= 10) ok(c.timeBoxMinutes === perItem * k, `time box ${c.timeBoxMinutes} min (${perItem} per ${c.kind === "dsa" ? "problem" : "task"})`, `time box should be ${perItem * k} minutes (${perItem} per ${c.kind === "dsa" ? "problem" : "task"}), found ${c.timeBoxMinutes}`, "warn");
+  const asked = flag("time-box", null); // the user chose the time box (minutes): it is used exactly, whatever the default rule says
+  if (asked !== null) {
+    const want = Number(asked);
+    ok(Number.isInteger(want) && want >= 5 && want <= 86400, `custom time box ${asked} minutes`, `--time-box must be a whole number of minutes from 5 to 86400, got "${asked}"`);
+    ok(c.timeBoxMinutes === want, `the Time box line says ${formatTimeBox(want)}, as asked`, `the user asked for a time box of ${formatTimeBox(want)}, but the Time box line says ${c.timeBoxMinutes ? formatTimeBox(c.timeBoxMinutes) : "no duration"}. Write "Time box: ${formatTimeBox(want)} in total, <points> points."`);
+  } else if (c.kind === "mysql" || k <= 10) ok(c.timeBoxMinutes === perItem * k, `time box ${c.timeBoxMinutes} min (${perItem} per ${c.kind === "dsa" ? "problem" : "task"})`, `time box should be ${perItem * k} minutes (${perItem} per ${c.kind === "dsa" ? "problem" : "task"}), found ${c.timeBoxMinutes}`, "warn");
   else ok(/Time box:\s*none/i.test(md), "untimed set (more than 10 problems): Time box: none", `a set of more than 10 problems is untimed: write "Time box: none, <points> points."`, "warn");
   const said = md.match(/Time box:[^\n]*?(\d+)\s*points/i)?.[1];
   ok(said && Number(said) === c.totalPoints, `points add up to ${c.totalPoints}`, `the Time box line says ${said ?? "no"} points but the Points column adds up to ${c.totalPoints}`);
@@ -418,4 +424,4 @@ else if (cmd === "show") await show(args[1]);
 else if (cmd === "check") await check(args[1]);
 else if (cmd === "solved") await solved(args.slice(1).filter((a, i, all) => !a.startsWith("--") && all[i - 1] !== "--user"));
 else if (cmd === "export") await exportPack();
-else fail("usage: node scripts/practice-tools.mjs pool | show <slug|number> | solved <numbers...> | export | check <practice number>");
+else fail("usage: node scripts/practice-tools.mjs pool | show <slug|number> | solved <numbers...> | export | check <practice number> [--time-box <minutes>]");

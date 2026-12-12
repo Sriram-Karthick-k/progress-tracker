@@ -4,7 +4,7 @@ This note is the rules and nothing else, and it is locked. A practice session is
 
 ## 1. When the user asks
 
-"Create practice 5: DSA, a blind set of 5 problems", "MySQL, 4 tasks", "a blind 25", "10 graph problems", "5 SQL tasks". The number is how many problems or tasks. A request that names no kind is DSA. If they name a category, follow it; otherwise mix categories.
+"Create practice 5: DSA, a blind set of 5 problems", "MySQL, 4 tasks", "a blind 25", "10 graph problems", "5 SQL tasks", "25 problems with a time box of 1 week" (section 8). The number is how many problems or tasks. A request that names no kind is DSA. If they name a category, follow it; otherwise mix categories.
 
 ## 2. Steps
 
@@ -16,7 +16,7 @@ This note is the rules and nothing else, and it is locked. A practice session is
 
 ## 3. DSA: picking rules
 
-- Size: 1 to 10 problems is a timed session, 30 minutes per problem. 11 to 25 is untimed (`Time box: none`). More than 25: split into several sessions, one note each, consecutive numbers.
+- Size: 1 to 10 problems is a timed session, 30 minutes per problem. 11 to 25 is untimed (`Time box: none`). More than 25: split into several sessions, one note each, consecutive numbers. Both are the default; when the user gives a time box (section 8), that one is used instead.
 - Blind: only problems the user has not solved (not Done in the tracker, not accepted on LeetCode), not used in any past session, and not premium. A revisit (solved before, but flagged or low confidence) is allowed only when the user asks, and at most 1 in 5.
 - Easy to hard: the level never goes down from Q1 to the last problem.
 - Points: Easy 3, Medium 4 to 6 rising, Hard 8. Five problems are the classic 3, 4, 5, 6, 8 = 26.
@@ -38,7 +38,7 @@ This note is the rules and nothing else, and it is locked. A practice session is
 
 - Title: `# <N>. Practice <N>: DSA, <short description>`, the same N as the file name.
 - Problem cell: `[<number> <Title>](https://leetcode.com/problems/<slug>/)`. Rows are Q1, Q2, ... in order. Every Status starts as `Not started`; the app changes it later.
-- Facts line: `Practice day:` is today. `Time box: <H hours M minutes> in total, <P> points.` (or `Time box: none, <P> points.`), where P is the sum of the Points column.
+- Facts line: `Practice day:` is today. `Time box: <H hours M minutes> in total, <P> points.` (or `Time box: none, <P> points.`, or the user's own time box, section 8), where P is the sum of the Points column.
 - A DSA session is blind, so the note says nothing about what kind of problem anything is: no pattern, no key idea, no hint, no answer key, no statement, no extra sections. Only the title, the table and the facts line. The app hides the type of a problem everywhere until it is solved.
 
 ## 5. MySQL: designing the tasks
@@ -86,14 +86,20 @@ SELECT c.name FROM customers c LEFT JOIN orders o ON o.customer_id = c.id WHERE 
 
 - Title: `# <N>. Practice <N>: MySQL, <short description>`, the same N as the file name.
 - The table has a `Task` column (the task title) instead of `Problem`. Rows are Q1, Q2, ... in order, and every Status starts as `Not started`.
-- Facts line: `Practice day:` is today. `Time box: <time> in total, <P> points.` with 15 minutes per task, and P the sum of the Points column.
+- Facts line: `Practice day:` is today. `Time box: <time> in total, <P> points.` with 15 minutes per task (or the user's own time box, section 8), and P the sum of the Points column.
 - One `## Q<k>. <title>` section per row, in order. Each holds: the statement in markdown (what to return, the output columns, and `Order: matters` when it applies), the `sql schema` fence, and the `<!-- solution ... -->` comment with the reference query.
 
 ## 7. The reply
 
 Short: the practice number, the kind, the number of problems or tasks and the time box, then one line per item with its number or title and its level. Nothing else about them: no pattern, no hint, no "this is a classic". Tell the user to open the Practice page.
 
-## 8. Never
+## 8. A time box the user chose
+
+"Create practice 6: DSA, 25 problems, time box 1 week", or a prompt that says `With a time box of 1 week.`: the user's time box replaces the default and is used exactly, however many problems or tasks there are. Write it on the facts line as `Time box: <duration> in total, <P> points.`, in plain words: `1 week`, `3 days`, `2 hours 30 minutes`, `45 minutes`. Never `none`, never a recalculated default, never "168 hours". Run the check as `node scripts/practice-tools.mjs check <N> --time-box <minutes>` (1 day = 1440, 1 week = 10080), which fails until the line says exactly that.
+
+A time box of a day or more is a deadline counted from the practice day, not a stopwatch (a weekly challenge: "25 problems in 1 week"). The page then shows the days left and the pace needed instead of the timer. It changes nothing about the problems or tasks: the picking rules, order and points are the same, and a set of 20 or 25 is fine. Without a chosen time box, use the default of the kind.
+
+## 9. Never
 
 - Edit `lib/problems.ts`, `content/progress.json`, another practice note, or any code.
 - Change a Status, a Start date or a Start time in a practice note: the Practice page and the LeetCode sync do that.

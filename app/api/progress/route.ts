@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import fs from "node:fs";
 import path from "node:path";
 
-// All user data (progress map, activity log, daily goal, custom flashcards)
+// All user data (progress map, activity log, LeetCode link, resume position)
 // lives in ONE file: content/progress.json — versioned in git next to
 // content/notes/, committed by the same Sync button. Same gating as notes:
 // writes are ON by default; a public build sets NEXT_PUBLIC_NOTES_READONLY=1
@@ -13,7 +13,7 @@ const EDITABLE = process.env.NEXT_PUBLIC_NOTES_READONLY !== "1";
 // GET must not be prerendered at build time — it reads the live file.
 export const dynamic = "force-dynamic";
 
-const EMPTY = { progress: {}, activity: {}, goal: null, customCards: [], lastRoute: null, scroll: {}, events: [], leetcode: null };
+const EMPTY = { progress: {}, activity: {}, lastRoute: null, scroll: {}, events: [], leetcode: null };
 
 // { username, lastSync, lastAdded } or null; the username is checked the same way /api/leetcode checks it
 function cleanLeetCode(v: unknown) {
@@ -27,15 +27,14 @@ function cleanLeetCode(v: unknown) {
   };
 }
 
-type Saved = { progress?: object; activity?: object; events?: unknown[]; customCards?: unknown[] };
+type Saved = { progress?: object; activity?: object; events?: unknown[] };
 
-// "Has the user actually saved anything?" — ignores lastRoute/scroll/goal, which
+// "Has the user actually saved anything?" — ignores lastRoute/scroll, which
 // a blank page load writes on its own.
 const hasData = (s: Saved) =>
   Object.keys(s.progress ?? {}).length > 0 ||
   Object.keys(s.activity ?? {}).length > 0 ||
-  (s.events ?? []).length > 0 ||
-  (s.customCards ?? []).length > 0;
+  (s.events ?? []).length > 0;
 
 export async function GET() {
   if (!fs.existsSync(FILE)) return NextResponse.json(EMPTY); // first run: nothing saved yet
@@ -61,8 +60,6 @@ export async function POST(req: NextRequest) {
   const store = {
     progress: body.progress,
     activity: typeof body.activity === "object" && body.activity !== null ? body.activity : {},
-    goal: typeof body.goal === "number" ? body.goal : null,
-    customCards: Array.isArray(body.customCards) ? body.customCards : [],
     lastRoute: typeof body.lastRoute === "string" ? body.lastRoute : null,
     scroll: typeof body.scroll === "object" && body.scroll !== null ? body.scroll : {},
     events: Array.isArray(body.events) ? body.events : [],

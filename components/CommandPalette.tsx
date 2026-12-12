@@ -25,9 +25,8 @@ function buildIndex(): Hit[] {
   // top-level pages
   [
     { title: "Dashboard", href: "/" },
-    { title: "Study Today", href: "/today" },
+    { title: "Weekly Plan", href: "/plan" },
     { title: "Activity Log", href: "/activity" },
-    { title: "Flashcards", href: "/flashcards" },
     { title: "Notebook", href: "/notebook" },
     { title: "Roadmaps", href: "/roadmap" },
     { title: "Bookmarks", href: "/notes" },

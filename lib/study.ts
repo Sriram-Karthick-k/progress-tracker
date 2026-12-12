@@ -1,5 +1,5 @@
-// Study helpers over the progress store: pattern mastery (DSA) and resolving a
-// progress id back to a display + link (for the "needs revisit" list).
+// Study helpers over the progress store: pattern mastery (DSA), resolving a progress id back to a
+// display + link, and the spaced-repetition list (what is due for revision, used by the weekly planner).
 
 import { Progress } from "./progress";
 import { weightedPct } from "./status";
@@ -43,7 +43,7 @@ export function allTrackedIds(): string[] {
   ];
 }
 
-/* ---------- spaced repetition + "study today" ---------- */
+/* ---------- spaced repetition ---------- */
 
 const DAY = 86_400_000;
 
@@ -61,7 +61,7 @@ export type DueItem = StudyItem & {
 };
 
 /**
- * Items to revisit today: everything flagged, plus worked items (Learning/Done)
+ * Items to revisit: everything flagged, plus worked items (Learning/Done)
  * whose spaced-repetition interval has elapsed. Flagged first, then most overdue.
  * Needs the `touched` epoch (localStorage mode) — in db mode only flags surface.
  */
@@ -91,28 +91,6 @@ export function dueForReview(get: Get): DueItem[] {
     if (a.reason !== b.reason) return a.reason === "flagged" ? -1 : 1;
     return b.overdueDays - a.overdueDays;
   });
-}
-
-/** In-flight items (Attempted / Learning) — "finish what you started". */
-export function inProgressItems(get: Get): StudyItem[] {
-  return allTrackedIds()
-    .filter((id) => {
-      const s = get(id).status;
-      return s === "ATTEMPTED" || s === "LEARNING";
-    })
-    .map((id) => resolveItem(id))
-    .filter((x): x is StudyItem => x !== null);
-}
-
-/** Suggested next problems: the first unsolved problem in your weakest patterns. */
-export function suggestedProblems(get: Get, n = 5): StudyItem[] {
-  const out: StudyItem[] = [];
-  for (const m of patternMastery(get)) {
-    if (out.length >= n) break;
-    const next = PROBLEMS.find((p) => p.pattern === m.pattern && get(p.id).status === "TODO");
-    if (next) out.push(resolveItem(next.id)!);
-  }
-  return out;
 }
 
 /* ---------- pattern mastery (DSA) ---------- */

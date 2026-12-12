@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, Database, Flag, Loader2, Play, RotateCcw, Send, SkipForward, Trophy } from "lucide-react";
 import { Card } from "@/components/ui";
-import type { PracticeStatus, SqlSession, SqlTask } from "@/lib/practiceParse";
+import { isLongBox, type PracticeStatus, type SqlSession, type SqlTask } from "@/lib/practiceParse";
+import { DeadlinePanel } from "./DeadlinePanel";
 import type { EngineState, Grid as GridData, RunOutcome, TablePreview } from "@/lib/mysqlEngine";
 import { DeleteSession } from "./DeleteSession";
 import { PracticeTimer } from "./PracticeTimer";
@@ -294,7 +295,11 @@ export function MysqlWorkspace({ session, statements, prev, next }: { session: S
               );
             })}
           </Card>
-          <PracticeTimer n={session.n} minutes={session.timeBoxMinutes} />
+          {isLongBox(session.timeBoxMinutes) ? (
+            <DeadlinePanel day={session.day} minutes={session.timeBoxMinutes} solved={sum.solved} total={sum.total} finished={sum.finished} />
+          ) : (
+            <PracticeTimer n={session.n} minutes={session.timeBoxMinutes} />
+          )}
           <Card className="p-4">
             <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
               <Trophy size={14} /> Score

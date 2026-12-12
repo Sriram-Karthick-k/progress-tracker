@@ -5,7 +5,7 @@ import { LOCAL_ONLY_MESSAGE, isLocalRequest } from "@/lib/localOnly";
 // Creating a practice session by running the user's `claude` CLI (lib/claudeJob.ts).
 //
 // GET     -> { available, job }  is the CLI there, and the current or last job
-// POST    -> { track: "dsa" | "mysql", count }  starts a job (one at a time)
+// POST    -> { track: "dsa" | "mysql", count, timeBoxMinutes? }  starts a job (one at a time)
 // DELETE  -> stops the running job
 
 export const dynamic = "force-dynamic";
@@ -21,7 +21,8 @@ export async function POST(req: NextRequest) {
   if (!EDITABLE) return NextResponse.json({ error: "Editing is disabled on this build." }, { status: 403 });
   const body = await req.json().catch(() => null);
   const track = body?.track as JobTrack;
-  const r = startJob(track, Number(body?.count));
+  const box = body?.timeBoxMinutes == null ? null : Number(body.timeBoxMinutes); // null = the default for the kind
+  const r = startJob(track, Number(body?.count), box);
   return r.ok ? NextResponse.json({ job: r.job }) : NextResponse.json({ error: r.error }, { status: 400 });
 }
 

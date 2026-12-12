@@ -13,7 +13,7 @@ import { Heatmap } from "@/components/Heatmap";
 import { useProgress } from "@/components/ProgressProvider";
 import { exportJson } from "@/lib/progress";
 import type { ActivityEvent } from "@/lib/progress";
-import { patternMastery, dueForReview } from "@/lib/study";
+import { patternMastery } from "@/lib/study";
 import { getFeed, FeedEntry } from "@/lib/activityFeed";
 import { domainIcon } from "@/components/learn/domainIcons";
 
@@ -88,7 +88,6 @@ export default function Dashboard() {
   ];
 
   const mastery = patternMastery(get).slice(0, 12);
-  const dueCount = dueForReview(get).length;
 
   function doExport() {
     const blob = new Blob([exportJson(map)], { type: "application/json" });
@@ -128,17 +127,15 @@ export default function Dashboard() {
       </div>
 
       <Link
-        href="/today"
+        href="/plan"
         className="mb-5 flex items-center gap-3 rounded-2xl border border-indigo-500/25 bg-gradient-to-r from-indigo-500/[0.12] to-violet-500/[0.06] px-5 py-4 transition hover:border-indigo-500/40"
       >
         <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-indigo-500/20 text-indigo-300">
           <CalendarCheck size={20} />
         </div>
         <div className="min-w-0 flex-1">
-          <div className="text-sm font-bold text-white">Study Today</div>
-          <div className="truncate text-xs text-slate-400">
-            {dueCount > 0 ? `${dueCount} item${dueCount === 1 ? "" : "s"} due for review` : "Your review queue and what to work on next"}
-          </div>
+          <div className="text-sm font-bold text-white">Weekly Plan</div>
+          <div className="truncate text-xs text-slate-400">Claude plans your week from what you have studied. Tasks tick themselves as you work.</div>
         </div>
         <ArrowRight size={16} className="shrink-0 text-indigo-300" />
       </Link>

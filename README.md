@@ -1,7 +1,7 @@
 # Interview Prep Tracker
 
 A personal interview-prep app: DSA/SQL problem trackers, curated resource hubs,
-visual roadmaps, spaced-repetition flashcards, and a file-based **Notebook**
+visual roadmaps, a Claude-planned weekly study plan, and a file-based **Notebook**
 knowledge base. No database, no SQLite — progress lives in `localStorage`, notes
 live as markdown files.
 
@@ -38,8 +38,9 @@ Leave `NEXT_PUBLIC_NOTES_EDITABLE` unset on the remote so it stays read-only.
 
 ## How data works
 
-- **Content** (problems, resources, flashcards) — typed modules in `lib/`. The Java, C++, JavaScript and SQL cheat sheets are locked, read-only Notebook notes in `content/notes/cheat-sheets/` (lock list: `lib/noteLock.ts`).
+- **Content** (problems, resources) — typed modules in `lib/`. The Java, C++, JavaScript and SQL cheat sheets are locked, read-only Notebook notes in `content/notes/cheat-sheets/` (lock list: `lib/noteLock.ts`).
 - **Notes** — markdown under `content/notes/**.md`; folders become the Notebook tree.
+- **Weekly plans** — `content/plans/<monday>.json`, written by Claude from the Plan page (it reads your progress and notes, rules in `content/plans/rules.md`) and ticked off as you study.
 - **Progress** (status / confidence / notes / flags) — browser `localStorage`;
   snapshot it to a file anytime with **Export / Import** on the dashboard.
 

@@ -11,7 +11,6 @@ import {
   CalendarCheck,
   BookText,
   Bookmark,
-  Brain,
   History,
   Dumbbell,
   PanelLeftClose,
@@ -116,9 +115,8 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <>
       {link("/", "Dashboard", LayoutDashboard, null, path === "/")}
-      {link("/today", "Study Today", CalendarCheck, null, path === "/today")}
+      {link("/plan", "Weekly Plan", CalendarCheck, null, path === "/plan")}
       {link("/activity", "Activity Log", History, null, path === "/activity")}
-      {link("/flashcards", "Flashcards", Brain, null, path === "/flashcards" || path.startsWith("/flashcards/"))}
       {link("/notebook", "Notebook", BookText, null, path === "/notebook" || path.startsWith("/notebook/"))}
       {link("/practice", "Practice", Dumbbell, null, path === "/practice" || path.startsWith("/practice/"))}
       {link("/roadmap", "Roadmaps", GitBranch, null, path === "/roadmap" || path.startsWith("/roadmap/"))}
