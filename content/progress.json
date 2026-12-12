@@ -799,12 +799,12 @@
       "touched": 1786374609422
     },
     "p-lc901": {
-      "status": "TODO",
+      "status": "DONE",
       "confidence": 0,
       "revisit": false,
       "notes": "",
       "attempts": 0,
-      "touched": 1786379314571
+      "touched": 1796916362000
     },
     "p-lc84": {
       "status": "DONE",
@@ -1974,6 +1974,22 @@
       "attempts": 0,
       "touched": 1796834628000
     },
+    "p-lc395": {
+      "status": "DONE",
+      "confidence": 0,
+      "revisit": false,
+      "notes": "",
+      "attempts": 0,
+      "touched": 1796922649000
+    },
+    "p-lc787": {
+      "status": "DONE",
+      "confidence": 0,
+      "revisit": false,
+      "notes": "",
+      "attempts": 0,
+      "touched": 1796919401000
+    },
     "p-lc448": {
       "status": "DONE",
       "confidence": 0,
@@ -2039,11 +2055,11 @@
     "2026-12-03": 2,
     "2026-12-08": 2,
     "2026-12-09": 3,
-    "2026-12-10": 1
+    "2026-12-10": 4
   },
   "goal": 3,
   "customCards": [],
-  "lastRoute": "/contest/4",
+  "lastRoute": "/contest",
   "scroll": {
     "/problems?pattern=Two+Pointers": 0,
     "/problems?pattern=Sliding%20Window": 0,
@@ -2094,11 +2110,44 @@
     "/problems?pattern=Backtracking": 1715,
     "/problems?pattern=Dynamic+Programming+%E2%80%93+1D": 300,
     "/contest/3": 1205,
-    "/contest/4": 0
+    "/contest": 91
   },
   "events": [
     {
-      "id": "ev-1796914360318-12nrxx",
+      "id": "ev-1796922641938-jh6zpv",
+      "ts": 1796922649000,
+      "itemId": "p-lc395",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1796922641939-w5xiot",
+      "ts": 1796919401000,
+      "itemId": "p-lc787",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1796922641939-f0eq33",
+      "ts": 1796916362000,
+      "itemId": "p-lc901",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1796922641939-s8zykn",
       "ts": 1796914317000,
       "itemId": "p-lc448",
       "changes": {
@@ -6463,44 +6512,11 @@
           "to": 3
         }
       }
-    },
-    {
-      "id": "ev-1787010435573-n0dg6o",
-      "ts": 1787010435573,
-      "itemId": "p-lc337",
-      "changes": {
-        "revisit": {
-          "from": false,
-          "to": true
-        }
-      }
-    },
-    {
-      "id": "ev-1787010434835-bgk7u9",
-      "ts": 1787010434835,
-      "itemId": "p-lc337",
-      "changes": {
-        "status": {
-          "from": "LEARNING",
-          "to": "DONE"
-        }
-      }
-    },
-    {
-      "id": "ev-1787010434693-shfbmm",
-      "ts": 1787010434693,
-      "itemId": "p-lc337",
-      "changes": {
-        "status": {
-          "from": "ATTEMPTED",
-          "to": "LEARNING"
-        }
-      }
     }
   ],
   "leetcode": {
     "username": "user6175a",
-    "lastSync": 1796914360319,
-    "lastAdded": 1
+    "lastSync": 1796922641938,
+    "lastAdded": 4
   }
 }
