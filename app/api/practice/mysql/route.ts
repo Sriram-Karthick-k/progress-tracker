@@ -1,0 +1,60 @@
+import { NextRequest, NextResponse } from "next/server";
+import { LOCAL_ONLY_MESSAGE, isLocalRequest } from "@/lib/localOnly";
+import { engineStatus, previewTables, runTask, startEngine, taskDb } from "@/lib/mysqlEngine";
+import { getSessions, sqlSessions, updateRow } from "@/lib/practice";
+
+// The MySQL engine for MySQL practice sessions (lib/mysqlEngine.ts: a mysql:8.4 container driven through docker).
+//
+// GET  /api/practice/mysql  -> { state, detail }: is Docker there, is the container running
+// POST /api/practice/mysql  -> { action, session, q, sql? }
+//        start    create or start the container (returns at once; poll GET until state is "ready")
+//        preview  the tables of a task with their first rows
+//        run      run your query and compare it with the expected output (the note is not touched)
+//        submit   the same, then record it: correct -> Solved, wrong -> In progress
+
+export const dynamic = "force-dynamic";
+const EDITABLE = process.env.NEXT_PUBLIC_NOTES_READONLY !== "1";
+const MAX_SQL = 20_000;
+
+export async function GET(req: NextRequest) {
+  if (!isLocalRequest(req)) return NextResponse.json({ state: "engine-off", detail: LOCAL_ONLY_MESSAGE });
+  return NextResponse.json(await engineStatus());
+}
+
+export async function POST(req: NextRequest) {
+  if (!isLocalRequest(req)) return NextResponse.json({ error: LOCAL_ONLY_MESSAGE }, { status: 403 });
+  const body = await req.json().catch(() => null);
+  const action = body?.action;
+
+  if (action === "start") return NextResponse.json(await startEngine());
+
+  const n = Number(body?.session);
+  const q = typeof body?.q === "string" ? body.q.trim() : "";
+  if (!["preview", "run", "submit"].includes(action) || !Number.isInteger(n) || !/^Q\d{1,2}$/i.test(q)) return NextResponse.json({ error: "bad request" }, { status: 400 });
+
+  const session = sqlSessions(getSessions()).find((s) => s.n === n);
+  const task = session?.items.find((t) => t.q.toUpperCase() === q.toUpperCase());
+  if (!session || !task) return NextResponse.json({ error: `${q} is not in a MySQL practice ${n}.` }, { status: 404 });
+  if (!task.schema.trim() || !task.solution.trim()) return NextResponse.json({ error: "This task has no tables or no reference query in its note." }, { status: 422 });
+  const db = taskDb(n, task.q);
+
+  if (action === "preview") {
+    const r = await previewTables(db, task.schema);
+    return "error" in r ? NextResponse.json({ error: r.error }, { status: 200 }) : NextResponse.json(r);
+  }
+
+  const sql = typeof body?.sql === "string" ? body.sql : "";
+  if (sql.length > MAX_SQL) return NextResponse.json({ error: "That query is far too long." }, { status: 400 });
+  const out = await runTask({ db, schema: task.schema, solution: task.solution, orderMatters: task.orderMatters, sql });
+
+  let status: string | undefined;
+  if (action === "submit" && EDITABLE && out.verdict) {
+    if (out.verdict.ok && task.status !== "Solved") status = "Solved";
+    else if (!out.verdict.ok && task.status === "Not started") status = "In progress";
+    if (status) {
+      const r = updateRow(n, task.q, { status: status as "Solved" | "In progress" });
+      if (!r.ok) status = undefined;
+    }
+  }
+  return NextResponse.json({ ...out, status });
+}

@@ -1,4 +1,4 @@
-# 3. Contest 3: twenty problems, easy to hard
+# 3. Practice 3: DSA, twenty problems, easy to hard
 
 | # | Problem | Level | Points | Start date | Start time | Status |
 |---|---|---|---|---|---|---|
@@ -23,4 +23,4 @@
 | Q19 | [174 Dungeon Game](https://leetcode.com/problems/dungeon-game/) | Hard | 8 | | | Not started |
 | Q20 | [4 Median of Two Sorted Arrays](https://leetcode.com/problems/median-of-two-sorted-arrays/) | Hard | 8 | | | Not started |
 
-**Contest day: 2026-12-02.** Time box: none, 101 points. Java, submitted on LeetCode.
+**Practice day: 2026-12-02.** Time box: none, 101 points. Java, submitted on LeetCode.

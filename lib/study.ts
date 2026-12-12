@@ -5,7 +5,6 @@ import { Progress } from "./progress";
 import { weightedPct } from "./status";
 import { PROBLEMS, TOPICS } from "./seed-data";
 import { RESOURCE_DOMAINS, allTopics, topicProgressId } from "./learn";
-import { SQL_PROBLEMS } from "./sql-problems";
 
 type Get = (id: string) => Progress;
 
@@ -18,11 +17,6 @@ export function resolveItem(id: string): StudyItem | null {
     const p = PROBLEMS.find((x) => x.id === id);
     if (!p) return null;
     return { id, kind: "LC", title: `${p.lcNumber}. ${p.title}`, sub: p.pattern, href: `/problems?q=${p.lcNumber}` };
-  }
-  if (id.startsWith("p-sql-")) {
-    const p = SQL_PROBLEMS.find((x) => x.id === id);
-    if (!p) return null;
-    return { id, kind: "SQL", title: `${p.lc}. ${p.title}`, sub: p.category, href: `/sql-practice#${id}` };
   }
   if (id.startsWith("r-")) {
     for (const d of RESOURCE_DOMAINS) {
@@ -44,7 +38,6 @@ export function resolveItem(id: string): StudyItem | null {
 export function allTrackedIds(): string[] {
   return [
     ...PROBLEMS.map((p) => p.id),
-    ...SQL_PROBLEMS.map((p) => p.id),
     ...RESOURCE_DOMAINS.flatMap((d) => allTopics(d).map((t) => topicProgressId(d.key, t.id))),
     ...TOPICS.filter((t) => t.roundKey === "behavioral").map((t) => t.id),
   ];

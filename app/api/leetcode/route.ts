@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { PROBLEMS } from "@/lib/seed-data";
-import { getContests } from "@/lib/contests";
+import { dsaSessions, getSessions } from "@/lib/practice";
 
 // GET /api/leetcode?u=<username>
 //
@@ -67,9 +67,9 @@ export async function GET(req: NextRequest) {
   const user = json.data?.matchedUser;
   if (!user) return fail(`LeetCode has no public profile named "${username}".`, 404);
 
-  // contest problems that are not in the built-in list count as problems of this app too
+  // practice problems that are not in the built-in list count as problems of this app too
   const bySlug = new Map(BY_SLUG);
-  for (const c of getContests()) for (const p of c.problems) if (p.slug && p.number && !bySlug.has(p.slug)) bySlug.set(p.slug, `p-lc${p.number}`);
+  for (const s of dsaSessions(getSessions())) for (const p of s.items) if (p.slug && p.number && !bySlug.has(p.slug)) bySlug.set(p.slug, `p-lc${p.number}`);
 
   // newest accepted submission per problem that exists in this app
   const newest = new Map<string, number>();

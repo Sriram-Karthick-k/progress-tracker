@@ -1,0 +1,284 @@
+"use client";
+
+import { useId, useState } from "react";
+import Link from "next/link";
+import { ArrowRight, CalendarDays, ChevronRight, Code2, Database } from "lucide-react";
+import { Card } from "@/components/ui";
+import { useProgress } from "@/components/ProgressProvider";
+import type { Session } from "@/lib/practiceParse";
+import { DeleteSession } from "./DeleteSession";
+import { NewSessionButton, TRACK_LABEL, type Track } from "./NewSession";
+import { LEVEL_COLOR, STATUS_STYLE, appId, effectiveStatus, isFinished, numberOf, summarize, useRecordLeetCodeSolves, type Summary } from "./shared";
+
+const STATE_STYLE = {
+  Ready: "border-white/10 bg-white/[0.04] text-slate-300",
+  "In progress": "border-sky-500/40 bg-sky-500/10 text-sky-300",
+  Finished: "border-emerald-500/40 bg-emerald-500/10 text-emerald-300",
+} as const;
+
+// each kind has its own colour, used for its icon tile and its bar in the chart
+const KIND: Record<Track, { icon: typeof Code2; tile: string; bar: string; text: string }> = {
+  dsa: { icon: Code2, tile: "bg-indigo-500/15 text-indigo-300", bar: "from-indigo-500 to-violet-400", text: "text-indigo-300" },
+  mysql: { icon: Database, tile: "bg-amber-500/15 text-amber-300", bar: "from-amber-500 to-orange-400", text: "text-amber-300" },
+};
+
+const hm = (min: number) => `${Math.floor(min / 60) ? `${Math.floor(min / 60)}h ` : ""}${min % 60 ? `${min % 60}m` : ""}`.trim();
+
+/** A progress ring with its label in the middle. */
+function Ring({ pct, size = 96, stroke = 9, children }: { pct: number; size?: number; stroke?: number; children?: React.ReactNode }) {
+  const id = useId();
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  return (
+    <div className="relative shrink-0" style={{ width: size, height: size }}>
+      <svg width={size} height={size} className="-rotate-90">
+        <defs>
+          <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#818cf8" />
+            <stop offset="100%" stopColor="#34d399" />
+          </linearGradient>
+        </defs>
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="currentColor" strokeWidth={stroke} className="text-white/10" />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          fill="none"
+          stroke={`url(#${id})`}
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          strokeDasharray={c}
+          strokeDashoffset={c * (1 - Math.min(1, pct / 100))}
+          className="transition-[stroke-dashoffset] duration-700"
+        />
+      </svg>
+      <div className="absolute inset-0 grid place-items-center text-center">{children}</div>
+    </div>
+  );
+}
+
+/** One tile per item: its level on the bottom edge, its status in the fill. */
+function Tiles({ s, status, size = "md" }: { s: Session; status: (i: number) => ReturnType<typeof effectiveStatus>; size?: "sm" | "md" }) {
+  return (
+    <div className="flex flex-wrap gap-1">
+      {s.items.map((p, i) => {
+        const st = status(i);
+        return (
+          <span
+            key={p.q}
+            title={`${p.q} · ${p.title} · ${p.level} · ${STATUS_STYLE[st].label}`}
+            className={`grid place-items-center rounded-md border font-bold ${size === "sm" ? "h-6 min-w-[1.6rem] px-1 text-[10px]" : "h-8 min-w-[2.2rem] px-1.5 text-[11px]"} ${STATUS_STYLE[st].fill}`}
+            style={{ boxShadow: `inset 0 -2px 0 ${LEVEL_COLOR[p.level] ?? "#475569"}` }}
+          >
+            {p.q}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+/** For a long session (20 problems): one thin segment per item instead of a tile, so a row stays one line. */
+function Strip({ s, status }: { s: Session; status: (i: number) => ReturnType<typeof effectiveStatus> }) {
+  return (
+    <div className="flex gap-0.5">
+      {s.items.map((p, i) => (
+        <span key={p.q} title={`${p.q} · ${p.title} · ${STATUS_STYLE[status(i)].label}`} className={`h-5 w-1.5 rounded-sm ${STATUS_STYLE[status(i)].dot}`} />
+      ))}
+    </div>
+  );
+}
+
+export function PracticeHub({ sessions, next }: { sessions: Session[]; next: number }) {
+  const { get } = useProgress();
+  const [filter, setFilter] = useState<"all" | Track>("all");
+  useRecordLeetCodeSolves(sessions);
+
+  const appStatus = (id: string) => get(id).status;
+  const itemStatus = (s: Session) => (i: number) => {
+    const p = s.items[i];
+    return effectiveStatus(p, numberOf(p) ? appStatus(appId(p)) : undefined);
+  };
+  const rows = sessions.map((s) => ({ s, sum: summarize(s, appStatus) }));
+  const total = (f: (x: Summary) => number) => rows.reduce((n, x) => n + f(x.sum), 0);
+  const items = total((x) => x.total);
+  const solved = total((x) => x.solved);
+  const points = total((x) => x.points);
+  const totalPoints = total((x) => x.totalPoints);
+  const finished = rows.filter((x) => x.sum.state === "Finished").length;
+  const overall = totalPoints ? Math.round((points / totalPoints) * 100) : 0;
+
+  // what to pick up: the newest session you have started but not finished, else the newest one not started
+  const newest = [...rows].reverse();
+  const target = newest.find((x) => x.sum.state === "In progress") ?? newest.find((x) => x.sum.state === "Ready") ?? null;
+  const upNext = target ? target.s.items.findIndex((_, i) => !isFinished(itemStatus(target.s)(i))) : -1;
+
+  const shown = rows.filter((x) => filter === "all" || x.s.kind === filter);
+  const count = (k: Track) => sessions.filter((s) => s.kind === k).length;
+  const chip = (value: "all" | Track, label: string, n: number) => (
+    <button
+      key={value}
+      onClick={() => setFilter(value)}
+      className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
+        filter === value ? "border-indigo-400/60 bg-indigo-500/15 text-indigo-300" : "border-white/10 text-slate-400 hover:border-white/25 hover:text-white"
+      }`}
+    >
+      {label} <span className="tabular-nums text-slate-500">{n}</span>
+    </button>
+  );
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+      <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-white">Practice</h1>
+          <p className="mt-1.5 text-sm text-slate-400">Timed sessions, easy to hard. DSA on LeetCode, MySQL right here.</p>
+        </div>
+        <NewSessionButton next={next} />
+      </div>
+
+      {/* ---- continue + overall ---- */}
+      <div className="mb-8 grid gap-4 lg:grid-cols-3">
+        {target ? (
+          <Link href={`/practice/${target.s.n}${target.s.kind === "dsa" && upNext >= 0 ? `#${target.s.items[upNext].q.toLowerCase()}` : ""}`} className="group lg:col-span-2">
+            <Card className="relative h-full overflow-hidden p-6 transition group-hover:border-indigo-400/40">
+              <div className={`pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-gradient-to-br opacity-20 blur-3xl ${KIND[target.s.kind].bar}`} />
+              <div className="relative flex flex-wrap items-center gap-6">
+                <Ring pct={target.sum.totalPoints ? (target.sum.points / target.sum.totalPoints) * 100 : 0} size={88}>
+                  <div>
+                    <div className="text-xl font-bold tabular-nums text-white">{target.sum.points}</div>
+                    <div className="-mt-0.5 text-[10px] text-slate-500">of {target.sum.totalPoints}</div>
+                  </div>
+                </Ring>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider">
+                    <span className="text-slate-500">{target.sum.state === "In progress" ? "Continue" : "Up next"}</span>
+                    <span className={KIND[target.s.kind].text}>Practice {target.s.n} · {TRACK_LABEL[target.s.kind]}</span>
+                  </div>
+                  <div className="mt-1 truncate text-xl font-semibold text-white">{target.s.title}</div>
+                  {upNext >= 0 && (
+                    <div className="mt-1 truncate text-sm text-slate-400">
+                      Next: <span className="font-semibold text-slate-300">{target.s.items[upNext].q}</span> ·{" "}
+                      {numberOf(target.s.items[upNext]) ? `${numberOf(target.s.items[upNext])}. ` : ""}
+                      {target.s.items[upNext].title} · <span style={{ color: LEVEL_COLOR[target.s.items[upNext].level] }}>{target.s.items[upNext].level}</span>
+                    </div>
+                  )}
+                  <div className="mt-3">
+                    <Tiles s={target.s} status={itemStatus(target.s)} />
+                  </div>
+                </div>
+                <span className="inline-flex items-center gap-1.5 self-center rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-onaccent transition group-hover:gap-2.5 group-hover:bg-indigo-400">
+                  {target.sum.state === "In progress" ? "Resume" : "Start"} <ArrowRight size={15} />
+                </span>
+              </div>
+            </Card>
+          </Link>
+        ) : (
+          <Card className="grid place-items-center p-6 text-center text-sm text-slate-500 lg:col-span-2">
+            {sessions.length ? "Everything is finished. Start a new session from the top right." : "No sessions yet. Start one from the top right."}
+          </Card>
+        )}
+
+        <Card className="p-6">
+          <div className="flex items-center gap-5">
+            <Ring pct={overall} size={88}>
+              <div className="text-xl font-bold tabular-nums text-white">
+                {overall}
+                <span className="text-xs text-slate-500">%</span>
+              </div>
+            </Ring>
+            <dl className="grid flex-1 gap-1.5 text-sm">
+              {[
+                ["Points", `${points} / ${totalPoints}`],
+                ["Solved", `${solved} / ${items}`],
+                ["Sessions", `${finished} / ${sessions.length}`],
+              ].map(([k, v]) => (
+                <div key={k} className="flex items-baseline justify-between gap-3">
+                  <dt className="text-slate-500">{k}</dt>
+                  <dd className="font-semibold tabular-nums text-white">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          {sessions.length > 0 && <div className="mt-5 text-[10px] font-bold uppercase tracking-wider text-slate-600">Score by session</div>}
+          {sessions.length > 0 && (
+            <div className="mt-1.5 flex h-10 items-end gap-1" aria-label="Score by session">
+              {rows.slice(-14).map(({ s, sum }) => {
+                const pct = sum.totalPoints ? (sum.points / sum.totalPoints) * 100 : 0;
+                return (
+                  <div key={s.n} title={`Practice ${s.n} · ${TRACK_LABEL[s.kind]} · ${sum.points} of ${sum.totalPoints} points`} className="flex h-full flex-1 items-end rounded-sm bg-white/[0.05]">
+                    <div className={`w-full rounded-sm bg-gradient-to-t ${KIND[s.kind].bar}`} style={{ height: `${Math.max(pct, 5)}%` }} />
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </Card>
+      </div>
+
+      {/* ---- all sessions ---- */}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">Sessions</h2>
+        <div className="flex items-center gap-2">
+          {chip("all", "All", sessions.length)}
+          {chip("dsa", "DSA", count("dsa"))}
+          {chip("mysql", "MySQL", count("mysql"))}
+        </div>
+      </div>
+
+      {shown.length === 0 ? (
+        <Card className="px-6 py-14 text-center text-sm text-slate-500">{sessions.length ? "No sessions of this kind yet." : "No sessions yet."}</Card>
+      ) : (
+        <Card className="divide-y divide-white/5 overflow-hidden">
+          {[...shown].reverse().map(({ s, sum }) => {
+            const k = KIND[s.kind];
+            const Icon = k.icon;
+            const pct = sum.totalPoints ? Math.round((sum.points / sum.totalPoints) * 100) : 0;
+            return (
+              <div key={s.n} className="group flex items-center transition hover:bg-white/[0.03]">
+              <Link href={`/practice/${s.n}`} className="flex min-w-0 flex-1 items-center gap-4 py-3.5 pl-4 pr-2 sm:pl-5">
+                <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${k.tile}`}>
+                  <Icon size={19} />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider">
+                    <span className="text-slate-500">Practice {s.n}</span>
+                    <span className={k.text}>{TRACK_LABEL[s.kind]}</span>
+                  </div>
+                  <div className="truncate font-semibold text-white group-hover:text-indigo-200">{s.title}</div>
+                  <div className="mt-0.5 flex flex-wrap items-center gap-x-3 text-xs text-slate-500">
+                    {s.day && (
+                      <span className="inline-flex items-center gap-1">
+                        <CalendarDays size={11} /> {s.day}
+                      </span>
+                    )}
+                    <span>{s.items.length} {s.kind === "dsa" ? "problems" : "tasks"}</span>
+                    {s.timeBoxMinutes ? <span>{hm(s.timeBoxMinutes)}</span> : <span>untimed</span>}
+                  </div>
+                </div>
+                <div className="hidden max-w-[16rem] shrink-0 lg:block">
+                  {s.items.length > 10 ? <Strip s={s} status={itemStatus(s)} /> : <Tiles s={s} status={itemStatus(s)} size="sm" />}
+                </div>
+                <div className="hidden w-32 shrink-0 sm:block">
+                  <div className="mb-1 flex items-baseline justify-between text-xs">
+                    <span className="font-semibold tabular-nums text-white">{sum.points}<span className="font-normal text-slate-500"> / {sum.totalPoints}</span></span>
+                    <span className="text-slate-500">{pct}%</span>
+                  </div>
+                  <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
+                    <div className={`h-full rounded-full bg-gradient-to-r ${k.bar}`} style={{ width: `${pct}%` }} />
+                  </div>
+                </div>
+                <span className={`hidden w-24 shrink-0 rounded-full border px-2.5 py-0.5 text-center text-[11px] font-semibold sm:block ${STATE_STYLE[sum.state]}`}>{sum.state}</span>
+                <ChevronRight size={16} className="shrink-0 text-slate-600 transition group-hover:translate-x-0.5 group-hover:text-slate-300" />
+              </Link>
+              <div className="shrink-0 pr-3 sm:pr-4">
+                <DeleteSession n={s.n} title={s.title} variant="icon" />
+              </div>
+              </div>
+            );
+          })}
+        </Card>
+      )}
+    </div>
+  );
+}

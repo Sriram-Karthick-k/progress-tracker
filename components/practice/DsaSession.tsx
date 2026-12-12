@@ -1,103 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, ExternalLink, Flag, Pause, Play, RotateCcw, SkipForward, Timer, Trophy, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ExternalLink, Flag, RotateCcw, SkipForward, Trophy, X } from "lucide-react";
 import { Card } from "@/components/ui";
 import { useProgress } from "@/components/ProgressProvider";
-import type { Contest, ContestProblem, ContestStatus } from "@/lib/contestParse";
+import type { DsaProblem, DsaSession as DsaSessionData, PracticeStatus } from "@/lib/practiceParse";
+import { DeleteSession } from "./DeleteSession";
+import { PracticeTimer } from "./PracticeTimer";
 import { LEVEL_COLOR, STATUS_STYLE, appId, effectiveStatus, isFinished, summarize, useRecordLeetCodeSolves } from "./shared";
-
-/* ---------------------------------- timer ---------------------------------- */
-
-type TimerState = { state: "idle" | "running" | "paused"; startedAt: number; base: number };
-const IDLE: TimerState = { state: "idle", startedAt: 0, base: 0 };
-
-function fmt(ms: number) {
-  const s = Math.floor(Math.abs(ms) / 1000);
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  const sec = s % 60;
-  const mm = String(m).padStart(2, "0");
-  const ss = String(sec).padStart(2, "0");
-  return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
-}
-
-// A stopwatch against the contest's time box. It is only a convenience in this browser (it is not
-// written to the note), and it keeps running if you close the tab.
-function ContestTimer({ n, minutes }: { n: number; minutes: number | null }) {
-  const key = `contest.timer.${n}`;
-  const [t, setT] = useState<TimerState>(IDLE);
-  const [now, setNow] = useState(() => Date.now());
-
-  useEffect(() => {
-    try {
-      setT({ ...IDLE, ...JSON.parse(localStorage.getItem(key) || "{}") });
-    } catch {
-      /* no storage: the timer just starts fresh */
-    }
-  }, [key]);
-  useEffect(() => {
-    if (t.state !== "running") return;
-    const id = window.setInterval(() => setNow(Date.now()), 500);
-    return () => window.clearInterval(id);
-  }, [t.state]);
-
-  const save = (next: TimerState) => {
-    setT(next);
-    setNow(Date.now());
-    try {
-      localStorage.setItem(key, JSON.stringify(next));
-    } catch {
-      /* ignore */
-    }
-  };
-  const elapsed = t.base + (t.state === "running" ? Math.max(0, now - t.startedAt) : 0);
-  const box = (minutes ?? 0) * 60_000;
-  const left = box - elapsed;
-  const over = box > 0 && left < 0;
-  const frac = box > 0 ? Math.min(1, elapsed / box) : 0;
-  const tone = over ? "text-rose-400" : box > 0 && left < box * 0.2 ? "text-amber-300" : "text-white";
-  const btn = "inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-semibold transition";
-
-  return (
-    <Card className="p-5">
-      <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-        <Timer size={14} /> Timer {minutes ? `· ${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, "0")}m box` : ""}
-      </div>
-      <div className={`mt-2 text-center text-5xl font-bold tabular-nums tracking-tight ${tone}`} aria-live="off">
-        {box > 0 ? (over ? "+" : "") + fmt(left) : fmt(elapsed)}
-      </div>
-      <div className="mt-1 text-center text-xs text-slate-500">{box > 0 ? (over ? "over the time box" : "left") : "elapsed"} · {fmt(elapsed)} used</div>
-      {box > 0 && (
-        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10">
-          <div className={`h-full rounded-full transition-[width] ${over ? "bg-rose-400" : frac > 0.8 ? "bg-amber-400" : "bg-indigo-400"}`} style={{ width: `${frac * 100}%` }} />
-        </div>
-      )}
-      <div className="mt-4 flex gap-2">
-        {t.state === "running" ? (
-          <button onClick={() => save({ state: "paused", startedAt: 0, base: elapsed })} className={`${btn} flex-1 border-white/10 text-slate-200 hover:border-white/25`}>
-            <Pause size={15} /> Pause
-          </button>
-        ) : (
-          <button onClick={() => save({ state: "running", startedAt: Date.now(), base: t.base })} className={`${btn} flex-1 border-transparent bg-indigo-500 text-onaccent hover:bg-indigo-400`}>
-            <Play size={15} /> {t.state === "paused" ? "Resume" : "Start timer"}
-          </button>
-        )}
-        {t.state !== "idle" && (
-          <button onClick={() => save(IDLE)} className={`${btn} border-white/10 text-slate-400 hover:border-white/25 hover:text-white`} title="Reset the timer" aria-label="Reset the timer">
-            <RotateCcw size={15} />
-          </button>
-        )}
-      </div>
-    </Card>
-  );
-}
 
 /* ------------------------------ a problem card ------------------------------ */
 
-function ProblemCard({ p, status, appDone, busy, act }: { p: ContestProblem; status: ContestStatus; appDone: boolean; busy: boolean; act: (status?: ContestStatus, start?: boolean) => void }) {
+function ProblemCard({ p, status, appDone, busy, act }: { p: DsaProblem; status: PracticeStatus; appDone: boolean; busy: boolean; act: (status?: PracticeStatus, start?: boolean) => void }) {
   const done = isFinished(status);
   const act1 = "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition disabled:opacity-50";
   const started = [p.startDate, p.startTime].filter(Boolean).join(" ");
@@ -175,25 +91,25 @@ function ProblemCard({ p, status, appDone, busy, act }: { p: ContestProblem; sta
 
 /* --------------------------------- the page --------------------------------- */
 
-export function ContestDetail({ contest, prev, next }: { contest: Contest; prev: number | null; next: number | null }) {
+export function DsaSession({ session, prev, next }: { session: DsaSessionData; prev: number | null; next: number | null }) {
   const router = useRouter();
   const { get } = useProgress();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
-  useRecordLeetCodeSolves([contest]);
+  useRecordLeetCodeSolves([session]);
 
   const app = (id: string) => get(id).status;
-  const sum = summarize(contest, app);
+  const sum = summarize(session, app);
   const pct = sum.totalPoints ? Math.round((sum.points / sum.totalPoints) * 100) : 0;
 
-  async function act(q: string, status?: ContestStatus, start?: boolean) {
+  async function act(q: string, status?: PracticeStatus, start?: boolean) {
     setBusy(q);
     setError("");
     try {
-      const res = await fetch("/api/contests", {
+      const res = await fetch("/api/practice", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contest: contest.n, q, status, start }),
+        body: JSON.stringify({ session: session.n, q, status, start }),
       });
       if (!res.ok) setError((await res.json().catch(() => ({}))).error || "Could not save.");
       else router.refresh();
@@ -208,31 +124,32 @@ export function ContestDetail({ contest, prev, next }: { contest: Contest; prev:
   return (
     <div className="px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <Link href="/contest" className={nav}>
-          <ArrowLeft size={14} /> All contests
+        <Link href="/practice" className={nav}>
+          <ArrowLeft size={14} /> All practice
         </Link>
         <div className="flex items-center gap-4">
+          <DeleteSession n={session.n} title={session.title} />
           {prev !== null && (
-            <Link href={`/contest/${prev}`} className={nav}>
-              <ArrowLeft size={14} /> Contest {prev}
+            <Link href={`/practice/${prev}`} className={nav}>
+              <ArrowLeft size={14} /> Practice {prev}
             </Link>
           )}
           {next !== null && (
-            <Link href={`/contest/${next}`} className={nav}>
-              Contest {next} <ArrowRight size={14} />
+            <Link href={`/practice/${next}`} className={nav}>
+              Practice {next} <ArrowRight size={14} />
             </Link>
           )}
         </div>
       </div>
 
       <div className="mb-7">
-        <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-300">Contest {contest.n}</div>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-white">{contest.title}</h1>
+        <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-300">Practice {session.n} · DSA</div>
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-white">{session.title}</h1>
         <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-400">
-          {contest.day && <span>{contest.day}</span>}
-          <span>{contest.problems.length} problems</span>
-          <span>{contest.totalPoints} points</span>
-          {contest.timeBoxMinutes === null && <span>untimed</span>}
+          {session.day && <span>{session.day}</span>}
+          <span>{session.items.length} problems</span>
+          <span>{session.totalPoints} points</span>
+          {session.timeBoxMinutes === null && <span>untimed</span>}
         </div>
       </div>
 
@@ -240,7 +157,7 @@ export function ContestDetail({ contest, prev, next }: { contest: Contest; prev:
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="space-y-4">
-          {contest.problems.map((p) => {
+          {session.items.map((p) => {
             const appStatus = p.number ? app(appId(p)) : undefined;
             return (
               <ProblemCard
@@ -256,7 +173,7 @@ export function ContestDetail({ contest, prev, next }: { contest: Contest; prev:
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-6 lg:self-start">
-          <ContestTimer n={contest.n} minutes={contest.timeBoxMinutes} />
+          <PracticeTimer n={session.n} minutes={session.timeBoxMinutes} />
           <Card className="p-5">
             <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
               <Trophy size={14} /> Score
@@ -272,7 +189,7 @@ export function ContestDetail({ contest, prev, next }: { contest: Contest; prev:
               {sum.solved} of {sum.total} solved · {sum.finished} of {sum.total} finished
             </div>
             <ul className="mt-4 space-y-1.5">
-              {contest.problems.map((p) => {
+              {session.items.map((p) => {
                 const st = effectiveStatus(p, p.number ? app(appId(p)) : undefined);
                 return (
                   <li key={p.q} className="flex items-center gap-2 text-xs">

@@ -6,7 +6,7 @@ import { Search, X } from "lucide-react";
 import { ProblemRow } from "./ProblemRow";
 import { STATUSES, STATUS_META } from "@/lib/status";
 import { PROBLEMS, PATTERN_ORDER } from "@/lib/seed-data";
-import { useContestProblems } from "./useContestProblems";
+import { usePracticeProblems } from "./usePracticeProblems";
 import { useProgress } from "./ProgressProvider";
 
 type Filters = {
@@ -15,10 +15,10 @@ type Filters = {
   pattern: string;
   difficulty: string;
   status: string;
-  contest: string;
+  practice: string;
 };
 
-const FILTER_KEYS: (keyof Filters)[] = ["q", "company", "pattern", "difficulty", "status", "contest"];
+const FILTER_KEYS: (keyof Filters)[] = ["q", "company", "pattern", "difficulty", "status", "practice"];
 
 function fromParams(params: URLSearchParams): Filters {
   return {
@@ -27,19 +27,19 @@ function fromParams(params: URLSearchParams): Filters {
     pattern: params.get("pattern") ?? "",
     difficulty: params.get("difficulty") ?? "",
     status: params.get("status") ?? "",
-    contest: params.get("contest") ?? "",
+    practice: params.get("practice") ?? "",
   };
 }
 
 export function ProblemsClient() {
   const { get } = useProgress();
-  // contest problems that are not built in are added to the list, and each problem knows its contests
-  const { extras, membership, blind } = useContestProblems();
+  // practice problems that are not built in are added to the list, and each problem knows its sessions
+  const { extras, membership, blind } = usePracticeProblems();
   const blindSet = useMemo(() => new Set(blind), [blind]);
-  // a contest problem stays blind until its contest note or the tracker says it is finished
+  // a practice problem stays blind until its practice note or the tracker says it is finished
   const isBlind = (p: { lcNumber: number; id: string }) => blindSet.has(p.lcNumber) && get(p.id).status !== "DONE";
   const all = useMemo(() => [...PROBLEMS, ...extras], [extras]);
-  const contestNumbers = useMemo(() => Array.from(new Set(Object.values(membership).flat())).sort((a, b) => a - b), [membership]);
+  const practiceNumbers = useMemo(() => Array.from(new Set(Object.values(membership).flat())).sort((a, b) => a - b), [membership]);
   // Filters live in the URL: /problems?pattern=Two%20Pointers&difficulty=Hard&q=125
   // so refresh, back/forward, and shared links all restore the same view.
   const params = useSearchParams();
@@ -80,9 +80,9 @@ export function ProblemsClient() {
   );
 
   const filtered = all.filter((p) => {
-    if (f.contest && !(membership[p.lcNumber] ?? []).includes(Number(f.contest))) return false;
+    if (f.practice && !(membership[p.lcNumber] ?? []).includes(Number(f.practice))) return false;
     // a cross-listed problem shows under either of its patterns
-    // (a blind contest problem never matches a pattern filter: that would give away what it is)
+    // (a blind practice problem never matches a pattern filter: that would give away what it is)
     if (f.pattern && (isBlind(p) || (p.pattern !== f.pattern && !p.also.includes(f.pattern)))) return false;
     if (f.difficulty && p.difficulty !== f.difficulty) return false;
     if (f.status && get(p.id).status !== f.status) return false;
@@ -137,17 +137,17 @@ export function ProblemsClient() {
             <option key={s} value={s}>{STATUS_META[s].label}</option>
           ))}
         </select>
-        {contestNumbers.length > 0 && (
-          <select className={selectCls} value={f.contest} onChange={(e) => update({ contest: e.target.value })}>
-            <option value="">All contests</option>
-            {contestNumbers.map((n) => (
-              <option key={n} value={n}>Contest {n}</option>
+        {practiceNumbers.length > 0 && (
+          <select className={selectCls} value={f.practice} onChange={(e) => update({ practice: e.target.value })}>
+            <option value="">All practice</option>
+            {practiceNumbers.map((n) => (
+              <option key={n} value={n}>Practice {n}</option>
             ))}
           </select>
         )}
         {hasFilters && (
           <button
-            onClick={() => update({ q: "", company: "", pattern: "", difficulty: "", status: "", contest: "" })}
+            onClick={() => update({ q: "", company: "", pattern: "", difficulty: "", status: "", practice: "" })}
             className="inline-flex items-center gap-1 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-slate-400 transition hover:border-white/20 hover:text-slate-200"
             title="Clear all filters"
           >
@@ -166,7 +166,7 @@ export function ProblemsClient() {
             No problems match these filters.
           </div>
         ) : (
-          filtered.map((p) => <ProblemRow key={p.id} p={p} contests={membership[p.lcNumber]} blind={isBlind(p)} />)
+          filtered.map((p) => <ProblemRow key={p.id} p={p} sessions={membership[p.lcNumber]} blind={isBlind(p)} />)
         )}
       </div>
     </>

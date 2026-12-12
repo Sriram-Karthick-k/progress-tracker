@@ -6,7 +6,6 @@ import { Search, CornerDownLeft, ExternalLink } from "lucide-react";
 import { PROBLEMS, PATTERN_ORDER } from "@/lib/seed-data";
 import { RESOURCE_DOMAINS, topicProgressId } from "@/lib/learn";
 import { ROADMAPS } from "@/lib/roadmap";
-import { SQL_PROBLEMS } from "@/lib/sql-problems";
 
 // note hits also carry: match (the section heading, lower-case, used for ranking), text (the
 // section's text, for the preview), hash (the heading anchor to jump to) and note (a Notebook hit).
@@ -33,8 +32,7 @@ function buildIndex(): Hit[] {
     { title: "Roadmaps", href: "/roadmap" },
     { title: "Bookmarks", href: "/notes" },
     { title: "LeetCode Problems", href: "/problems" },
-    { title: "Contests", href: "/contest" },
-    { title: "SQL Practice", href: "/sql-practice" },
+    { title: "Practice", href: "/practice" },
     { title: "Topics", href: "/topics" },
   ].forEach((p) => hits.push({ group: "Pages", title: p.title, sub: "go to page", href: p.href }));
 
@@ -72,9 +70,6 @@ function buildIndex(): Hit[] {
       sub: `${p.difficulty} · ${p.pattern}`,
       href: `/problems?q=${p.lcNumber}`,
     })
-  );
-  SQL_PROBLEMS.forEach((p) =>
-    hits.push({ group: "SQL Practice", title: `${p.lc}. ${p.title}`, sub: `${p.difficulty} · ${p.category}`, href: `/sql-practice#${p.id}` })
   );
   hits.push({ group: "Interview", title: "Behavioral", sub: "tracker", href: "/rounds/behavioral" });
   return hits;

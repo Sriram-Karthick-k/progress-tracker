@@ -2059,7 +2059,7 @@
   },
   "goal": 3,
   "customCards": [],
-  "lastRoute": "/contest",
+  "lastRoute": "/practice",
   "scroll": {
     "/problems?pattern=Two+Pointers": 0,
     "/problems?pattern=Sliding%20Window": 0,
@@ -2110,7 +2110,8 @@
     "/problems?pattern=Backtracking": 1715,
     "/problems?pattern=Dynamic+Programming+%E2%80%93+1D": 300,
     "/contest/3": 1205,
-    "/contest": 91
+    "/contest": 91,
+    "/practice": 0
   },
   "events": [
     {
@@ -6516,7 +6517,7 @@
   ],
   "leetcode": {
     "username": "user6175a",
-    "lastSync": 1796922641938,
-    "lastAdded": 4
+    "lastSync": 1797099855169,
+    "lastAdded": 0
   }
 }

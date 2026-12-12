@@ -1,9 +1,6 @@
-import { ContestsOverview } from "@/components/contest/ContestsOverview";
-import { getContests, nextContestNumber } from "@/lib/contests";
+import { redirect } from "next/navigation";
 
-// Contests are notes (content/notes/contest/*.md), read fresh on every request.
-export const dynamic = "force-dynamic";
-
-export default function ContestsPage() {
-  return <ContestsOverview contests={getContests()} next={nextContestNumber()} />;
+// Contests are now Practice. This keeps an old bookmark or the last-visited route working.
+export default function ContestRedirect() {
+  redirect("/practice");
 }

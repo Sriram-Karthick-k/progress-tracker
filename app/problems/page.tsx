@@ -8,11 +8,11 @@ import { ProblemsClient } from "@/components/ProblemsClient";
 import { LeetCodeStatus } from "@/components/LeetCodeSync";
 import { PROBLEMS } from "@/lib/seed-data";
 import { useProgress } from "@/components/ProgressProvider";
-import { useContestProblems } from "@/components/useContestProblems";
+import { usePracticeProblems } from "@/components/usePracticeProblems";
 
 export default function ProblemsPage() {
   const { get } = useProgress();
-  const { extras } = useContestProblems(); // contest problems that are not built in are part of the list too
+  const { extras } = usePracticeProblems(); // practice problems that are not built in are part of the list too
   const all = [...PROBLEMS, ...extras];
   const solved = all.filter((p) => get(p.id).status === "DONE").length;
 

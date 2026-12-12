@@ -1,4 +1,4 @@
-# 1. Contest 1: five problems, easy to hard
+# 1. Practice 1: DSA, five problems, easy to hard
 
 | # | Problem | Level | Points | Start date | Start time | Status |
 |---|---|---|---|---|---|---|

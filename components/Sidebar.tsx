@@ -11,16 +11,14 @@ import {
   CalendarCheck,
   BookText,
   Bookmark,
-  Database,
   Brain,
   History,
-  Trophy,
+  Dumbbell,
   PanelLeftClose,
   Search as SearchIcon,
   type LucideIcon,
 } from "lucide-react";
 import { PROBLEMS } from "@/lib/seed-data";
-import { SQL_PROBLEMS } from "@/lib/sql-problems";
 import { TOPIC_DOMAINS, resourceDomainByKey, domainTopicIds } from "@/lib/learn";
 import { weightedPct } from "@/lib/status";
 import { roundStatuses } from "@/lib/progress";
@@ -112,7 +110,6 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   );
 
   const lcPct = weightedPct(PROBLEMS.map((p) => get(p.id).status));
-  const sqlPct = weightedPct(SQL_PROBLEMS.map((p) => get(p.id).status));
   const dsAlgo = resourceDomainByKey("ds-algo");
   const dsAlgoPct = dsAlgo ? weightedPct(domainTopicIds(dsAlgo).map((id) => get(id).status)) : null;
 
@@ -123,12 +120,12 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
       {link("/activity", "Activity Log", History, null, path === "/activity")}
       {link("/flashcards", "Flashcards", Brain, null, path === "/flashcards" || path.startsWith("/flashcards/"))}
       {link("/notebook", "Notebook", BookText, null, path === "/notebook" || path.startsWith("/notebook/"))}
+      {link("/practice", "Practice", Dumbbell, null, path === "/practice" || path.startsWith("/practice/"))}
       {link("/roadmap", "Roadmaps", GitBranch, null, path === "/roadmap" || path.startsWith("/roadmap/"))}
       {link("/notes", "Bookmarks", Bookmark, null, path === "/notes")}
 
       {heading("DSA")}
       {link("/problems", "Problems", ListChecks, lcPct, path === "/problems")}
-      {link("/contest", "Contests", Trophy, null, path === "/contest" || path.startsWith("/contest/"))}
       {link("/topics/ds-algo", "Data Structures", Boxes, dsAlgoPct, path === "/topics/ds-algo")}
 
       {heading("Topics")}
@@ -144,9 +141,6 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
 
       {heading("Interview")}
       {link("/rounds/behavioral", "Behavioral", MessagesSquare, weightedPct(roundStatuses("behavioral", get)), path === "/rounds/behavioral")}
-
-      {heading("Reference")}
-      {link("/sql-practice", "SQL Practice", Database, sqlPct, path === "/sql-practice")}
     </>
   );
 }

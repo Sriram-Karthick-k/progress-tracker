@@ -6,9 +6,9 @@ import { RevisitFlag } from "./RevisitFlag";
 import { DIFF_COLOR } from "@/lib/status";
 import { ProblemDef } from "@/lib/seed-data";
 
-// `blind`: the problem is in a contest that is not finished yet, so nothing that says what kind of
-// problem it is (pattern, hint, group) is shown until it is solved.
-export function ProblemRow({ p, contests = [], blind = false }: { p: ProblemDef; contests?: number[]; blind?: boolean }) {
+// `blind`: the problem is in a practice session that is not finished yet, so nothing that says what kind of
+// problem it is (pattern, hint, group) is shown until it is solved. `sessions`: the practice sessions it is in.
+export function ProblemRow({ p, sessions = [], blind = false }: { p: ProblemDef; sessions?: number[]; blind?: boolean }) {
   const companies = p.companies.split(",").map((s) => s.trim()).filter(Boolean);
   // deterministic help links (no per-problem curation needed)
   const solutionsUrl = `${p.url.replace(/\/?$/, "/")}solutions/`;
@@ -36,27 +36,27 @@ export function ProblemRow({ p, contests = [], blind = false }: { p: ProblemDef;
           </span>
           <span className="text-slate-700">·</span>
           {blind ? (
-            <span title="Contest problem: its pattern is shown once you solve it" className="inline-flex items-center gap-1 rounded border border-white/10 bg-white/[0.03] px-1.5 py-0.5 text-[11px] text-slate-500">
+            <span title="Practice problem: its pattern is shown once you solve it" className="inline-flex items-center gap-1 rounded border border-white/10 bg-white/[0.03] px-1.5 py-0.5 text-[11px] text-slate-500">
               <EyeOff size={11} /> pattern hidden
             </span>
           ) : (
-            p.pattern !== "Contest" && (
+            p.pattern !== "Practice" && (
               <span className="rounded border border-white/10 bg-white/[0.03] px-1.5 py-0.5 text-[11px] text-slate-400">
                 {p.pattern}
               </span>
             )
           )}
-          {contests.map((n) => (
+          {sessions.map((n) => (
             <Link
               key={n}
-              href={`/contest/${n}`}
-              title="This problem is in a contest"
+              href={`/practice/${n}`}
+              title="This problem is in a practice session"
               className="rounded border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-[11px] font-medium text-amber-300 transition hover:border-amber-400/60"
             >
-              Contest {n}
+              Practice {n}
             </Link>
           ))}
-          {p.group && !blind && !p.group.startsWith("Contest ") && (
+          {p.group && !blind && !p.group.startsWith("Practice ") && (
             <span className="rounded border border-indigo-500/20 bg-indigo-500/[0.07] px-1.5 py-0.5 text-[11px] text-indigo-300/80">
               {p.group}
             </span>

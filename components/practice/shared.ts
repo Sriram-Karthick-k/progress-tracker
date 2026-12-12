@@ -3,10 +3,10 @@
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useProgress } from "@/components/ProgressProvider";
-import type { Contest, ContestProblem, ContestStatus } from "@/lib/contestParse";
+import type { PracticeItem, PracticeStatus, Session } from "@/lib/practiceParse";
 import type { Status } from "@/lib/status";
 
-export const STATUS_STYLE: Record<ContestStatus, { pill: string; dot: string; fill: string; label: string }> = {
+export const STATUS_STYLE: Record<PracticeStatus, { pill: string; dot: string; fill: string; label: string }> = {
   Solved: { pill: "border-emerald-500/50 bg-emerald-500/10 text-emerald-300", dot: "bg-emerald-400", fill: "bg-emerald-500/25 border-emerald-500/60 text-emerald-200", label: "Solved" },
   "In progress": { pill: "border-sky-500/50 bg-sky-500/10 text-sky-300", dot: "bg-sky-400", fill: "bg-sky-500/20 border-sky-500/60 text-sky-200", label: "In progress" },
   Failed: { pill: "border-rose-500/50 bg-rose-500/10 text-rose-300", dot: "bg-rose-400", fill: "bg-rose-500/20 border-rose-500/60 text-rose-200", label: "Failed" },
@@ -16,15 +16,21 @@ export const STATUS_STYLE: Record<ContestStatus, { pill: string; dot: string; fi
 
 export const LEVEL_COLOR: Record<string, string> = { Easy: "#34d399", Medium: "#fbbf24", Hard: "#fb7185" };
 
-export const appId = (p: ContestProblem) => (p.number ? `p-lc${p.number}` : "");
-export const isFinished = (s: ContestStatus) => s === "Solved" || s === "Failed" || s === "Skipped";
+/** The LeetCode number of a DSA problem (a MySQL task has none). */
+export const numberOf = (p: PracticeItem): number | null => ("number" in p ? p.number : null);
+/** The tracker id of a DSA problem, or "" when it is not one. */
+export const appId = (p: PracticeItem) => {
+  const n = numberOf(p);
+  return n ? `p-lc${n}` : "";
+};
+export const isFinished = (s: PracticeStatus) => s === "Solved" || s === "Failed" || s === "Skipped";
 
 /**
- * What the page shows for a problem. The note is the record: once it says Solved, Failed or
- * Skipped that stands (a timed contest that was failed stays failed even if you solve it later).
+ * What the page shows for an item. The note is the record: once it says Solved, Failed or
+ * Skipped that stands (a timed session that was failed stays failed even if you solve it later).
  * Otherwise a solve found on LeetCode (the app marks it Done) counts as Solved.
  */
-export function effectiveStatus(p: ContestProblem, app: Status | undefined): ContestStatus {
+export function effectiveStatus(p: PracticeItem, app: Status | undefined): PracticeStatus {
   if (isFinished(p.status)) return p.status;
   if (app === "DONE") return "Solved";
   if (p.status === "In progress" || app === "ATTEMPTED" || app === "LEARNING") return "In progress";
@@ -33,50 +39,52 @@ export function effectiveStatus(p: ContestProblem, app: Status | undefined): Con
 
 export type Summary = { solved: number; finished: number; total: number; points: number; totalPoints: number; state: "Ready" | "In progress" | "Finished" };
 
-export function summarize(c: Contest, appStatus: (id: string) => Status | undefined): Summary {
+export function summarize(s: Session, appStatus: (id: string) => Status | undefined): Summary {
   let solved = 0;
   let finished = 0;
   let points = 0;
   let started = false;
-  for (const p of c.problems) {
-    const s = effectiveStatus(p, p.number ? appStatus(appId(p)) : undefined);
-    if (s === "Solved") {
+  for (const p of s.items) {
+    const st = effectiveStatus(p, numberOf(p) ? appStatus(appId(p)) : undefined);
+    if (st === "Solved") {
       solved++;
       points += p.points;
     }
-    if (isFinished(s)) finished++;
-    if (s !== "Not started") started = true;
+    if (isFinished(st)) finished++;
+    if (st !== "Not started") started = true;
   }
-  const total = c.problems.length;
-  return { solved, finished, total, points, totalPoints: c.totalPoints, state: finished === total ? "Finished" : started ? "In progress" : "Ready" };
+  const total = s.items.length;
+  return { solved, finished, total, points, totalPoints: s.totalPoints, state: finished === total ? "Finished" : started ? "In progress" : "Ready" };
 }
 
 /**
- * A problem you solved on LeetCode (the app marks it Done) while the note still says "Not started"
+ * A DSA problem you solved on LeetCode (the app marks it Done) while the note still says "Not started"
  * or "In progress": write Solved into the note, so the note and this page never disagree.
  * Runs once per problem and quietly does nothing on a read-only build.
  */
-export function useRecordLeetCodeSolves(contests: Contest[]) {
+export function useRecordLeetCodeSolves(sessions: Session[]) {
   const { ready, get, map } = useProgress();
   const router = useRouter();
   const sent = useRef(new Set<string>());
   useEffect(() => {
     if (!ready) return;
-    const todo: { contest: number; q: string }[] = [];
-    for (const c of contests)
-      for (const p of c.problems) {
-        const key = `${c.n}:${p.q}`;
+    const todo: { session: number; q: string }[] = [];
+    for (const s of sessions) {
+      if (s.kind !== "dsa") continue;
+      for (const p of s.items) {
+        const key = `${s.n}:${p.q}`;
         if (!p.number || sent.current.has(key)) continue;
         if ((p.status === "Not started" || p.status === "In progress") && get(appId(p)).status === "DONE") {
           sent.current.add(key);
-          todo.push({ contest: c.n, q: p.q });
+          todo.push({ session: s.n, q: p.q });
         }
       }
+    }
     if (!todo.length) return;
     (async () => {
       let changed = false;
       for (const t of todo) {
-        const r = await fetch("/api/contests", {
+        const r = await fetch("/api/practice", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ ...t, status: "Solved" }),
@@ -85,5 +93,5 @@ export function useRecordLeetCodeSolves(contests: Contest[]) {
       }
       if (changed) router.refresh();
     })();
-  }, [ready, contests, get, map, router]);
+  }, [ready, sessions, get, map, router]);
 }

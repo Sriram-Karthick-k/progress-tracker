@@ -1,4 +1,4 @@
-# 2. Contest 2: five problems, easy to hard
+# 2. Practice 2: DSA, five problems, easy to hard
 
 | # | Problem | Level | Points | Start date | Start time | Status |
 |---|---|---|---|---|---|---|
@@ -8,4 +8,4 @@
 | Q4 | [309 Best Time to Buy and Sell Stock with Cooldown](https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-cooldown/) | Medium | 6 | | | Solved |
 | Q5 | [295 Find Median from Data Stream](https://leetcode.com/problems/find-median-from-data-stream/) | Hard | 8 | | | Not started |
 
-**Contest day: 2026-11-27.** Status values: Not started, In progress, Solved, Failed, Skipped. Time box: 2 hours 30 minutes in total, 26 points. Java, submitted on LeetCode, then the code is pasted for review.
+**Practice day: 2026-11-27.** Status values: Not started, In progress, Solved, Failed, Skipped. Time box: 2 hours 30 minutes in total, 26 points. Java, submitted on LeetCode, then the code is pasted for review.

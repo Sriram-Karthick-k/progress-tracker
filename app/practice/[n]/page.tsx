@@ -1,0 +1,24 @@
+import { notFound } from "next/navigation";
+import { DsaSession } from "@/components/practice/DsaSession";
+import { MysqlWorkspace } from "@/components/practice/MysqlWorkspace";
+import { renderMarkdown } from "@/lib/notes";
+import { getSessions } from "@/lib/practice";
+import { publicSession } from "@/lib/practiceParse";
+
+export const dynamic = "force-dynamic";
+
+export default async function PracticeSessionPage({ params }: { params: { n: string } }) {
+  const n = Number(params.n);
+  const all = getSessions();
+  const found = Number.isInteger(n) ? all.find((s) => s.n === n) : undefined;
+  if (!found) notFound();
+  const session = publicSession(found); // a MySQL task's schema and reference query never reach the browser
+  const prev = [...all].reverse().find((s) => s.n < n)?.n ?? null;
+  const next = all.find((s) => s.n > n)?.n ?? null;
+  if (session.kind === "dsa") return <DsaSession session={session} prev={prev} next={next} />;
+
+  // the statements are markdown: render them the way the Notebook does
+  const statements: Record<string, string> = {};
+  for (const t of session.items) statements[t.q] = (await renderMarkdown(t.statement)).html;
+  return <MysqlWorkspace session={session} statements={statements} prev={prev} next={next} />;
+}

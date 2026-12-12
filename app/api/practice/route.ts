@@ -1,0 +1,47 @@
+import { NextRequest, NextResponse } from "next/server";
+import { LOCAL_ONLY_MESSAGE, isLocalRequest } from "@/lib/localOnly";
+import { dropSessionDatabases } from "@/lib/mysqlEngine";
+import { blindProblems, deleteSession, getSessions, practiceExtras, practiceMembership, updateRow } from "@/lib/practice";
+import { PRACTICE_STATUSES, publicSession, type PracticeStatus } from "@/lib/practiceParse";
+
+// GET  /api/practice  -> the DSA problems missing from the Problems list, which sessions each problem
+//                        is in, and which are still blind (the Problems page merges these in and hides
+//                        the pattern of a blind problem).
+// POST /api/practice  -> { session, q, status?, start? } writes the Status (and Start date/time) cell of
+//                        one row in that session's note (content/notes/practice/). The note is the one
+//                        source of truth; see updateRow in lib/practice.ts.
+
+export const dynamic = "force-dynamic";
+const EDITABLE = process.env.NEXT_PUBLIC_NOTES_READONLY !== "1";
+
+export async function GET() {
+  const sessions = getSessions();
+  return NextResponse.json({ extras: practiceExtras(sessions), membership: practiceMembership(sessions), blind: blindProblems(sessions) });
+}
+
+// DELETE /api/practice -> { session } removes that session's note (and a MySQL session's databases)
+export async function DELETE(req: NextRequest) {
+  if (!isLocalRequest(req)) return NextResponse.json({ error: LOCAL_ONLY_MESSAGE }, { status: 403 });
+  if (!EDITABLE) return NextResponse.json({ error: "Editing is disabled on this build." }, { status: 403 });
+  const body = await req.json().catch(() => null);
+  const n = Number(body?.session);
+  if (!Number.isInteger(n)) return NextResponse.json({ error: "bad request" }, { status: 400 });
+  const r = deleteSession(n);
+  if (!r.ok) return NextResponse.json({ error: r.error }, { status: r.code });
+  if (r.session.kind === "mysql") await dropSessionDatabases(n).catch(() => {});
+  return NextResponse.json({ ok: true });
+}
+
+export async function POST(req: NextRequest) {
+  if (!EDITABLE) return NextResponse.json({ error: "Editing is disabled on this build." }, { status: 403 });
+  const body = await req.json().catch(() => null);
+  const n = Number(body?.session);
+  const q = typeof body?.q === "string" ? body.q.trim() : "";
+  const status = body?.status as PracticeStatus | undefined;
+  if (!Number.isInteger(n) || !/^Q\d{1,2}$/i.test(q)) return NextResponse.json({ error: "bad request" }, { status: 400 });
+  if (status !== undefined && !PRACTICE_STATUSES.includes(status)) return NextResponse.json({ error: "unknown status" }, { status: 400 });
+
+  const r = updateRow(n, q, { status, start: body?.start === true });
+  if (!r.ok) return NextResponse.json({ error: r.error }, { status: r.code });
+  return NextResponse.json({ ok: true, session: publicSession(r.session) });
+}

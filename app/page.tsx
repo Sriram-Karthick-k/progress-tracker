@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Flag, ChevronRight, Download, Upload, CalendarCheck, ArrowRight, History, CheckCircle2, Star, RefreshCw } from "lucide-react";
 import { PROBLEMS, TOPICS, topicsForRound } from "@/lib/seed-data";
-import { SQL_PROBLEMS } from "@/lib/sql-problems";
 import { RESOURCE_DOMAINS, allTopics, topicProgressId } from "@/lib/learn";
 import { weightedPct, statusCounts, STATUS_META, STATUSES, DIFF_COLOR } from "@/lib/status";
 import { Card, SectionTitle, PageHeader } from "@/components/ui";
@@ -37,12 +36,11 @@ export default function Dashboard() {
   }, [map]);
 
   const problemStatuses = PROBLEMS.map((p) => get(p.id).status);
-  const sqlStatuses = SQL_PROBLEMS.map((p) => get(p.id).status);
   const topicStatuses = RESOURCE_DOMAINS.flatMap((d) =>
     allTopics(d).map((t) => get(topicProgressId(d.key, t.id)).status)
   );
   const interviewStatuses = topicsForRound("behavioral").map((t) => get(t.id).status);
-  const allStatuses = [...problemStatuses, ...sqlStatuses, ...topicStatuses, ...interviewStatuses];
+  const allStatuses = [...problemStatuses, ...topicStatuses, ...interviewStatuses];
   const total = allStatuses.length;
 
   const overall = weightedPct(allStatuses);
@@ -53,7 +51,6 @@ export default function Dashboard() {
   // "Progress by area": Problems + each topic domain + interview trackers
   const areas: { name: string; href: string; statuses: string[] }[] = [
     { name: "DSA Problems", href: "/problems", statuses: problemStatuses },
-    { name: "SQL Practice", href: "/sql-practice", statuses: sqlStatuses },
     ...RESOURCE_DOMAINS.map((d) => ({
       name: d.name,
       href: `/topics/${d.key}`,

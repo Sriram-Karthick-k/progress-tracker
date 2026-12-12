@@ -3,7 +3,6 @@
 // label/link, and describing what changed in plain English.
 
 import { PROBLEMS, TOPICS, ROUNDS } from "./seed-data";
-import { SQL_PROBLEMS } from "./sql-problems";
 import { RESOURCE_DOMAINS, topicProgressId } from "./learn";
 import { ActivityEvent, loadEvents } from "./progress";
 import { STATUS_META } from "./status";
@@ -14,7 +13,6 @@ export type FeedEntry = { event: ActivityEvent; item: ResolvedItem; summary: str
 /* ---- id -> {label, sub, href, kind}, built once from static content ---- */
 
 const problemById = new Map(PROBLEMS.map((p) => [p.id, p]));
-const sqlById = new Map(SQL_PROBLEMS.map((p) => [p.id, p]));
 const topicById = new Map(TOPICS.map((t) => [t.id, t]));
 const roundNameByKey = new Map(ROUNDS.map((r) => [r.key, r.name]));
 
@@ -43,15 +41,6 @@ export function resolveItem(id: string): ResolvedItem {
       kind: "DSA",
     };
   }
-  const sql = sqlById.get(id);
-  if (sql) {
-    return {
-      label: `${sql.lc}. ${sql.title}`,
-      sub: `${sql.difficulty} · ${sql.category}`,
-      href: `/sql-practice#${sql.id}`,
-      kind: "SQL",
-    };
-  }
   const rt = resourceTopicById.get(id);
   if (rt) return { label: rt.title, sub: rt.sub, href: rt.href, kind: rt.kind };
 
@@ -69,7 +58,7 @@ export function resolveItem(id: string): ResolvedItem {
 
 /** Every distinct "kind" a filter dropdown should offer, in a sensible order. */
 export function feedKinds(): string[] {
-  const kinds = new Set<string>(["DSA", "SQL", "Interview"]);
+  const kinds = new Set<string>(["DSA", "Interview"]);
   RESOURCE_DOMAINS.forEach((d) => kinds.add(d.name));
   return Array.from(kinds);
 }

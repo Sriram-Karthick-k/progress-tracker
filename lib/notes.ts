@@ -340,7 +340,7 @@ export type NoteSearchEntry = { title: string; slug: string[]; sections: NoteSea
 const SECTION_CAP = 8000; // chars of text kept per section
 
 const htmlToText = (html: string) =>
-  unescapeHtml(html.replace(/<a class="md-anchor"[^>]*>#<\/a>/g, "").replace(/<[^>]+>/g, " "))
+  unescapeHtml(html.replace(/<!--[\s\S]*?-->/g, "").replace(/<a class="md-anchor"[^>]*>#<\/a>/g, "").replace(/<[^>]+>/g, " ")) // comments (a MySQL task's hidden reference query) never reach the search
     .replace(/\s+/g, " ")
     .trim();
 

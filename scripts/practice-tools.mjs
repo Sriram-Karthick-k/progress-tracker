@@ -1,17 +1,19 @@
 #!/usr/bin/env node
-// Helper for whoever creates a contest (an LLM, following content/notes/contest/overview.md).
-// It supplies FACTS and CHECKS; the choice of problems stays with the LLM.
+// Helper for whoever creates a practice session (an LLM, following content/notes/practice/overview.md).
+// It supplies FACTS and CHECKS; the choice of problems and tasks stays with the LLM.
 //
-//   node scripts/contest-tools.mjs pool [--per-pattern 3] [--patterns "Stack,Trie"] [--seed 7]
-//       what you have not solved, per pattern, what past contests used, the next contest number
-//   node scripts/contest-tools.mjs show <slug|number>
-//       a problem's level, tags and statement from LeetCode, so you can judge it before picking it
-//   node scripts/contest-tools.mjs solved <numbers...>   |   export
+//   node scripts/practice-tools.mjs pool [--per-pattern 3] [--patterns "Stack,Trie"] [--seed 7]
+//       DSA: what you have not solved, per pattern, what past sessions used. Also the next session number
+//       and the tasks of past MySQL sessions (so a new one does not repeat them)
+//   node scripts/practice-tools.mjs show <slug|number>
+//       a LeetCode problem's level, tags and statement, so you can judge it before picking it
+//   node scripts/practice-tools.mjs solved <numbers...>   |   export
 //       have I solved it? / everything the app knows about the user, as one block to paste into a chat
-//   node scripts/contest-tools.mjs check <contest number>
-//       validates content/notes/contest/contest-<N>.md and every problem in it against LeetCode
+//   node scripts/practice-tools.mjs check <practice number>
+//       validates content/notes/practice/practice-<N>.md. DSA: every problem against LeetCode.
+//       MySQL: every task is run on the MySQL container (needs Docker; it is started if it is not running)
 //
-// Plain Node, no dependencies. Needs internet for `show`, `solved`, `export` and `check` (LeetCode's public data).
+// Plain Node, no dependencies. DSA needs internet for `show`, `solved`, `export` and `check` (LeetCode's public data).
 
 import fs from "node:fs";
 import path from "node:path";
@@ -21,23 +23,26 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 process.removeAllListeners("warning");
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const CONTEST_DIR = path.join(ROOT, "content", "notes", "contest");
+const PRACTICE_DIR = path.join(ROOT, "content", "notes", "practice");
 const imp = (rel) => import(pathToFileURL(path.join(ROOT, rel)).href);
 const { PROBLEMS, PATTERN_ORDER } = await imp("lib/problems.ts");
-const { parseContest } = await imp("lib/contestParse.ts");
+const { parseSession } = await imp("lib/practiceParse.ts");
 
 /* ------------------------------- shared helpers ------------------------------- */
 
-function loadContests() {
-  if (!fs.existsSync(CONTEST_DIR)) return [];
+function loadSessions() {
+  if (!fs.existsSync(PRACTICE_DIR)) return [];
   return fs
-    .readdirSync(CONTEST_DIR)
+    .readdirSync(PRACTICE_DIR)
     .filter((f) => f.endsWith(".md"))
-    .map((f) => ({ file: f, md: fs.readFileSync(path.join(CONTEST_DIR, f), "utf8") }))
-    .map(({ file, md }) => ({ file, md, c: parseContest(file, md) }))
+    .map((f) => ({ file: f, md: fs.readFileSync(path.join(PRACTICE_DIR, f), "utf8") }))
+    .map(({ file, md }) => ({ file, md, c: parseSession(file, md) }))
     .filter((x) => x.c)
     .sort((a, b) => a.c.n - b.c.n);
 }
+
+/** Only the DSA sessions: what the pool, solved and export commands look at. */
+const loadDsa = () => loadSessions().filter((x) => x.c.kind === "dsa");
 
 function loadProgress() {
   try {
@@ -92,7 +97,7 @@ async function slugFor(arg) {
     `query($k: String!) { problemsetQuestionList: questionList(categorySlug: "", limit: 10, skip: 0, filters: { searchKeywords: $k }) { data { frontendQuestionId: questionFrontendId titleSlug } } }`,
     { k: arg }
   );
-  return j.data?.problemsetQuestionList?.data?.find((q) => q.frontendQuestionId === arg)?.titleSlug ?? null;
+  return j.data?.itemsetQuestionList?.data?.find((q) => q.frontendQuestionId === arg)?.titleSlug ?? null;
 }
 
 const decode = (s) =>
@@ -119,9 +124,9 @@ const LEVEL_RANK = { Easy: 0, Medium: 1, Hard: 2 };
 
 function pool() {
   const progress = loadProgress();
-  const contests = loadContests();
+  const contests = loadDsa();
   const inContest = new Map();
-  for (const { c } of contests) for (const p of c.problems) if (p.number) inContest.set(p.number, c.n);
+  for (const { c } of contests) for (const p of c.items) if (p.number) inContest.set(p.number, c.n);
   const status = (p) => progress[p.id]?.status ?? "TODO";
   const isOpen = (p) => status(p) !== "DONE";
   const weak = (p) => status(p) === "DONE" && (progress[p.id]?.revisit || (progress[p.id]?.confidence ?? 5) <= 2);
@@ -130,14 +135,19 @@ function pool() {
   const only = flag("patterns", "") ? flag("patterns", "").split(",").map((s) => s.trim().toLowerCase()) : null;
 
   // numbers already taken by ANY contest-<n>.md file (contest-3.md may be a plain list, not a contest)
-  const taken = fs.existsSync(CONTEST_DIR) ? fs.readdirSync(CONTEST_DIR).map((f) => Number(f.match(/^contest-(\d+)\.md$/i)?.[1])).filter(Boolean) : [];
-  console.log(`NEXT CONTEST NUMBER: ${Math.max(0, ...taken, ...contests.map((x) => x.c.n)) + 1}   (file: content/notes/contest/contest-<number>.md)`);
+  const taken = fs.existsSync(PRACTICE_DIR) ? fs.readdirSync(PRACTICE_DIR).map((f) => Number(f.match(/^practice-(\d+)\.md$/i)?.[1])).filter(Boolean) : [];
+  console.log(`NEXT PRACTICE NUMBER: ${Math.max(0, ...taken, ...loadSessions().map((x) => x.c.n)) + 1}   (file: content/notes/practice/practice-<number>.md)`);
   console.log(`PROBLEMS IN THE APP: ${PROBLEMS.length}   OPEN (not Done): ${PROBLEMS.filter(isOpen).length}   NEED REVISIT (Done, low confidence or flagged): ${PROBLEMS.filter(weak).length}\n`);
 
-  console.log("PAST CONTESTS (do not reuse these problems):");
+  console.log("PAST DSA SESSIONS (do not reuse these problems):");
   if (!contests.length) console.log("  none yet");
   for (const { c } of contests)
-    console.log(`  Contest ${c.n}: ${c.problems.map((p) => `${p.number} ${p.title} [${p.level}]`).join(" | ")}`);
+    console.log(`  Practice ${c.n}: ${c.items.map((p) => `${p.number} ${p.title} [${p.level}]`).join(" | ")}`);
+
+  const mysql = loadSessions().filter((x) => x.c.kind === "mysql");
+  console.log("\nPAST MYSQL SESSIONS (do not repeat these tasks; vary the concepts):");
+  if (!mysql.length) console.log("  none yet");
+  for (const { c } of mysql) console.log(`  Practice ${c.n}: ${c.items.map((t) => `${t.title} [${t.level}]`).join(" | ")}`);
 
   console.log("\nPATTERN OVERVIEW (open = not Done yet):");
   console.log("  " + "pattern".padEnd(30) + "total  open  revisit");
@@ -147,7 +157,7 @@ function pool() {
     console.log("  " + pat.padEnd(30) + String(all.length).padStart(5) + String(all.filter(isOpen).length).padStart(6) + String(all.filter(weak).length).padStart(9));
   }
 
-  console.log(`\nCANDIDATES: open problems not used in a past contest, ${per} random per pattern (change with --seed N for another draw).`);
+  console.log(`\nCANDIDATES: open problems not used in a past session, ${per} random per pattern (change with --seed N for another draw).`);
   console.log("  format: number | title | level | status | companies");
   for (const pat of PATTERN_ORDER) {
     if (only && !only.includes(pat.toLowerCase())) continue;
@@ -176,7 +186,7 @@ async function show(arg) {
   const ac = (() => { try { return JSON.parse(q.stats).acRate; } catch { return "?"; } })();
   console.log(`${q.questionFrontendId}. ${q.title}   [${q.difficulty}]   acceptance ${ac}   https://leetcode.com/problems/${q.titleSlug}/`);
   console.log(`TAGS: ${q.topicTags.map((t) => t.name).join(", ") || "-"}`);
-  if (q.isPaidOnly) return console.log("\nPREMIUM (paid only): the statement is not available. Do NOT use this problem in a contest.");
+  if (q.isPaidOnly) return console.log("\nPREMIUM (paid only): the statement is not available. Do NOT use this problem in a session.");
   console.log("\nSTATEMENT (for your own reading, to judge the pattern and difficulty; it does not go into the note):\n");
   console.log(htmlToText(q.content));
 }
@@ -185,46 +195,56 @@ async function show(arg) {
 
 async function check(arg) {
   const n = Number(arg);
-  if (!Number.isInteger(n)) return fail("usage: check <contest number>");
-  const contests = loadContests();
-  const file = path.join(CONTEST_DIR, `contest-${n}.md`);
-  if (!fs.existsSync(file)) return fail(`content/notes/contest/contest-${n}.md does not exist.`);
+  if (!Number.isInteger(n)) return fail("usage: check <practice number>");
+  const file = path.join(PRACTICE_DIR, `practice-${n}.md`);
+  if (!fs.existsSync(file)) return fail(`content/notes/practice/practice-${n}.md does not exist.`);
   const md = fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
-  const lines = (t) => t.split("\n");
-  const c = parseContest(`contest-${n}.md`, md);
+  const c = parseSession(`practice-${n}.md`, md);
+  if (!c) return fail(`FAIL  practice-${n}.md is not a valid practice session: it needs a title like "# ${n}. Practice ${n}: DSA, <description>" (or "MySQL, ...") and a table with the columns # | Problem (or Task) | Level | Points | Start date | Start time | Status.`);
   const out = { pass: 0, warn: 0, fail: 0 };
   const say = (kind, msg) => {
     out[kind]++;
     console.log(`${kind.toUpperCase().padEnd(4)}  ${msg}`);
   };
   const ok = (cond, passMsg, failMsg, kind = "fail") => (cond ? say("pass", passMsg) : say(kind, failMsg), cond);
+  const label = c.kind === "dsa" ? "DSA" : "MySQL";
 
-  if (!c) return fail(`FAIL  contest-${n}.md is not a valid contest: it needs a title like "# ${n}. Contest ${n}: <description>" and a table with the columns # | Problem | Level | Points | Start date | Start time | Status.`);
-  ok(c.n === n, `title says Contest ${n}`, `the title says Contest ${c.n}, but the file is contest-${n}.md`);
+  // ---- what both kinds share: title, labels, facts line, time box, points, levels, statuses ----
+  ok(c.n === n, `title says Practice ${n}`, `the title says Practice ${c.n}, but the file is practice-${n}.md`);
   const h1 = md.split("\n").find((l) => /^#\s/.test(l)) ?? "";
-  ok(new RegExp(`^#\\s+${n}\\.\\s+Contest\\s+${n}\\s*:\\s*\\S`).test(h1), "title format is '# N. Contest N: description'", `title should look like "# ${n}. Contest ${n}: five problems, easy to hard" (found: ${h1})`);
+  ok(new RegExp(`^#\\s+${n}\\.\\s+Practice\\s+${n}\\s*:\\s*${label},\\s*\\S`).test(h1), `title format is '# N. Practice N: ${label}, description'`, `title should look like "# ${n}. Practice ${n}: ${label}, five ${c.kind === "dsa" ? "problems" : "tasks"}, easy to hard" (found: ${h1})`);
 
-  const k = c.problems.length;
-  ok(k >= 1 && k <= 25, `${k} problems`, `a contest note has 1 to 25 problems, found ${k}; split bigger requests into several contests`);
-  ok(c.problems.every((p, i) => p.q === `Q${i + 1}`), "problems are labelled Q1..Q" + k + " in order", "problem labels must be Q1, Q2, ... in order");
-  ok(!!c.day, `Contest day: ${c.day}`, 'missing "**Contest day: YYYY-MM-DD.**" line', "warn");
-  if (k <= 10) ok(c.timeBoxMinutes === 30 * k, `time box ${c.timeBoxMinutes} min (30 per problem)`, `time box should be ${30 * k} minutes (30 per problem), found ${c.timeBoxMinutes}`, "warn");
+  const k = c.items.length;
+  const max = c.kind === "dsa" ? 25 : 12;
+  ok(k >= 1 && k <= max, `${k} ${c.kind === "dsa" ? "problems" : "tasks"}`, `a ${label} session has 1 to ${max} items, found ${k}; split bigger requests into several sessions`);
+  ok(c.items.every((p, i) => p.q === `Q${i + 1}`), "rows are labelled Q1..Q" + k + " in order", "row labels must be Q1, Q2, ... in order");
+  ok(!!c.day, `Practice day: ${c.day}`, 'missing "**Practice day: YYYY-MM-DD.**" line', "warn");
+  const perItem = c.kind === "dsa" ? 30 : 15;
+  if (c.kind === "mysql" || k <= 10) ok(c.timeBoxMinutes === perItem * k, `time box ${c.timeBoxMinutes} min (${perItem} per ${c.kind === "dsa" ? "problem" : "task"})`, `time box should be ${perItem * k} minutes (${perItem} per ${c.kind === "dsa" ? "problem" : "task"}), found ${c.timeBoxMinutes}`, "warn");
   else ok(/Time box:\s*none/i.test(md), "untimed set (more than 10 problems): Time box: none", `a set of more than 10 problems is untimed: write "Time box: none, <points> points."`, "warn");
   const said = md.match(/Time box:[^\n]*?(\d+)\s*points/i)?.[1];
   ok(said && Number(said) === c.totalPoints, `points add up to ${c.totalPoints}`, `the Time box line says ${said ?? "no"} points but the Points column adds up to ${c.totalPoints}`);
 
-  const levels = c.problems.map((p) => LEVEL_RANK[p.level]);
+  const levels = c.items.map((p) => LEVEL_RANK[p.level]);
   ok(levels.every((l) => l !== undefined), "every level is Easy, Medium or Hard", "a Level cell is not Easy/Medium/Hard");
-  ok(levels.every((l, i) => i === 0 || l >= levels[i - 1]), "difficulty never goes down (easy to hard)", "problems must go from easy to hard: the Level column goes down somewhere");
-  ok(c.problems.every((p, i, a) => i === 0 || p.points >= a[i - 1].points), "points never go down", "points should not decrease from Q1 to the last problem", "warn");
-  ok(c.problems.every((p) => p.status === "Not started"), "all statuses are Not started", "a new contest should start with every Status = Not started", "warn");
+  ok(levels.every((l, i) => i === 0 || l >= levels[i - 1]), "difficulty never goes down (easy to hard)", "rows must go from easy to hard: the Level column goes down somewhere");
+  ok(c.items.every((p, i, a) => i === 0 || p.points >= a[i - 1].points), "points never go down", "points should not decrease from Q1 to the last row", "warn");
+  ok(c.items.every((p) => p.status === "Not started"), "all statuses are Not started", "a new session should start with every Status = Not started", "warn");
 
-  // A contest is blind: the note must not say what kind of problem anything is, and holds no statements.
-  const leaks = lines(md).filter((l) => /^#{2,}\s/.test(l) || /\b(answer key|key idea|pattern|hint|approach|technique|trick)\b/i.test(l));
-  ok(!leaks.length, "the note gives no pattern, hint or statement", `the note gives something away or holds extra sections (${leaks.length} line(s), e.g. "${(leaks[0] ?? "").trim().slice(0, 60)}"): a contest note is the title, the table and the facts line only. No answer key, no pattern, no key idea, no statements`);
+  if (c.kind === "dsa") await checkDsa(n, c, md, ok, say, k);
+  else await checkMysql(n, c, md, ok, say);
+
+  console.log(`\n${out.fail ? "NOT READY" : "READY"}: ${out.pass} passed, ${out.warn} warnings, ${out.fail} failed.`);
+  if (out.fail) process.exit(1);
+}
+
+async function checkDsa(n, c, md, ok, say, k) {
+  // A DSA session is blind: the note must not say what kind of problem anything is, and holds no statements.
+  const leaks = md.split("\n").filter((l) => /^#{2,}\s/.test(l) || /\b(answer key|key idea|pattern|hint|approach|technique|trick)\b/i.test(l));
+  ok(!leaks.length, "the note gives no pattern, hint or statement", `the note gives something away or holds extra sections (${leaks.length} line(s), e.g. "${(leaks[0] ?? "").trim().slice(0, 60)}"): a DSA note is the title, the table and the facts line only. No answer key, no pattern, no key idea, no statements`);
 
   // balance, judged from the app's own list (printed as counts only, so the check itself spoils nothing)
-  const known = c.problems.map((p) => PROBLEMS.find((x) => x.lcNumber === p.number)).filter(Boolean);
+  const known = c.items.map((p) => PROBLEMS.find((x) => x.lcNumber === p.number)).filter(Boolean);
   if (known.length) {
     const pats = known.map((x) => x.pattern);
     const distinct = new Set(pats).size;
@@ -233,19 +253,19 @@ async function check(arg) {
 
   // duplicates, and problems you have already solved
   const seen = new Map();
-  for (const { c: o } of contests) if (o.n !== n) for (const p of o.problems) if (p.number) seen.set(p.number, o.n);
+  for (const { c: o } of loadDsa()) if (o.n !== n) for (const p of o.items) if (p.number) seen.set(p.number, o.n);
   const progress = loadProgress();
-  for (const p of c.problems) {
+  for (const p of c.items) {
     ok(!!p.number && !!p.slug && p.url === `https://leetcode.com/problems/${p.slug}/`, `${p.q}: link looks right`, `${p.q}: the Problem cell must be [number Title](https://leetcode.com/problems/<slug>/)`);
-    ok(!seen.has(p.number), `${p.q}: not used in an earlier contest`, `${p.q}: ${p.number} was already in Contest ${seen.get(p.number)}`);
+    ok(!seen.has(p.number), `${p.q}: not used in an earlier session`, `${p.q}: ${p.number} was already in Practice ${seen.get(p.number)}`);
     const inApp = PROBLEMS.find((x) => x.lcNumber === p.number);
     if (inApp && progress[inApp.id]?.status === "DONE") say("warn", `${p.q}: ${p.number} is already Done in your tracker, so this is not blind (fine only as a deliberate revisit)`);
   }
-  ok(new Set(c.problems.map((p) => p.number)).size === k, "no duplicate problems in this contest", "the same problem appears twice");
+  ok(new Set(c.items.map((p) => p.number)).size === k, "no duplicate problems in this session", "the same problem appears twice");
 
   // every problem against LeetCode itself
   console.log("\nchecking each problem against LeetCode ...");
-  for (const p of c.problems) {
+  for (const p of c.items) {
     try {
       const q = await question(p.slug);
       if (!q) {
@@ -261,9 +281,58 @@ async function check(arg) {
     }
     await sleep(300);
   }
+}
 
-  console.log(`\n${out.fail ? "NOT READY" : "READY"}: ${out.pass} passed, ${out.warn} warnings, ${out.fail} failed.`);
-  if (out.fail) process.exit(1);
+// Words that would tell the user which SQL feature a task needs. A task says what to find, not how.
+const SQL_HINTS = /\b(window function|cte|common table expression|recursive|subquery|sub-query|self[- ]join|left join|inner join|group by|having|row_number|rank\(\)|dense_rank|lag\(|lead\(|over\s*\(|pivot|use a join|use a subquery)\b/i;
+// What a task's tables may contain: tables and rows, nothing that changes the server.
+const SQL_FORBIDDEN = /\b(drop\s+(database|user|schema)|create\s+(database|schema|user)|alter\s+user|grant|revoke|set\s+global|load\s+data|into\s+(outfile|dumpfile)|shutdown|use\s+\w+\s*;|install\s+plugin|source\s)/i;
+
+async function checkMysql(n, c, md, ok, say) {
+  const eng = await imp("lib/mysqlEngine.ts");
+
+  // statements, schemas and reference queries are all there, and say nothing about the technique
+  for (const t of c.items) {
+    ok(t.statement.length >= 25, `${t.q}: has a statement`, `${t.q}: the "## ${t.q}." section needs the task written out (what to return, the output columns, the order)`);
+    ok(!!t.schema.trim(), `${t.q}: has a schema block`, `${t.q}: add a \`\`\`sql schema fence with CREATE TABLE and INSERT statements`);
+    ok(!!t.solution.trim(), `${t.q}: has a reference query`, `${t.q}: add the reference query inside <!-- solution ... -->`);
+    ok(!SQL_FORBIDDEN.test(t.schema), `${t.q}: the schema only builds tables and rows`, `${t.q}: the schema block may only hold CREATE TABLE and INSERT (found something that changes the server)`);
+    ok(!SQL_HINTS.test(t.title + "\n" + t.statement), `${t.q}: no hint about the technique`, `${t.q}: the title or statement names the SQL feature to use ("${(t.title + " " + t.statement).match(SQL_HINTS)?.[0]}"). Say what to find, not how`, "warn");
+    ok(/`[A-Za-z_]+`/.test(t.statement) || /column/i.test(t.statement), `${t.q}: names its output columns`, `${t.q}: say which columns to return, in backticks (the comparison is by values, but the user needs to know)`, "warn");
+    if (t.orderMatters) ok(/\border\s+by\b/i.test(t.solution), `${t.q}: ordered output has an ORDER BY`, `${t.q}: "Order: matters" but the reference query has no ORDER BY`);
+  }
+  const titles = c.items.map((t) => t.title.toLowerCase());
+  ok(new Set(titles).size === c.items.length, "task titles are all different", "two tasks have the same title");
+
+  // each task runs for real: the schema loads, the reference query is a single SELECT, and it gives a stable, small answer
+  console.log("\nrunning each task on the MySQL container ...");
+  let st = await eng.engineStatus();
+  if (st.state === "absent" || st.state === "stopped") {
+    console.log("starting MySQL (the first start takes about a minute) ...");
+    await eng.startEngine();
+    for (let i = 0; i < 120 && st.state !== "ready"; i++) {
+      await sleep(1500);
+      st = await eng.engineStatus();
+    }
+  }
+  if (st.state !== "ready") return say("fail", `MySQL is not available, so the tasks could not be run: ${st.detail}`);
+
+  for (const t of c.items) {
+    const db = eng.taskDb(n, t.q);
+    const r1 = await eng.runTask({ db, schema: t.schema, solution: t.solution, orderMatters: t.orderMatters, sql: t.solution });
+    if (r1.error) {
+      say("fail", `${t.q}: ${r1.error}`);
+      continue;
+    }
+    ok(r1.verdict?.ok, `${t.q}: the reference query passes its own check`, `${t.q}: the reference query does not match itself (${r1.verdict?.message})`);
+    const rows = r1.expected?.rows.length ?? 0;
+    ok(rows >= 1, `${t.q}: the expected output has ${rows} row(s)`, `${t.q}: the reference query returns no rows. Change the data so there is something to find`);
+    ok(rows <= 100, `${t.q}: the expected output is small enough to read`, `${t.q}: the expected output has ${rows} rows; keep it to 100 or fewer`, "warn");
+    // deterministic: a second run gives the same rows (no RAND(), NOW(), UUID() ...)
+    const r2 = await eng.runTask({ db, schema: t.schema, solution: t.solution, orderMatters: false, sql: t.solution });
+    const same = JSON.stringify(r1.result?.rows) === JSON.stringify(r2.result?.rows) || (!t.orderMatters && JSON.stringify([...(r1.result?.rows ?? [])].sort()) === JSON.stringify([...(r2.result?.rows ?? [])].sort()));
+    ok(same, `${t.q}: the answer is the same on every run`, `${t.q}: the reference query gives different rows on a second run (RAND, NOW, an unstable ORDER BY?)`);
+  }
 }
 
 /* ------------------------- solved / export (what do I know about the user?) ------------------------- */
@@ -300,37 +369,37 @@ async function recentSolves(user) {
 async function solved(items) {
   if (!items.length) return fail("usage: solved <number|slug> [<number|slug> ...]   [--user <leetcode name>]");
   const progress = loadProgress();
-  const contests = loadContests();
+  const contests = loadDsa();
   const recent = await recentSolves(leetUser());
   for (const raw of items) {
     const slug = await slugFor(raw);
     const inApp = PROBLEMS.find((p) => (slug && p.url.includes(`/problems/${slug}/`)) || String(p.lcNumber) === raw);
-    const where = contests.flatMap(({ c }) => c.problems.filter((p) => (inApp && p.number === inApp.lcNumber) || (slug && p.slug === slug)).map((p) => `Contest ${c.n} ${p.q}`));
+    const where = contests.flatMap(({ c }) => c.items.filter((p) => (inApp && p.number === inApp.lcNumber) || (slug && p.slug === slug)).map((p) => `Practice ${c.n} ${p.q}`));
     const onLeet = slug && recent.list?.find((s) => s.slug === slug);
     const app = inApp ? `${progress[inApp.id]?.status ?? "TODO"}${progress[inApp.id]?.revisit ? " (flagged revisit)" : ""}` : "not in the app's list";
     const leet = recent.error ? `unknown (${recent.error})` : onLeet ? `accepted ${onLeet.date}` : "not among the last 20 accepted (it may still have been solved earlier)";
     const verdict = (inApp && progress[inApp.id]?.status === "DONE") || onLeet || where.length ? "TREAT AS SOLVED / USED: do not pick it" : "no sign of it being solved: usable";
-    console.log(`${raw}${inApp ? " " + inApp.title : slug ? " " + slug : ""}\n   tracker: ${app}\n   LeetCode: ${leet}\n   in contests: ${where.join(", ") || "no"}\n   => ${verdict}`);
+    console.log(`${raw}${inApp ? " " + inApp.title : slug ? " " + slug : ""}\n   tracker: ${app}\n   LeetCode: ${leet}\n   in sessions: ${where.join(", ") || "no"}\n   => ${verdict}`);
   }
 }
 
 // Everything an LLM needs to know about the user, as one block of text to paste into any chat.
 async function exportPack() {
   const progress = loadProgress();
-  const contests = loadContests();
+  const contests = loadDsa();
   const status = (p) => progress[p.id]?.status ?? "TODO";
   const weak = (p) => status(p) === "DONE" && (progress[p.id]?.revisit || (progress[p.id]?.confidence ?? 5) <= 2);
-  const taken = fs.existsSync(CONTEST_DIR) ? fs.readdirSync(CONTEST_DIR).map((f) => Number(f.match(/^contest-(\d+)\.md$/i)?.[1])).filter(Boolean) : [];
+  const taken = fs.existsSync(PRACTICE_DIR) ? fs.readdirSync(PRACTICE_DIR).map((f) => Number(f.match(/^practice-(\d+)\.md$/i)?.[1])).filter(Boolean) : [];
   const recent = await recentSolves(leetUser());
   const L = [];
-  L.push("=== EXPORT FOR CONTEST CREATION: paste this whole block into the chat that has the rules note ===");
+  L.push("=== EXPORT FOR PRACTICE CREATION: paste this whole block into the chat that has the rules note ===");
   L.push(`date: ${new Date().toISOString().slice(0, 10)}`);
-  L.push(`next contest number: ${Math.max(0, ...taken, ...contests.map((x) => x.c.n)) + 1}  (save as content/notes/contest/contest-<number>.md)`);
+  L.push(`next practice number: ${Math.max(0, ...taken, ...loadSessions().map((x) => x.c.n)) + 1}  (save as content/notes/practice/practice-<number>.md)`);
   L.push(recent.error ? `LeetCode: ${recent.error}` : `LeetCode user: ${recent.user}, ${recent.total.all} solved (${recent.total.easy} easy, ${recent.total.medium} medium, ${recent.total.hard} hard)`);
   if (recent.list) L.push(`last accepted on LeetCode (newest first, max 20): ${recent.list.map((s) => `${s.slug} ${s.date}`).join("; ")}`);
   L.push(`\nSOLVED in the tracker (Done), LeetCode numbers: ${PROBLEMS.filter((p) => status(p) === "DONE").map((p) => p.lcNumber).sort((a, b) => a - b).join(",")}`);
   L.push(`REVISIT (Done, but flagged or low confidence): ${PROBLEMS.filter(weak).map((p) => p.lcNumber).sort((a, b) => a - b).join(",")}`);
-  L.push(`\nUSED IN PAST CONTESTS (never reuse): ${contests.map(({ c }) => `Contest ${c.n}: ${c.problems.map((p) => p.number).join(",")}`).join(" | ") || "none"}`);
+  L.push(`\nUSED IN PAST DSA SESSIONS (never reuse): ${contests.map(({ c }) => `Practice ${c.n}: ${c.items.map((p) => p.number).join(",")}`).join(" | ") || "none"}`);
   L.push("\nNOT SOLVED YET, from the app's own list, by pattern (number title level):");
   for (const pat of PATTERN_ORDER) {
     const open = PROBLEMS.filter((p) => p.pattern === pat && status(p) !== "DONE");
@@ -349,4 +418,4 @@ else if (cmd === "show") await show(args[1]);
 else if (cmd === "check") await check(args[1]);
 else if (cmd === "solved") await solved(args.slice(1).filter((a, i, all) => !a.startsWith("--") && all[i - 1] !== "--user"));
 else if (cmd === "export") await exportPack();
-else fail("usage: node scripts/contest-tools.mjs pool | show <slug|number> | solved <numbers...> | export | check <contest number>");
+else fail("usage: node scripts/practice-tools.mjs pool | show <slug|number> | solved <numbers...> | export | check <practice number>");
