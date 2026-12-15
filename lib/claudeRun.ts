@@ -11,7 +11,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const MODEL = "sonnet";
+export const MODEL = "sonnet";
 const MAX_BUDGET_USD = "3";
 
 /** The `claude` executable: on PATH, or in the installer's default folder. */
@@ -43,10 +43,28 @@ export function textOf(content: unknown): string {
 
 export type RunOptions = {
   claude: string;
-  prompt: string;
+  /** The one prompt of a single run. Leave it out when `inputFormat` is "stream-json": the messages come through `run.send`. */
+  prompt?: string;
   /** e.g. "Read,Glob,Grep,Write(/content/plans/**),Bash(node scripts/plan-tools.mjs:*)" */
-  allowedTools: string;
+  allowedTools?: string;
   disallowedTools?: string;
+  /** Built-in tools to make available at all: "" means none (the interview brain uses this). */
+  tools?: string;
+  /** Replaces the default system prompt. */
+  systemPrompt?: string;
+  /** Reasoning effort: low, medium, high, xhigh or max. */
+  effort?: string;
+  /** Working folder of the process. Default: this project. The interview brain passes an empty temporary folder. */
+  cwd?: string;
+  /**
+   * "stream-json": one long-lived process that reads further user messages from its stdin (`run.send`) and answers
+   * each with a `result` event. Default: a single run with `prompt`.
+   */
+  inputFormat?: "stream-json";
+  /** Also emit `stream_event` partial messages, so text can be spoken sentence by sentence while it streams. */
+  includePartialMessages?: boolean;
+  /** Stderr text as it arrives (for working out why a run failed). Never shown in the page. */
+  onStderr?: (chunk: string) => void;
   maxMinutes: number;
   onEvent: (ev: Record<string, any>) => void;
   onClose: (code: number | null) => void;
@@ -57,13 +75,20 @@ export type RunOptions = {
   logFile?: string;
 };
 
-export type Run = { child: ChildProcess | null; timer: NodeJS.Timeout | null };
+export type Run = {
+  child: ChildProcess | null;
+  timer: NodeJS.Timeout | null;
+  /** Streaming mode only: send one user message. False when the process is not running or its input is closed. */
+  send?: (text: string) => boolean;
+  /** Streaming mode only: close the input so the process finishes after its current answer. */
+  end?: () => void;
+};
 
 export function runClaude(o: RunOptions): Run {
   const run: Run = { child: null, timer: null };
-  const args = [
-    "-p",
-    o.prompt,
+  const streaming = o.inputFormat === "stream-json";
+  const args = streaming ? ["-p", "--input-format", "stream-json"] : ["-p", o.prompt ?? ""];
+  args.push(
     "--output-format", "stream-json",
     "--verbose",
     "--no-session-persistence",
@@ -72,13 +97,36 @@ export function runClaude(o: RunOptions): Run {
     "--model", MODEL,
     "--max-budget-usd", MAX_BUDGET_USD,
     "--permission-mode", "dontAsk",
-    "--allowedTools", o.allowedTools,
-  ];
+  );
+  if (o.allowedTools) args.push("--allowedTools", o.allowedTools);
+  if (o.tools !== undefined) args.push("--tools", o.tools);
+  if (o.systemPrompt) args.push("--system-prompt", o.systemPrompt);
+  if (o.effort) args.push("--effort", o.effort);
+  if (o.includePartialMessages) args.push("--include-partial-messages");
   if (o.disallowedTools) args.push("--disallowedTools", o.disallowedTools);
 
   try {
-    const child = spawn(o.claude, args, { cwd: process.cwd(), stdio: ["ignore", "pipe", "pipe"], windowsHide: true, env: process.env });
+    const child = spawn(o.claude, args, {
+      cwd: o.cwd ?? process.cwd(),
+      stdio: [streaming ? "pipe" : "ignore", "pipe", "pipe"] as ["pipe" | "ignore", "pipe", "pipe"],
+      windowsHide: true,
+      env: process.env,
+    });
     run.child = child;
+    if (streaming && child.stdin) {
+      const stdin = child.stdin;
+      stdin.on("error", () => {
+        /* the process went away; onClose tells the caller */
+      });
+      run.send = (text) => {
+        if (!stdin.writable || child.killed || child.exitCode !== null) return false;
+        stdin.write(JSON.stringify({ type: "user", message: { role: "user", content: [{ type: "text", text }] } }) + "\n");
+        return true;
+      };
+      run.end = () => {
+        if (stdin.writable) stdin.end();
+      };
+    }
     let buf = "";
     if (o.logFile) {
       try {
@@ -88,7 +136,7 @@ export function runClaude(o: RunOptions): Run {
         /* logging is optional */
       }
     }
-    child.stdout.on("data", (d: Buffer) => {
+    child.stdout!.on("data", (d: Buffer) => {
       if (o.logFile) {
         try {
           fs.appendFileSync(o.logFile, d);
@@ -109,8 +157,8 @@ export function runClaude(o: RunOptions): Run {
         }
       }
     });
-    child.stderr.on("data", () => {
-      /* progress noise; never shown */
+    child.stderr!.on("data", (d: Buffer) => {
+      o.onStderr?.(d.toString("utf8")); // progress noise otherwise; never shown in the page
     });
     child.on("error", (e) => o.onError(`Could not start Claude: ${e.message}`));
     child.on("close", (code) => o.onClose(code));

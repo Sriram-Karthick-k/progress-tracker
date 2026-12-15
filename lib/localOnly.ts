@@ -6,9 +6,12 @@ import type { NextRequest } from "next/server";
 
 const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
 
+/** True for the Host header of a page opened on this PC. */
+export const isLocalHost = (host: string | null | undefined): boolean => LOCAL.test(host ?? "");
+
 export function isLocalRequest(req: NextRequest): boolean {
   const host = req.headers.get("host") ?? "";
-  if (!LOCAL.test(host)) return false;
+  if (!isLocalHost(host)) return false;
   const origin = req.headers.get("origin");
   if (origin) {
     try {

@@ -7,7 +7,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { parseSession, setRowCells, type DsaSession, type PracticeStatus, type Session, type SqlSession } from "./practiceParse";
+import { parseSession, setCompleted, setRowCells, type DsaSession, type PracticeStatus, type Session, type SqlSession } from "./practiceParse";
 import { PROBLEMS, type ProblemDef } from "./problems";
 
 export const PRACTICE_DIR = path.join(process.cwd(), "content", "notes", "practice");
@@ -40,12 +40,45 @@ export function nextSessionNumber(): number {
   return Math.max(0, ...taken, ...getSessions().map((s) => s.n)) + 1;
 }
 
+type Done = { ok: true; session: Session } | { ok: false; error: string; code: number };
+
+/** Writes a note then renames it into place, so the live note never shows half a file. */
+function writeNote(file: string, next: string): string | null {
+  try {
+    const tmp = file + ".tmp";
+    try {
+      fs.writeFileSync(tmp, next, "utf8");
+      fs.renameSync(tmp, file);
+    } catch {
+      fs.rmSync(tmp, { force: true });
+      fs.writeFileSync(file, next, "utf8");
+    }
+    return null;
+  } catch (e) {
+    return String(e);
+  }
+}
+
+/**
+ * Marks the whole session completed (or reopens it): a "**Completed: day.**" line in its note. The rows stay as they
+ * are, so what was never started is still Not started. Like a status change this bypasses the Notebook lock.
+ */
+export function markCompleted(n: number, completed: boolean): Done {
+  const session = getSessions().find((s) => s.n === n);
+  if (!session) return { ok: false, error: `Practice ${n} not found.`, code: 404 };
+  const file = path.join(PRACTICE_DIR, session.file);
+  const next = setCompleted(fs.readFileSync(file, "utf8"), completed ? (session.completedOn ?? new Date().toLocaleDateString("en-CA")) : null);
+  const err = writeNote(file, next);
+  if (err) return { ok: false, error: err, code: 500 };
+  return { ok: true, session: parseSession(session.file, next) ?? session };
+}
+
 /**
  * Changes the Status of one row of a session note (and stamps its Start date and time the first time it is started).
  * The note is the one source of truth. The folder is locked for the Notebook's own editor (that goes through
  * /api/notes); this is the supported way to change a status, so it does not check the lock.
  */
-export function updateRow(n: number, q: string, opts: { status?: PracticeStatus; start?: boolean }): { ok: true; session: Session } | { ok: false; error: string; code: number } {
+export function updateRow(n: number, q: string, opts: { status?: PracticeStatus; start?: boolean }): Done {
   const session = getSessions().find((s) => s.n === n);
   if (!session) return { ok: false, error: `Practice ${n} not found.`, code: 404 };
   const row = session.items.find((p) => p.q.toUpperCase() === q.toUpperCase());
@@ -69,23 +102,13 @@ export function updateRow(n: number, q: string, opts: { status?: PracticeStatus;
   const next = setRowCells(md, row.q, patch);
   if (next === null) return { ok: false, error: "The table in the practice note has no matching row or column.", code: 422 };
 
-  try {
-    const tmp = file + ".tmp";
-    try {
-      fs.writeFileSync(tmp, next, "utf8"); // write then rename, so the live note never shows half a file
-      fs.renameSync(tmp, file);
-    } catch {
-      fs.rmSync(tmp, { force: true });
-      fs.writeFileSync(file, next, "utf8");
-    }
-  } catch (e) {
-    return { ok: false, error: String(e), code: 500 };
-  }
+  const err = writeNote(file, next);
+  if (err) return { ok: false, error: err, code: 500 };
   return { ok: true, session: parseSession(session.file, next) ?? session };
 }
 
 /** Removes a session's note (the only place it lives). Like a status change, this bypasses the Notebook lock on purpose. */
-export function deleteSession(n: number): { ok: true; session: Session } | { ok: false; error: string; code: number } {
+export function deleteSession(n: number): Done {
   const session = getSessions().find((s) => s.n === n);
   if (!session) return { ok: false, error: `Practice ${n} not found.`, code: 404 };
   try {
@@ -121,10 +144,10 @@ export function practiceExtras(sessions: Session[]): ProblemDef[] {
   return [...extras.values()];
 }
 
-/** LeetCode numbers of session problems still blind: not finished in their note. The Problems page hides their pattern until then. */
+/** LeetCode numbers of session problems still blind: not finished in their note. The Problems page hides their pattern until then (or until the session is marked completed). */
 export function blindProblems(sessions: Session[]): number[] {
   const out = new Set<number>();
-  for (const s of dsaSessions(sessions)) for (const p of s.items) if (p.number && (p.status === "Not started" || p.status === "In progress")) out.add(p.number);
+  for (const s of dsaSessions(sessions)) for (const p of s.items) if (!s.completedOn && p.number && (p.status === "Not started" || p.status === "In progress")) out.add(p.number);
   return [...out];
 }
 

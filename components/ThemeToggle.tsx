@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { Monitor, Check } from "lucide-react";
 import { useTheme, THEME_MODE, type ThemeName, type ThemePref } from "@/components/ThemeProvider";
 
@@ -46,6 +47,24 @@ function Swatch({ name, size = 14 }: { name: ThemeName; size?: number }) {
 /** `iconOnly`: just the theme swatch as a small button (the sidebar footer); the list opens upward from it. */
 export function ThemeToggle({ iconOnly = false }: { iconOnly?: boolean }) {
   const { pref, setPref } = useTheme();
+  const box = useRef<HTMLDetailsElement>(null);
+
+  // a <details> only closes on its own button: close it on a click or tap outside, and on Escape
+  useEffect(() => {
+    const down = (e: PointerEvent) => {
+      const d = box.current;
+      if (d?.open && !d.contains(e.target as Node)) d.open = false;
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && box.current?.open) box.current.open = false;
+    };
+    document.addEventListener("pointerdown", down);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("pointerdown", down);
+      document.removeEventListener("keydown", key);
+    };
+  }, []);
 
   function choose(e: React.MouseEvent, value: ThemePref) {
     setPref(value);
@@ -71,7 +90,7 @@ export function ThemeToggle({ iconOnly = false }: { iconOnly?: boolean }) {
   };
 
   return (
-    <details className="group relative">
+    <details ref={box} className="group relative">
       {iconOnly ? (
         <summary
           title={`Theme: ${pref === "system" ? "System" : THEMES[pref].label}`}

@@ -9,6 +9,9 @@
 //          **Practice day: YYYY-MM-DD.** Time box: 2 hours 30 minutes in total, 26 points.
 //          A DSA session is blind: the note never says what kind of problem anything is.
 //
+//   Either kind can carry one more line, written by the app and never by hand: "**Completed: YYYY-MM-DD.**",
+//   the day you marked the whole session completed (items stay as they are; see setCompleted).
+//
 //   MySQL  # <N>. Practice <N>: MySQL, <description>
 //          | # | Task | Level | Points | Start date | Start time | Status |        a query task per row
 //          then one "## Q1. <title> (Easy, 3 points)" section per task: the statement, an optional
@@ -46,6 +49,7 @@ type Meta = {
   title: string;
   file: string; // "practice-2.md"
   day: string | null; // "2026-11-27"
+  completedOn: string | null; // "2026-12-14" once the whole session is marked completed
   timeBoxMinutes: number | null;
   totalPoints: number;
 };
@@ -124,6 +128,53 @@ function minutesOf(text: string): number | null {
   const n = (unit: string) => Number(head.match(new RegExp(`(\\d+)\\s*(?:${unit})\\b`, "i"))?.[1] ?? 0);
   const min = n("weeks?") * 10080 + n("days?") * 1440 + n("hours?|hrs?") * 60 + n("minutes?|mins?");
   return min > 0 ? min : null;
+}
+
+const COMPLETED_LINE = /^\*\*Completed:\s*(\d{4}-\d{2}-\d{2})\.?\*\*[ \t\r]*$/;
+
+/** The day the whole session was marked completed, from its "**Completed: YYYY-MM-DD.**" line; null when it was not. */
+function completedOf(text: string): string | null {
+  for (const l of text.split("\n")) {
+    const m = l.match(COMPLETED_LINE);
+    if (m) return m[1];
+  }
+  return null;
+}
+
+/**
+ * Marks the whole session completed on `day` (YYYY-MM-DD), or reopens it (`null`): one "**Completed: …**" paragraph
+ * right after the "Practice day" line. Rows are never touched. Returns the new markdown.
+ */
+export function setCompleted(markdown: string, day: string | null): string {
+  const nl = markdown.includes("\r\n") ? "\r\n" : "\n";
+  const lines = markdown.replace(/\r\n/g, "\n").split("\n");
+  const old = lines.findIndex((l) => COMPLETED_LINE.test(l));
+  if (old >= 0) {
+    // the blank line that separated it goes too, so reopening leaves the note as it was
+    const alone = lines[old - 1] === "" && (lines[old + 1] === "" || lines[old + 1] === undefined);
+    lines.splice(alone ? old - 1 : old, alone ? 2 : 1);
+  }
+  if (day !== null) {
+    const facts = lines.findIndex((l) => /(?:practice|contest|session) day/i.test(l));
+    const at = (facts >= 0 ? facts : lines.findIndex((l) => /^#\s+/.test(l))) + 1;
+    const next = lines[at];
+    lines.splice(at, 0, "", `**Completed: ${day}.**`, ...(next === undefined || next === "" ? [] : [""]));
+  }
+  return lines.join(nl);
+}
+
+/** The hardest level a new session may have, as the user picks it when creating one ("hard" is the usual easy-to-hard ramp). */
+export const CEILINGS = ["easy", "medium", "hard"] as const;
+export type Ceiling = (typeof CEILINGS)[number];
+export const CEILING_LABEL: Record<Ceiling, string> = { easy: "Easy only", medium: "Up to Medium", hard: "Up to Hard" };
+const RANK: Record<Level | Ceiling, number> = { Easy: 0, easy: 0, Medium: 1, medium: 1, Hard: 2, hard: 2 };
+/** True when a problem of this level is no harder than the ceiling (a missing level is never within it). */
+export function levelWithinCeiling(level: Level | "", ceiling: Ceiling): boolean {
+  return level !== "" && RANK[level] <= RANK[ceiling];
+}
+/** True when no row of the session is harder than the ceiling. */
+export function withinCeiling(s: Session, ceiling: Ceiling): boolean {
+  return s.items.every((p) => levelWithinCeiling(p.level, ceiling));
 }
 
 const MIN_DAY = 1440;
@@ -234,6 +285,7 @@ export function parseSession(file: string, markdown: string): Session | null {
     title: (tm[2] ?? "").trim().replace(/\.$/, "") || `Practice ${tm[1]}`,
     file,
     day,
+    completedOn: completedOf(markdown),
     timeBoxMinutes: minutesOf(markdown),
     totalPoints: items.reduce((s, p) => s + p.points, 0),
   });

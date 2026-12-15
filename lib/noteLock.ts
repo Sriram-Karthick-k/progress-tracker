@@ -8,11 +8,12 @@
 //   ["cheat-sheets"]          the whole folder (and everything in it) is locked
 //   ["practice"]              every practice session (DSA and MySQL), and the rules in practice/overview.md.
 //                             A session's status is changed on the Practice page, not in the editor.
+//   ["interviews"]            the written report of each voice interview (interview-N.md); written by the app only
 //   ["some-folder", "note"]   would lock a single note; the rest of that folder stays editable
 //
 // To unlock something, remove it from this list. Matching is case-insensitive because Windows treats
 // "Cheat-Sheets" and "cheat-sheets" as the same folder.
-export const LOCKED_FOLDERS: string[][] = [["cheat-sheets"], ["practice"]];
+export const LOCKED_FOLDERS: string[][] = [["cheat-sheets"], ["practice"], ["interviews"]];
 
 export const LOCKED_MESSAGE = "This is locked: it cannot be edited or deleted.";
 export const LOCKED_PARENT_MESSAGE = "This folder holds a locked note, so the folder cannot be deleted.";

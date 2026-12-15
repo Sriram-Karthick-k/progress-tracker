@@ -27,7 +27,7 @@ export type ResourceSection = {
 };
 
 export type ResourceDomain = {
-  key: string; // route: /topics/<key>
+  key: string; // route: /resources/<key>
   name: string;
   tagline: string;
   icon: string; // lucide icon name (resolved in domainIcons)

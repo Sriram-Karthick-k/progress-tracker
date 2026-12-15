@@ -22,24 +22,23 @@ export function resolveItem(id: string): StudyItem | null {
     for (const d of RESOURCE_DOMAINS) {
       for (const t of allTopics(d)) {
         if (topicProgressId(d.key, t.id) === id) {
-          return { id, kind: "TOPIC", title: t.title, sub: d.name, href: `/topics/${d.key}#${id}` };
+          return { id, kind: "TOPIC", title: t.title, sub: d.name, href: `/resources/${d.key}#${id}` };
         }
       }
     }
     return null;
   }
-  // round topics (behavioral / company): id starts with t-
+  // round topics: id starts with t-
   const t = TOPICS.find((x) => x.id === id);
   if (t) return { id, kind: t.roundKey.toUpperCase(), title: t.name, sub: t.category, href: `/rounds/${t.roundKey}` };
   return null;
 }
 
-/** Every progress id the app tracks — problems + resource topics + behavioral. */
+/** Every progress id the app tracks — problems + resource topics. */
 export function allTrackedIds(): string[] {
   return [
     ...PROBLEMS.map((p) => p.id),
     ...RESOURCE_DOMAINS.flatMap((d) => allTopics(d).map((t) => topicProgressId(d.key, t.id))),
-    ...TOPICS.filter((t) => t.roundKey === "behavioral").map((t) => t.id),
   ];
 }
 

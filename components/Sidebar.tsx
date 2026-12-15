@@ -5,27 +5,24 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   ListChecks,
-  MessagesSquare,
   GitBranch,
-  Boxes,
+  Library,
   CalendarCheck,
   BookText,
   Bookmark,
   History,
   Dumbbell,
+  Mic,
   PanelLeftClose,
   Search as SearchIcon,
   type LucideIcon,
 } from "lucide-react";
 import { PROBLEMS } from "@/lib/seed-data";
-import { TOPIC_DOMAINS, resourceDomainByKey, domainTopicIds } from "@/lib/learn";
 import { weightedPct } from "@/lib/status";
-import { roundStatuses } from "@/lib/progress";
 import { useProgress } from "./ProgressProvider";
 import { ThemeToggle } from "./ThemeToggle";
 import { SyncButton, timeAgo, useNotesSync } from "./notebook/SyncButton";
 import { NOTES_EDITABLE } from "./notebook/editable";
-import { domainIcon } from "./learn/domainIcons";
 
 // The sidebar is built from four pieces so the Notebook's sidebar (components/notebook/NotebookShell.tsx)
 // can use exactly the same look: the brand row, the search box, the navigation, and the footer.
@@ -104,13 +101,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
     </Link>
   );
 
-  const heading = (text: string) => (
-    <div className="mt-3 px-1 text-[10px] font-bold uppercase tracking-wider text-slate-600">{text}</div>
-  );
-
   const lcPct = weightedPct(PROBLEMS.map((p) => get(p.id).status));
-  const dsAlgo = resourceDomainByKey("ds-algo");
-  const dsAlgoPct = dsAlgo ? weightedPct(domainTopicIds(dsAlgo).map((id) => get(id).status)) : null;
 
   return (
     <>
@@ -119,26 +110,11 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
       {link("/activity", "Activity Log", History, null, path === "/activity")}
       {link("/notebook", "Notebook", BookText, null, path === "/notebook" || path.startsWith("/notebook/"))}
       {link("/practice", "Practice", Dumbbell, null, path === "/practice" || path.startsWith("/practice/"))}
+      {link("/interview", "Interview", Mic, null, path === "/interview" || path.startsWith("/interview/"))}
+      {link("/problems", "Problems", ListChecks, lcPct, path === "/problems")}
+      {link("/resources", "Resources", Library, null, path === "/resources" || path.startsWith("/resources/"))}
       {link("/roadmap", "Roadmaps", GitBranch, null, path === "/roadmap" || path.startsWith("/roadmap/"))}
       {link("/notes", "Bookmarks", Bookmark, null, path === "/notes")}
-
-      {heading("DSA")}
-      {link("/problems", "Problems", ListChecks, lcPct, path === "/problems")}
-      {link("/topics/ds-algo", "Data Structures", Boxes, dsAlgoPct, path === "/topics/ds-algo")}
-
-      {heading("Topics")}
-      {TOPIC_DOMAINS.map((d) =>
-        link(
-          `/topics/${d.key}`,
-          d.name,
-          domainIcon(d.icon),
-          weightedPct(domainTopicIds(d).map((id) => get(id).status)),
-          path === `/topics/${d.key}`
-        )
-      )}
-
-      {heading("Interview")}
-      {link("/rounds/behavioral", "Behavioral", MessagesSquare, weightedPct(roundStatuses("behavioral", get)), path === "/rounds/behavioral")}
     </>
   );
 }

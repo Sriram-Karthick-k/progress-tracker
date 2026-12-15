@@ -1,5 +1,10 @@
 import type { Config } from "tailwindcss";
 
+// A colour ramp that reads its values from CSS variables (--c-<name>-<shade>), so a light theme can use
+// darker shades for text on a pale surface. Same values as Tailwind's own ramp until a theme changes them.
+const SHADES = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950] as const;
+const ramp = (name: string) => Object.fromEntries(SHADES.map((s) => [s, `rgb(var(--c-${name}-${s}) / <alpha-value>)`]));
+
 const config: Config = {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./lib/**/*.{ts,tsx}"],
   theme: {
@@ -63,6 +68,11 @@ const config: Config = {
           900: "rgb(var(--c-slate-900) / <alpha-value>)",
           950: "rgb(var(--c-slate-950) / <alpha-value>)",
         },
+        emerald: ramp("emerald"),
+        amber: ramp("amber"),
+        rose: ramp("rose"),
+        sky: ramp("sky"),
+        orange: ramp("orange"),
         status: {
           todo: "#64748b",
           attempted: "#e0a23b",
@@ -71,7 +81,7 @@ const config: Config = {
         },
       },
       boxShadow: {
-        card: "0 10px 30px -10px rgba(0,0,0,0.5)",
+        card: "var(--shadow-card)",
       },
     },
   },

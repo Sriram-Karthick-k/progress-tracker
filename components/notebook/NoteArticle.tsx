@@ -4,6 +4,8 @@ import type { LoadedNote } from "@/lib/notes";
 import { NotebookContent } from "@/components/notebook/NotebookContent";
 import { NoteEditButton } from "@/components/notebook/NoteEditButton";
 import { LivePill } from "@/components/notebook/LivePill";
+import { RevisitFlag } from "@/components/RevisitFlag";
+import { noteProgressId } from "@/lib/noteBookmark";
 import { TableOfContents, MobileContents } from "@/components/notebook/TableOfContents";
 import { ARTICLE_WIDTH, BOARD_WIDTH } from "@/components/notebook/layout";
 
@@ -31,6 +33,7 @@ export function NoteArticle({ note, editable }: { note: LoadedNote; editable: bo
               ))}
             </nav>
             <div className="flex shrink-0 items-center gap-2">
+              <RevisitFlag id={noteProgressId(note.slug)} />
               {editable && <LivePill board={board} />}
               {editable && <NoteEditButton slug={note.slug} title={note.title} />}
             </div>

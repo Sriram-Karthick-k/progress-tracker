@@ -14,7 +14,8 @@ export const STATUS_STYLE: Record<PracticeStatus, { pill: string; dot: string; f
   "Not started": { pill: "border-white/10 bg-white/[0.03] text-slate-400", dot: "bg-slate-600", fill: "bg-white/[0.03] border-white/10 text-slate-400", label: "Not started" },
 };
 
-export const LEVEL_COLOR: Record<string, string> = { Easy: "#34d399", Medium: "#fbbf24", Hard: "#fb7185" };
+// theme variables, not hex: on a light theme the same three shades turn darker, so a level is readable on a pale card
+export const LEVEL_COLOR: Record<string, string> = { Easy: "rgb(var(--c-emerald-400))", Medium: "rgb(var(--c-amber-400))", Hard: "rgb(var(--c-rose-400))" };
 
 /** The LeetCode number of a DSA problem (a MySQL task has none). */
 export const numberOf = (p: PracticeItem): number | null => ("number" in p ? p.number : null);
@@ -37,7 +38,7 @@ export function effectiveStatus(p: PracticeItem, app: Status | undefined): Pract
   return "Not started";
 }
 
-export type Summary = { solved: number; finished: number; total: number; points: number; totalPoints: number; state: "Ready" | "In progress" | "Finished" };
+export type Summary = { solved: number; finished: number; total: number; points: number; totalPoints: number; state: "Ready" | "In progress" | "Finished" | "Completed" };
 
 export function summarize(s: Session, appStatus: (id: string) => Status | undefined): Summary {
   let solved = 0;
@@ -54,7 +55,9 @@ export function summarize(s: Session, appStatus: (id: string) => Status | undefi
     if (st !== "Not started") started = true;
   }
   const total = s.items.length;
-  return { solved, finished, total, points, totalPoints: s.totalPoints, state: finished === total ? "Finished" : started ? "In progress" : "Ready" };
+  // "Completed" is your call on the whole session (its items stay as they are); "Finished" is every item done
+  const state = s.completedOn ? "Completed" : finished === total ? "Finished" : started ? "In progress" : "Ready";
+  return { solved, finished, total, points, totalPoints: s.totalPoints, state };
 }
 
 /**

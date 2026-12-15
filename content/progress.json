@@ -2005,6 +2005,14 @@
       "notes": "",
       "attempts": 0,
       "touched": 1797145309000
+    },
+    "p-lc846": {
+      "status": "DONE",
+      "confidence": 0,
+      "revisit": false,
+      "notes": "",
+      "attempts": 0,
+      "touched": 1797181822000
     }
   },
   "activity": {
@@ -2064,9 +2072,9 @@
     "2026-12-08": 2,
     "2026-12-09": 3,
     "2026-12-10": 4,
-    "2026-12-13": 1
+    "2026-12-13": 2
   },
-  "lastRoute": "/practice/5",
+  "lastRoute": "/interview",
   "scroll": {
     "/problems?pattern=Two+Pointers": 0,
     "/problems?pattern=Sliding%20Window": 0,
@@ -2108,7 +2116,7 @@
     "/notebook/system-design/pattern/lld/observer": 1452,
     "/notebook/system-design/pattern/lld/state": 7185,
     "/notebook/system-design/pattern/lld/factory-method": 0,
-    "/topics/java": 5683,
+    "/topics/java": 5139,
     "/topics/spring": 0,
     "/topics/hld": 0,
     "/sql-practice": 0,
@@ -2120,9 +2128,25 @@
     "/contest": 91,
     "/practice": 0,
     "/practice/3": 1005,
-    "/practice/5": 0
+    "/practice/5": 0,
+    "/rounds/behavioral": 0,
+    "/topics/ds-algo": 3424,
+    "/problems?q=680": 0,
+    "/notebook": 200,
+    "/interview": 0
   },
   "events": [
+    {
+      "id": "ev-1797260099965-ioy0jx",
+      "ts": 1797181822000,
+      "itemId": "p-lc846",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
     {
       "id": "ev-1797145315808-r8bpkx",
       "ts": 1797145309000,
@@ -6511,22 +6535,11 @@
           "to": "LEARNING"
         }
       }
-    },
-    {
-      "id": "ev-1787010450790-3vi90g",
-      "ts": 1787010450790,
-      "itemId": "p-lc105",
-      "changes": {
-        "status": {
-          "from": "TODO",
-          "to": "ATTEMPTED"
-        }
-      }
     }
   ],
   "leetcode": {
     "username": "user6175a",
-    "lastSync": 1797145439212,
+    "lastSync": 1797297564561,
     "lastAdded": 0
   }
 }

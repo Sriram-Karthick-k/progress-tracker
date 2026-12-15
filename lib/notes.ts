@@ -332,6 +332,22 @@ export function countNotes(): number {
   return getAllNoteSlugs().length;
 }
 
+export type NoteListing = { slug: string[]; title: string; folder: string };
+
+/** Every note with its title and the folder it sits in, for the Bookmarks page. */
+export function listNotes(): NoteListing[] {
+  const { notes, folders } = flatten(getNotesTree());
+  return notes.map((n) => ({
+    slug: n.slug,
+    title: n.title,
+    folder: n.slug
+      .slice(0, -1)
+      .map((_, i) => folders.get(n.slug.slice(0, i + 1).join("/")) ?? "")
+      .filter(Boolean)
+      .join(" / "),
+  }));
+}
+
 // One searchable section of a note. `id` is the heading's anchor on the rendered page, so a search
 // hit can open `/notebook/<slug>#<id>`. The first section (before any heading) has h = "" and id = "".
 export type NoteSearchSection = { h: string; id: string; t: string };

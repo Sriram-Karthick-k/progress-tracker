@@ -1,5 +1,5 @@
 // Registry of all resource-hub domains. Add a domain here and it appears in the
-// sidebar, /topics overview, and the dashboard.
+// sidebar, /resources overview, and the dashboard.
 import { ResourceDomain, allTopics, topicProgressId } from "../resource-types";
 import { DS_ALGO } from "./ds-algo";
 import { JAVA } from "./java";

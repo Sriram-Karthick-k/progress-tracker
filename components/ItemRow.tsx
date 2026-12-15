@@ -7,7 +7,7 @@ import type { StudyItem } from "@/lib/study";
 const KIND_CLS: Record<string, string> = {
   LC: "border-indigo-500/30 bg-indigo-500/10 text-indigo-300",
   TOPIC: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
-  BEHAVIORAL: "border-sky-500/30 bg-sky-500/10 text-sky-300",
+  NOTE: "border-sky-500/30 bg-sky-500/10 text-sky-300",
 };
 
 export function kindClass(kind: string) {
@@ -26,7 +26,7 @@ export function ItemRow({
   body?: ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-white/8 bg-white/[0.02] px-3 py-2.5">
+    <div className="rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2.5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <span className={`shrink-0 rounded-md border px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${kindClass(item.kind)}`}>
           {item.kind}

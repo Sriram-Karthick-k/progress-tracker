@@ -37,7 +37,7 @@ export function deadlineLabel(day: string | null, minutes: number, now = Date.no
 
 const dateText = (d: Date) => d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
 
-export function DeadlinePanel({ day, minutes, solved, total, finished }: { day: string | null; minutes: number; solved: number; total: number; finished: number }) {
+export function DeadlinePanel({ day, minutes, solved, total, finished, completed = false }: { day: string | null; minutes: number; solved: number; total: number; finished: number; completed?: boolean }) {
   const [now, setNow] = useState<number | null>(null); // set after mount, so the server and the browser never disagree on "now"
   useEffect(() => {
     setNow(Date.now());
@@ -47,7 +47,7 @@ export function DeadlinePanel({ day, minutes, solved, total, finished }: { day: 
   const info = now === null ? null : deadlineInfo(day, minutes, now);
   const remaining = total - finished;
   const perDay = info && !info.over && info.daysLeft > 0 ? Math.ceil((remaining / info.daysLeft) * 10) / 10 : null;
-  const done = remaining === 0;
+  const done = remaining === 0 || completed;
   const tone = done ? "text-emerald-400" : info?.over ? "text-rose-400" : info && info.daysLeft <= 2 ? "text-amber-300" : "text-white";
 
   return (
@@ -61,7 +61,7 @@ export function DeadlinePanel({ day, minutes, solved, total, finished }: { day: 
             {done ? "Done" : info.over ? "Overdue" : info.daysLeft <= 1 ? "Today" : info.daysLeft}
           </div>
           <div className="mt-1 text-center text-xs text-slate-500">
-            {done ? "everything is finished" : info.over ? "past the due date" : info.daysLeft <= 1 ? "is the last day" : "days left"} · due {dateText(new Date(info.due.getTime() - 60_000))}
+            {completed ? "marked as completed" : done ? "everything is finished" : info.over ? "past the due date" : info.daysLeft <= 1 ? "is the last day" : "days left"} · due {dateText(new Date(info.due.getTime() - 60_000))}
           </div>
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10">
             <div className={`h-full rounded-full transition-[width] ${info.over ? "bg-rose-400" : info.elapsed > 0.8 ? "bg-amber-400" : "bg-indigo-400"}`} style={{ width: `${info.elapsed * 100}%` }} />

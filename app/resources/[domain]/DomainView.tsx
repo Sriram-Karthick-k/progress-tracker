@@ -2,36 +2,26 @@
 
 import Link from "next/link";
 import { ChevronLeft, GitBranch } from "lucide-react";
-import { resourceDomainByKey, allTopics, topicProgressId } from "@/lib/learn";
-import { weightedPct, statusCounts, STATUS_META, STATUSES } from "@/lib/status";
-import { StatusDonut } from "@/components/Charts";
+import { resourceDomainByKey } from "@/lib/learn";
 import { ResourceDomainView } from "@/components/learn/ResourceList";
-import { useProgress } from "@/components/ProgressProvider";
 import { domainIcon } from "@/components/learn/domainIcons";
 
 export function DomainView({ domainKey }: { domainKey: string }) {
-  const { get } = useProgress();
   const domain = resourceDomainByKey(domainKey);
 
   if (!domain) {
-    return <div className="px-8 py-16 text-center text-slate-400">Unknown topic.</div>;
+    return <div className="px-8 py-16 text-center text-slate-400">Unknown resource.</div>;
   }
 
-  const topics = allTopics(domain);
-  const statuses = topics.map((t) => get(topicProgressId(domain.key, t.id)).status);
-  const pct = weightedPct(statuses);
-  const counts = statusCounts(statuses);
   const Icon = domainIcon(domain.icon);
-  const donutData = STATUSES.map((s) => ({ name: STATUS_META[s].label, value: counts[s], color: STATUS_META[s].color }));
 
   return (
     <div className="px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
-      <Link href="/topics" className="mb-4 inline-flex items-center gap-1 text-sm text-slate-500 transition hover:text-slate-200">
-        <ChevronLeft size={15} /> All topics
+      <Link href="/resources" className="mb-4 inline-flex items-center gap-1 text-sm text-slate-500 transition hover:text-slate-200">
+        <ChevronLeft size={15} /> All resources
       </Link>
 
       <div className="mb-7 flex flex-wrap items-center gap-6">
-        <StatusDonut data={donutData} centerLabel={`${pct}%`} centerSub="Covered" />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-3">
             <div className={`grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br text-onaccent shadow-card ${domain.accent}`}>

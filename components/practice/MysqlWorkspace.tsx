@@ -1,14 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, Database, Flag, Loader2, Play, RotateCcw, Send, SkipForward, Trophy } from "lucide-react";
+import { Check, Database, Flag, Loader2, Play, RotateCcw, Send, SkipForward, Trophy } from "lucide-react";
 import { Card } from "@/components/ui";
 import { isLongBox, type PracticeStatus, type SqlSession, type SqlTask } from "@/lib/practiceParse";
 import { DeadlinePanel } from "./DeadlinePanel";
 import type { EngineState, Grid as GridData, RunOutcome, TablePreview } from "@/lib/mysqlEngine";
-import { DeleteSession } from "./DeleteSession";
+import { SessionHeader } from "./SessionHeader";
 import { PracticeTimer } from "./PracticeTimer";
 import { LEVEL_COLOR, STATUS_STYLE, effectiveStatus, summarize } from "./shared";
 
@@ -208,7 +207,6 @@ export function MysqlWorkspace({ session, statements, prev, next }: { session: S
     else router.refresh();
   }
 
-  const nav = "inline-flex items-center gap-1.5 text-sm text-slate-400 transition hover:text-white";
   const act = "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition disabled:opacity-50";
   const preview = tables[cur];
   const verdict = out?.verdict ?? null;
@@ -219,40 +217,13 @@ export function MysqlWorkspace({ session, statements, prev, next }: { session: S
   );
 
   return (
-    <div className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <Link href="/practice" className={nav}>
-          <ArrowLeft size={14} /> All practice
-        </Link>
-        <div className="flex items-center gap-4">
-          <DeleteSession n={session.n} title={session.title} />
-          {prev !== null && (
-            <Link href={`/practice/${prev}`} className={nav}>
-              <ArrowLeft size={14} /> Practice {prev}
-            </Link>
-          )}
-          {next !== null && (
-            <Link href={`/practice/${next}`} className={nav}>
-              Practice {next} <ArrowRight size={14} />
-            </Link>
-          )}
-        </div>
-      </div>
-
-      <div className="mb-6">
-        <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300">Practice {session.n} · MySQL</div>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-white">{session.title}</h1>
-        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-400">
-          {session.day && <span>{session.day}</span>}
-          <span>{session.items.length} tasks</span>
-          <span>{session.totalPoints} points</span>
-          {session.timeBoxMinutes === null && <span>untimed</span>}
-          <span className="inline-flex items-center gap-1.5">
-            <span className={`h-2 w-2 rounded-full ${ready ? "bg-emerald-400" : engine?.state === "starting" ? "animate-pulse bg-sky-400" : "bg-amber-400"}`} />
-            {ready ? "MySQL 8.4 running" : engine?.state === "starting" ? "MySQL starting…" : engine ? "MySQL not running" : "checking MySQL…"}
-          </span>
-        </div>
-      </div>
+    <div className="px-4 py-5 sm:px-6 lg:px-8 lg:py-8">
+      <SessionHeader session={session} kindLabel="MySQL" accent="text-amber-400" prev={prev} next={next}>
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs font-medium text-slate-300">
+          <span className={`h-2 w-2 rounded-full ${ready ? "bg-emerald-400" : engine?.state === "starting" ? "animate-pulse bg-sky-400" : "bg-amber-400"}`} />
+          {ready ? "MySQL 8.4 running" : engine?.state === "starting" ? "MySQL starting…" : engine ? "MySQL not running" : "checking MySQL…"}
+        </span>
+      </SessionHeader>
 
       {engine && !ready && (
         <Card className="mb-5 flex flex-wrap items-center gap-4 border-amber-500/30 bg-amber-500/[0.05] p-4">
@@ -296,7 +267,7 @@ export function MysqlWorkspace({ session, statements, prev, next }: { session: S
             })}
           </Card>
           {isLongBox(session.timeBoxMinutes) ? (
-            <DeadlinePanel day={session.day} minutes={session.timeBoxMinutes} solved={sum.solved} total={sum.total} finished={sum.finished} />
+            <DeadlinePanel day={session.day} minutes={session.timeBoxMinutes} solved={sum.solved} total={sum.total} finished={sum.finished} completed={!!session.completedOn} />
           ) : (
             <PracticeTimer n={session.n} minutes={session.timeBoxMinutes} />
           )}

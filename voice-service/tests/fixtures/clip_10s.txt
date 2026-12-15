@@ -1,0 +1,1 @@
+﻿A HashMap stores key value pairs and gives average constant time lookups. When two keys collide the bucket keeps a linked list or a balanced tree.

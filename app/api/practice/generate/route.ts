@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { findClaude, jobView, startJob, stopJob, type JobTrack } from "@/lib/claudeJob";
 import { LOCAL_ONLY_MESSAGE, isLocalRequest } from "@/lib/localOnly";
+import type { Ceiling } from "@/lib/practiceParse";
 
 // Creating a practice session by running the user's `claude` CLI (lib/claudeJob.ts).
 //
 // GET     -> { available, job }  is the CLI there, and the current or last job
-// POST    -> { track: "dsa" | "mysql", count, timeBoxMinutes? }  starts a job (one at a time)
+// POST    -> { track: "dsa" | "mysql", count, timeBoxMinutes?, difficulty?: "easy" | "medium" | "hard" }  starts a job (one at a time)
 // DELETE  -> stops the running job
 
 export const dynamic = "force-dynamic";
@@ -22,7 +23,8 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);
   const track = body?.track as JobTrack;
   const box = body?.timeBoxMinutes == null ? null : Number(body.timeBoxMinutes); // null = the default for the kind
-  const r = startJob(track, Number(body?.count), box);
+  const difficulty = body?.difficulty == null ? null : (body.difficulty as Ceiling); // null = the usual ramp up to Hard
+  const r = startJob(track, Number(body?.count), box, difficulty);
   return r.ok ? NextResponse.json({ job: r.job }) : NextResponse.json({ error: r.error }, { status: 400 });
 }
 

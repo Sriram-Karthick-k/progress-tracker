@@ -1,0 +1,9 @@
+{
+  "stt": "small.en",
+  "tts": "kokoro",
+  "kokoroModel": "kokoro-v1.0.int8.onnx",
+  "piperVoice": "en_US-lessac-medium",
+  "benchmark": { "sttRtf": 0.21, "ttsRtf": 0.38 },
+  "measuredOn": "2026-12-14, Intel i5-9400F, 4 threads, int8",
+  "note": "Written from the speed spikes (research.md R1 and R4). Setup rewrites it on each machine."
+}

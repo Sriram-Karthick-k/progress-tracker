@@ -1,0 +1,13 @@
+# Voice service for the Interview module (127.0.0.1 only). Pinned after the first successful install
+# on Python 3.13 (Windows). httpx is needed by the tests (FastAPI TestClient).
+faster-whisper==1.2.1
+onnxruntime==1.32.0
+kokoro-onnx==0.6.1
+piper-tts==1.9.1
+fastapi==0.168.0
+uvicorn[standard]==0.57.0
+websockets==17.4
+numpy==2.5.5
+psutil==7.2.2
+pytest==9.2.0
+httpx==0.29.0

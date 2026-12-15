@@ -240,10 +240,16 @@ export function loadActivity(): ActivityMap {
   return store.activity;
 }
 
+/** "YYYY-MM-DD" of a moment in the USER'S day (local time), so work done at 2 AM counts for that night, not the day before. */
+export function localDayKey(at: number | Date = Date.now()): string {
+  const d = at instanceof Date ? at : new Date(at);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 /** `at` (epoch ms) backdates the entry, e.g. to the day a LeetCode submission was made. */
 export function recordActivity(at?: number) {
   if (typeof window === "undefined") return;
-  const key = new Date(at ?? Date.now()).toISOString().slice(0, 10);
+  const key = localDayKey(at);
   store.activity = { ...store.activity, [key]: (store.activity[key] ?? 0) + 1 };
   scheduleSave();
   window.dispatchEvent(new Event("prep-activity"));

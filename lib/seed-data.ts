@@ -37,7 +37,6 @@ export const ROUNDS: RoundDef[] = [
   { key: "dsa", name: "DSA Patterns", icon: "Boxes", order: 1, description: "Recognition cues, not just names. State brute force → optimal complexity BEFORE coding → code → edge cases → test." },
   { key: "lowlevel", name: "Low-level / Domain", icon: "Cpu", order: 2, description: "Your strongest differentiator — C++, WASM, rendering, cross-platform, real-time collab." },
   { key: "sysdesign", name: "System Design", icon: "Network", order: 3, description: "Always follow the framework. Building blocks cold + your collab/rendering sweet spot." },
-  { key: "behavioral", name: "Behavioral / HR", icon: "MessagesSquare", order: 4, description: "STAR method, quantify results. Build a story bank from Vani / Zoho." },
 ];
 
 type Cat = { round: string; cat: string; cue?: string; items: { n: string; d?: string }[] };
@@ -147,29 +146,6 @@ const CATS: Cat[] = [
     { n: "An LLM context-extraction service" },
   ]},
 
-  // ---- BEHAVIORAL ----
-  { round: "behavioral", cat: "Story bank (STAR - quantify results)", cue: "6-8 stories from Vani / Zoho", items: [
-    { n: "Shipped under a hard deadline" },
-    { n: "Debugged a nasty rendering/performance bug", d: "Skia/WebGPU/frame budget." },
-    { n: "Cross-platform conflict", d: "web vs macOS vs Android behavior." },
-    { n: "A hard real-time-collab/OT bug" },
-    { n: "Mentoring / helping a teammate" },
-    { n: "Disagreement with a senior / pushed back with data" },
-    { n: "Took ownership beyond your role" },
-    { n: "A failure + what you learned" },
-  ]},
-  { round: "behavioral", cat: "Standard questions to script", cue: "have answers ready", items: [
-    { n: "Why leave Zoho" },
-    { n: "Why this company" },
-    { n: "Strengths" },
-    { n: "Weaknesses" },
-    { n: "Biggest impact" },
-    { n: "Conflict" },
-    { n: "Failure" },
-  ]},
-  { round: "behavioral", cat: "Salary negotiation", cue: "anchor high, justify with the skill set", items: [
-    { n: "Anchor to 20-25 LPA target (current ~15 LPA)", d: "Don't anchor low, don't disclose current first; justify with C++/WASM/rendering/collab." },
-  ]},
 ];
 
 export const TOPICS: TopicDef[] = (() => {

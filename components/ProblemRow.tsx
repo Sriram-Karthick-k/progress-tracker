@@ -3,7 +3,7 @@ import { ExternalLink, EyeOff, MessageSquareText, Youtube } from "lucide-react";
 import { StatusToggle } from "./StatusToggle";
 import { ConfidenceStars } from "./ConfidenceStars";
 import { RevisitFlag } from "./RevisitFlag";
-import { DIFF_COLOR } from "@/lib/status";
+import { DIFF_TEXT } from "@/lib/status";
 import { ProblemDef } from "@/lib/seed-data";
 
 // `blind`: the problem is in a practice session that is not finished yet, so nothing that says what kind of
@@ -14,8 +14,9 @@ export function ProblemRow({ p, sessions = [], blind = false }: { p: ProblemDef;
   const solutionsUrl = `${p.url.replace(/\/?$/, "/")}solutions/`;
   const videoUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(`${p.title} leetcode ${p.lcNumber}`)}`;
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-white/5 px-4 py-3 transition last:border-b-0 hover:bg-white/[0.02]">
-      <div className="w-9 shrink-0 text-sm tabular-nums text-slate-500">{p.lcNumber}</div>
+    <div className="flex flex-col gap-2.5 border-b border-white/5 px-4 py-3.5 transition last:border-b-0 hover:bg-white/[0.02] sm:flex-row sm:items-center sm:gap-4">
+      <div className="flex min-w-0 flex-1 items-start gap-3">
+      <div className="w-9 shrink-0 pt-0.5 text-sm tabular-nums text-slate-500">{p.lcNumber}</div>
 
       <div className="min-w-0 flex-1">
         <Link
@@ -31,7 +32,7 @@ export function ProblemRow({ p, sessions = [], blind = false }: { p: ProblemDef;
           <div className="mt-0.5 text-sm text-slate-400">{p.mechanic}</div>
         )}
         <div className="mt-1 flex flex-wrap items-center gap-1.5">
-          <span className="text-xs font-bold" style={{ color: DIFF_COLOR[p.difficulty] }}>
+          <span className="text-xs font-bold" style={{ color: DIFF_TEXT[p.difficulty] }}>
             {p.difficulty}
           </span>
           <span className="text-slate-700">·</span>
@@ -98,10 +99,14 @@ export function ProblemRow({ p, sessions = [], blind = false }: { p: ProblemDef;
           </a>
         </div>
       </div>
+      </div>
 
-      <ConfidenceStars id={p.id} />
-      <StatusToggle id={p.id} />
-      <RevisitFlag id={p.id} />
+      {/* your progress on it: under the title on a phone (aligned with it), at the right on a wide screen */}
+      <div className="flex items-center justify-between gap-3 pl-12 sm:justify-end sm:gap-4 sm:pl-0">
+        <ConfidenceStars id={p.id} />
+        <StatusToggle id={p.id} />
+        <RevisitFlag id={p.id} />
+      </div>
     </div>
   );
 }

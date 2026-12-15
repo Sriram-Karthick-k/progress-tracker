@@ -38,7 +38,7 @@ export function RoadmapView({ roadmapKey }: { roadmapKey: string }) {
   const pct = weightedPct(roadmapProgressIds(roadmap).map((id) => get(id).status));
   const Icon = domainIcon(roadmap.icon);
   const isDsa = roadmap.key === "dsa";
-  const secondaryHref = isDsa ? "/problems" : `/topics/${roadmap.key}`;
+  const secondaryHref = isDsa ? "/problems" : `/resources/${roadmap.key}`;
   const secondaryLabel = isDsa ? "Open the problem list" : "Open topic resources";
 
   return (

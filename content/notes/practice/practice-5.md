@@ -3,7 +3,7 @@
 | # | Problem | Level | Points | Start date | Start time | Status |
 |---|---|---|---|---|---|---|
 | Q1 | [268 Missing Number](https://leetcode.com/problems/missing-number/) | Easy | 3 | | | Solved |
-| Q2 | [846 Hand of Straights](https://leetcode.com/problems/hand-of-straights/) | Medium | 4 | | | Not started |
+| Q2 | [846 Hand of Straights](https://leetcode.com/problems/hand-of-straights/) | Medium | 4 | | | Solved |
 | Q3 | [1202 Smallest String With Swaps](https://leetcode.com/problems/smallest-string-with-swaps/) | Medium | 5 | | | Not started |
 | Q4 | [778 Swim in Rising Water](https://leetcode.com/problems/swim-in-rising-water/) | Hard | 8 | | | Not started |
 

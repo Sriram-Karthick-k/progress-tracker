@@ -35,7 +35,9 @@ export function PlanView({ week, plan: initial, today, weeks, sessions, next, se
   const appStatus = (id: string) => get(id).status;
   const practiceState = (ref: string): PracticeState | null => {
     const s = sessions.find((x) => `practice:${x.n}` === ref);
-    return s ? summarize(s, appStatus).state : null;
+    if (!s) return null;
+    const state = summarize(s, appStatus).state;
+    return state === "Completed" ? "Finished" : state; // a completed session counts as done in the plan
   };
   const stateOf = (t: PlanTask, date: string) => {
     if (!ready) return t.done ? { state: "done" as const, auto: false } : { state: "todo" as const, auto: false };

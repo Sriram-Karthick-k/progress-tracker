@@ -18,7 +18,7 @@ type NoteSearchEntry = { title: string; slug: string[]; sections: NoteSearchSect
 
 // Static search index, built once per session. Indexes everything: pages,
 // roadmaps, topic hubs, every topic, every external resource link, patterns,
-// problems and behavioral. Notebook notes (including the locked cheat-sheets) are searched separately.
+// and problems. Notebook notes (including the locked cheat-sheets) are searched separately.
 function buildIndex(): Hit[] {
   const hits: Hit[] = [];
 
@@ -32,7 +32,8 @@ function buildIndex(): Hit[] {
     { title: "Bookmarks", href: "/notes" },
     { title: "LeetCode Problems", href: "/problems" },
     { title: "Practice", href: "/practice" },
-    { title: "Topics", href: "/topics" },
+    { title: "Interview (voice rounds)", href: "/interview" },
+    { title: "Resources", href: "/resources" },
   ].forEach((p) => hits.push({ group: "Pages", title: p.title, sub: "go to page", href: p.href }));
 
   ROADMAPS.forEach((r) =>
@@ -40,15 +41,15 @@ function buildIndex(): Hit[] {
   );
 
   RESOURCE_DOMAINS.forEach((d) => {
-    hits.push({ group: "Topics", title: d.name, sub: "topic hub", href: `/topics/${d.key}` });
+    hits.push({ group: "Resources", title: d.name, sub: "subject", href: `/resources/${d.key}` });
     d.sections.forEach((s) =>
       s.topics.forEach((t) => {
-        const anchor = `/topics/${d.key}#${topicProgressId(d.key, t.id)}`;
-        hits.push({ group: "Topics", title: t.title, sub: `${d.name} · ${s.title}`, href: anchor });
+        const anchor = `/resources/${d.key}#${topicProgressId(d.key, t.id)}`;
+        hits.push({ group: "Resources", title: t.title, sub: `${d.name} · ${s.title}`, href: anchor });
         // every individual resource link is searchable by label or source
         t.resources.forEach((r) =>
           hits.push({
-            group: "Resources",
+            group: "Links",
             title: r.label,
             sub: `${r.by ? r.by + " · " : ""}${d.name}`,
             href: r.url,
@@ -70,7 +71,6 @@ function buildIndex(): Hit[] {
       href: `/problems?q=${p.lcNumber}`,
     })
   );
-  hits.push({ group: "Interview", title: "Behavioral", sub: "tracker", href: "/rounds/behavioral" });
   return hits;
 }
 

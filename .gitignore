@@ -12,3 +12,11 @@ out
 .next-prev/
 InterviewPrep.old.exe
 content/plans/.work/
+
+# Voice interview module: runtime data, Python venv, downloaded models
+data/
+voice-service/.venv/
+voice-service/models/
+__pycache__/
+*.pyc
+voice-service/tests/fixtures/*.wav

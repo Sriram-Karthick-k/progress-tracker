@@ -1,10 +1,5 @@
-import { RESOURCE_DOMAINS } from "@/lib/learn";
-import { DomainView } from "./DomainView";
+import { redirect } from "next/navigation";
 
-export function generateStaticParams() {
-  return RESOURCE_DOMAINS.map((d) => ({ domain: d.key }));
-}
-
-export default function TopicDomainPage({ params }: { params: { domain: string } }) {
-  return <DomainView domainKey={params.domain} />;
+export default function TopicDomainMoved({ params }: { params: { domain: string } }) {
+  redirect(`/resources/${params.domain}`);
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Search, X } from "lucide-react";
+import { Search, SlidersHorizontal, X } from "lucide-react";
 import { ProblemRow } from "./ProblemRow";
 import { STATUSES, STATUS_META } from "@/lib/status";
 import { PROBLEMS, PATTERN_ORDER } from "@/lib/seed-data";
@@ -66,6 +66,10 @@ export function ProblemsClient() {
   }
 
   const hasFilters = FILTER_KEYS.some((k) => f[k] !== "");
+  // on a phone the five dropdowns hide behind one "Filters" button (open while one is applied, so you can see what is on)
+  const [open, setOpen] = useState(false);
+  const applied = FILTER_KEYS.filter((k) => k !== "q" && f[k] !== "").length;
+  const dropdowns = open || applied > 0;
 
   // keep the spreadsheet's drilling order rather than alphabetical
   const patterns = PATTERN_ORDER;
@@ -96,12 +100,13 @@ export function ProblemsClient() {
   });
 
   const selectCls =
-    "rounded-xl border border-white/10 bg-slate-900/70 px-3 py-2 text-sm text-slate-200 outline-none transition hover:border-white/20 focus:border-indigo-500";
+    "w-full min-w-0 rounded-xl border border-white/10 bg-slate-900/70 px-3 py-2 text-sm text-slate-200 outline-none transition hover:border-white/20 focus:border-indigo-500 sm:w-auto";
 
   return (
     <>
-      <div className="mb-5 flex flex-wrap items-center gap-2.5">
-        <div className="relative min-w-[220px] flex-1">
+      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2.5">
+        <div className="flex gap-2 sm:min-w-[220px] sm:flex-1">
+        <div className="relative min-w-0 flex-1">
           <Search
             size={15}
             className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
@@ -113,6 +118,16 @@ export function ProblemsClient() {
             className="w-full rounded-xl border border-white/10 bg-slate-900/70 py-2 pl-9 pr-3 text-sm text-slate-200 outline-none placeholder:text-slate-600 focus:border-indigo-500"
           />
         </div>
+        <button
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={dropdowns}
+          className="relative inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-white/10 bg-slate-900/70 px-3 text-sm font-medium text-slate-300 transition hover:border-white/20 sm:hidden"
+        >
+          <SlidersHorizontal size={15} /> Filters
+          {applied > 0 && <span className="grid h-5 min-w-[1.25rem] place-items-center rounded-full bg-indigo-500 px-1 text-[11px] font-bold text-onaccent">{applied}</span>}
+        </button>
+        </div>
+        <div className={`${dropdowns ? "grid" : "hidden"} grid-cols-2 gap-2 sm:contents`}>
         <select className={selectCls} value={f.company} onChange={(e) => update({ company: e.target.value })}>
           <option value="">All companies</option>
           {companies.map((c) => (
@@ -148,18 +163,19 @@ export function ProblemsClient() {
         {hasFilters && (
           <button
             onClick={() => update({ q: "", company: "", pattern: "", difficulty: "", status: "", practice: "" })}
-            className="inline-flex items-center gap-1 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-slate-400 transition hover:border-white/20 hover:text-slate-200"
+            className="inline-flex items-center justify-center gap-1 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-slate-400 transition hover:border-white/20 hover:text-slate-200"
             title="Clear all filters"
           >
             <X size={14} /> Clear
           </button>
         )}
+        </div>
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-slate-900/70 to-slate-950/40 shadow-card">
         <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-slate-500">
           <span>{filtered.length} problems</span>
-          <span>Confidence · Status · Flag · Notes</span>
+          <span className="hidden sm:inline">Confidence · Status · Flag</span>
         </div>
         {filtered.length === 0 ? (
           <div className="px-4 py-16 text-center text-sm text-slate-500">

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, BookOpen, Check, Code2, Copy, Database, Loader2, Minus, Plus, Sparkles, Square, X } from "lucide-react";
 import type { JobView } from "@/lib/claudeJob";
-import { MAX_BOX_MINUTES, MIN_BOX_MINUTES, dueAt, formatTimeBox, isLongBox } from "@/lib/practiceParse";
+import { CEILING_LABEL, MAX_BOX_MINUTES, MIN_BOX_MINUTES, dueAt, formatTimeBox, isLongBox, type Ceiling } from "@/lib/practiceParse";
 
 export type Track = "dsa" | "mysql";
 
@@ -25,6 +25,12 @@ const PRESETS = [
 ] as const;
 type PresetKey = (typeof PRESETS)[number]["key"];
 
+const LEVELS: { key: Ceiling; hint: (track: Track) => string }[] = [
+  { key: "easy", hint: (t) => `Every ${t === "dsa" ? "problem" : "task"} is Easy, 3 points each` },
+  { key: "medium", hint: () => "Rises from Easy to Medium, no Hard" },
+  { key: "hard", hint: () => "Rises from Easy and can reach Hard" },
+];
+
 /** The settings the dialog opens with (a weekly plan asks for a session like this). */
 export type SessionPreset = { track: Track; count: number; timeBoxMinutes: number | null };
 
@@ -37,8 +43,8 @@ function boxControls(box: number | null): { preset: PresetKey; n: number; unit: 
 }
 
 /** The words that start a session in Claude Code (the skill does the rest). */
-export function promptFor(track: Track, next: number, count: number, box: number | null = null) {
-  const time = box ? ` With a time box of ${formatTimeBox(box)}.` : "";
+export function promptFor(track: Track, next: number, count: number, box: number | null = null, level: Ceiling = "hard") {
+  const time = (box ? ` With a time box of ${formatTimeBox(box)}.` : "") + (level === "hard" ? "" : ` Difficulty: ${level === "easy" ? CEILING_LABEL.easy : "up to Medium"}.`);
   return track === "dsa"
     ? `Create practice ${next}: DSA, a blind set of ${count} problems.${time} Use the practice skill.`
     : `Create practice ${next}: MySQL, ${count} tasks.${time} Use the practice skill.`;
@@ -59,7 +65,7 @@ function Progress({ job, now, onStop }: { job: JobView; now: number; onStop: () 
   return (
     <div>
       <div className="flex items-center gap-2 text-sm font-semibold text-white">
-        <Loader2 size={15} className="animate-spin text-indigo-300" /> Creating practice {job.number} · {TRACK_LABEL[job.track]} · {job.count} {job.track === "dsa" ? "problems" : "tasks"}{job.timeBoxMinutes ? ` · ${formatTimeBox(job.timeBoxMinutes)}` : ""}
+        <Loader2 size={15} className="animate-spin text-indigo-300" /> Creating practice {job.number} · {TRACK_LABEL[job.track]} · {job.count} {job.track === "dsa" ? "problems" : "tasks"}{job.difficulty ? ` · ${CEILING_LABEL[job.difficulty]}` : ""}{job.timeBoxMinutes ? ` · ${formatTimeBox(job.timeBoxMinutes)}` : ""}
         <span className="ml-auto text-xs font-normal tabular-nums text-slate-400">{clock(now - job.startedAt)}</span>
       </div>
       <ul className="mt-4 space-y-2 text-sm">
@@ -89,6 +95,7 @@ export function NewSessionButton({ next, preset: given, compact, onCreated }: { 
   const [preset, setPreset] = useState<PresetKey>(start.preset);
   const [customN, setCustomN] = useState(start.n);
   const [customUnit, setCustomUnit] = useState<Unit>(start.unit);
+  const [level, setLevel] = useState<Ceiling>("hard");
   const [copied, setCopied] = useState(false);
   const [available, setAvailable] = useState(false);
   const [job, setJob] = useState<JobView | null>(null);
@@ -144,7 +151,7 @@ export function NewSessionButton({ next, preset: given, compact, onCreated }: { 
   const customMinutes = Math.round(customN * UNIT_MIN[customUnit]);
   const box = preset === "auto" ? null : preset === "custom" ? customMinutes : PRESETS.find((p) => p.key === preset)!.min;
   const boxBad = preset === "custom" && !(customMinutes >= MIN_BOX_MINUTES && customMinutes <= MAX_BOX_MINUTES);
-  const prompt = promptFor(track, next, count, boxBad ? null : box);
+  const prompt = promptFor(track, next, count, boxBad ? null : box, level);
   const hint = (() => {
     if (preset === "auto") return autoMinutes ? `${formatTimeBox(autoMinutes)} in total, ${PER_ITEM_MIN[track]} minutes per ${track === "dsa" ? "problem" : "task"}` : "Untimed: more than 10 problems have no clock";
     if (boxBad) return "Pick between 5 minutes and 60 days.";
@@ -158,7 +165,7 @@ export function NewSessionButton({ next, preset: given, compact, onCreated }: { 
     if (boxBad) return;
     setError("");
     setHidden(null);
-    const r = await fetch("/api/practice/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ track, count, timeBoxMinutes: box }) }).catch(() => null);
+    const r = await fetch("/api/practice/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ track, count, timeBoxMinutes: box, difficulty: level === "hard" ? null : level }) }).catch(() => null);
     const d = await r?.json().catch(() => ({}));
     if (!r?.ok) setError(d?.error || "Could not start.");
     else {
@@ -243,7 +250,8 @@ export function NewSessionButton({ next, preset: given, compact, onCreated }: { 
               {tile("mysql", Database, "Query tasks with their own tables. You run them here on a real MySQL.", "bg-amber-500/15 text-amber-300")}
             </div>
 
-            <div className="mt-5 flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3">
+            <div className="mt-5 divide-y divide-white/10 rounded-xl border border-white/10 bg-white/[0.02]">
+            <div className="flex items-center justify-between gap-4 px-4 py-3">
               <div>
                 <div className="text-sm font-semibold text-white">{track === "dsa" ? "Problems" : "Tasks"}</div>
                 <div className="text-xs text-slate-500">up to {max} in one session</div>
@@ -267,19 +275,42 @@ export function NewSessionButton({ next, preset: given, compact, onCreated }: { 
               </div>
             </div>
 
-            <div className="mt-3 rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3">
+            <div className="px-4 py-3">
+              <div className="flex items-center justify-between gap-3">
+                <div className="text-sm font-semibold text-white">Difficulty</div>
+                <div className="hidden text-[11px] text-slate-500 sm:block">the hardest level in the session</div>
+              </div>
+              <div role="radiogroup" aria-label="Difficulty" className="mt-2.5 grid grid-cols-3 gap-1.5">
+                {LEVELS.map((l) => (
+                  <button
+                    key={l.key}
+                    role="radio"
+                    aria-checked={level === l.key}
+                    onClick={() => setLevel(l.key)}
+                    className={`rounded-lg border px-2 py-2 text-xs font-semibold transition ${
+                      level === l.key ? "border-indigo-400/60 bg-indigo-500/15 text-indigo-200" : "border-white/10 text-slate-400 hover:border-white/25 hover:text-white"
+                    }`}
+                  >
+                    {CEILING_LABEL[l.key]}
+                  </button>
+                ))}
+              </div>
+              <div className="mt-2.5 text-xs text-slate-400">{LEVELS.find((l) => l.key === level)!.hint(track)}</div>
+            </div>
+
+            <div className="px-4 py-3">
               <div className="flex items-center justify-between gap-3">
                 <div className="text-sm font-semibold text-white">Time box</div>
-                <div className="text-[11px] text-slate-500">a day or more is a deadline, like a weekly challenge</div>
+                <div className="hidden text-[11px] text-slate-500 sm:block">a day or more is a deadline, like a weekly challenge</div>
               </div>
-              <div role="radiogroup" aria-label="Time box" className="mt-2.5 flex flex-wrap gap-1.5">
+              <div role="radiogroup" aria-label="Time box" className="mt-2.5 grid grid-cols-3 gap-1.5 sm:grid-cols-5">
                 {PRESETS.map((p) => (
                   <button
                     key={p.key}
                     role="radio"
                     aria-checked={preset === p.key}
                     onClick={() => setPreset(p.key)}
-                    className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                    className={`rounded-lg border px-2 py-2 text-xs font-semibold transition ${
                       preset === p.key ? "border-indigo-400/60 bg-indigo-500/15 text-indigo-200" : "border-white/10 text-slate-400 hover:border-white/25 hover:text-white"
                     }`}
                   >
@@ -311,7 +342,8 @@ export function NewSessionButton({ next, preset: given, compact, onCreated }: { 
                   </select>
                 </div>
               )}
-              <div className={`mt-2.5 text-xs ${boxBad ? "text-rose-300" : "text-slate-400"}`}>{hint}</div>
+              <div className={`mt-2.5 text-xs ${boxBad ? "text-rose-400" : "text-slate-400"}`}>{hint}</div>
+            </div>
             </div>
 
             {available ? (
@@ -361,8 +393,8 @@ export function NewSessionButton({ next, preset: given, compact, onCreated }: { 
           onClick={() => setOpen(true)}
           className={
             compact
-              ? "inline-flex items-center gap-1.5 rounded-lg border border-indigo-400/50 bg-indigo-500/15 px-2.5 py-1 text-xs font-semibold text-slate-100 transition hover:bg-indigo-500/25"
-              : "inline-flex items-center gap-2 rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-onaccent shadow-lg shadow-indigo-500/20 transition hover:bg-indigo-400"
+              ? "inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-indigo-400/50 bg-indigo-500/15 px-2.5 py-1 text-xs font-semibold text-slate-100 transition hover:bg-indigo-500/25"
+              : "inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-indigo-500 px-4 text-sm font-semibold text-onaccent shadow-lg shadow-indigo-500/20 transition hover:bg-indigo-400"
           }
         >
           {running && reported ? (

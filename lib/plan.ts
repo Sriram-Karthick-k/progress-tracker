@@ -8,7 +8,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { PROBLEMS, PATTERN_ORDER, TOPICS } from "./seed-data";
+import { PROBLEMS, PATTERN_ORDER } from "./seed-data";
 import { RESOURCE_DOMAINS, allTopics, topicProgressId } from "./learn";
 import { allTrackedIds, dueForReview, resolveItem } from "./study";
 import { DEFAULT_PROGRESS, type Progress } from "./progress";
@@ -204,7 +204,7 @@ function practiceStates(catalog: Record<string, CatalogEntry>): Record<string, {
       if (isFinishedStatus(p.status) || app === "DONE") finished++;
       if (p.status !== "Not started" || (app && app !== "TODO")) started = true;
     }
-    out[String(s.n)] = { track: s.kind, state: finished === s.items.length ? "Finished" : started ? "In progress" : "Ready", title: s.title, points: s.totalPoints, box: s.timeBoxMinutes };
+    out[String(s.n)] = { track: s.kind, state: s.completedOn || finished === s.items.length ? "Finished" : started ? "In progress" : "Ready", title: s.title, points: s.totalPoints, box: s.timeBoxMinutes };
   }
   return out;
 }
@@ -300,11 +300,6 @@ export function buildContext(req: PlanRequest): PlanContext {
         L.push(`  - ${id} | ${t.title}${status(id)}`);
       }
     }
-  }
-  const round = TOPICS.filter((t) => t.roundKey === "behavioral");
-  if (round.length) {
-    L.push("#### Behavioral");
-    for (const t of round) L.push(`  - ${t.id} | ${t.name}${status(t.id)}`);
   }
 
   L.push("", "## Revision candidates (flagged first, then most overdue)", "");

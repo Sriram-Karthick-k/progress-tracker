@@ -131,7 +131,7 @@ function domainRoadmap(domainKey: string): Roadmap {
     items: s.topics.map((t) => ({
       label: t.title,
       progressIds: [topicProgressId(d.key, t.id)],
-      href: `/topics/${d.key}#${topicProgressId(d.key, t.id)}`,
+      href: `/resources/${d.key}#${topicProgressId(d.key, t.id)}`,
       note: `${t.resources.length} resources`,
     })),
   }));

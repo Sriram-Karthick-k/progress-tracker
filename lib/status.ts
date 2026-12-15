@@ -57,6 +57,12 @@ export function statusCounts(statuses: string[]): Record<Status, number> {
   return c;
 }
 
+/** The same three colours as theme variables, for text (a chart needs the hex values above). */
+export const DIFF_TEXT: Record<string, string> = {
+  Easy: "rgb(var(--c-emerald-400))",
+  Medium: "rgb(var(--c-amber-400))",
+  Hard: "rgb(var(--c-rose-400))",
+};
 export const DIFF_COLOR: Record<string, string> = {
   Easy: "#34d399",
   Medium: "#e0a23b",

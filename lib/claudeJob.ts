@@ -16,7 +16,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { findClaude, killTree, runClaude, textOf } from "./claudeRun";
 import { PRACTICE_DIR, nextSessionNumber } from "./practice";
-import { MAX_BOX_MINUTES, MIN_BOX_MINUTES, formatTimeBox, parseSession } from "./practiceParse";
+import { CEILINGS, CEILING_LABEL, MAX_BOX_MINUTES, MIN_BOX_MINUTES, formatTimeBox, parseSession, withinCeiling, type Ceiling } from "./practiceParse";
 
 export type JobTrack = "dsa" | "mysql";
 export type JobState = "running" | "done" | "failed" | "stopped";
@@ -25,6 +25,7 @@ export type JobView = {
   track: JobTrack;
   count: number;
   timeBoxMinutes: number | null; // chosen by the user, or null for the default (30 min per problem, 15 per task)
+  difficulty: Ceiling | null; // "easy" or "medium": the hardest level allowed; null for the usual easy-to-hard ramp up to Hard
   number: number;
   state: JobState;
   startedAt: number;
@@ -51,14 +52,15 @@ export function jobView(): JobView | null {
   return { ...view, steps: view.steps.slice(-14) };
 }
 
-function promptFor(track: JobTrack, n: number, count: number, box: number | null) {
+function promptFor(track: JobTrack, n: number, count: number, box: number | null, level: Ceiling | null) {
   const goal = track === "dsa" ? `Create practice ${n}: DSA, a blind set of ${count} problems.` : `Create practice ${n}: MySQL, ${count} tasks.`;
   return [
     goal,
     box ? `The user chose the time box: ${formatTimeBox(box)} in total. Use exactly that on the facts line, as the overview says for a custom time box.` : "",
+    level ? `The user chose the difficulty: ${CEILING_LABEL[level]}. Follow the overview's section for a difficulty the user chose; no problem or task may be harder than that.` : "",
     "First read content/notes/practice/overview.md completely and follow it exactly.",
     `Work on your own, without asking questions. The note must be content/notes/practice/practice-${n}.md.`,
-    `Run node scripts/practice-tools.mjs check ${n}${box ? ` --time-box ${box}` : ""} and fix everything until it prints READY.`,
+    `Run node scripts/practice-tools.mjs check ${n}${box ? ` --time-box ${box}` : ""}${level ? ` --difficulty ${level}` : ""} and fix everything until it prints READY.`,
     "Finish with the short reply the overview describes.",
   ]
     .filter(Boolean)
@@ -128,7 +130,8 @@ function finish(j: Job, code: number | null) {
   }
   const session = written ? parseSession(path.basename(file), fs.readFileSync(file, "utf8")) : null;
   const boxOk = !j.timeBoxMinutes || session?.timeBoxMinutes === j.timeBoxMinutes;
-  if (session && j.lastCheck === "READY" && boxOk) {
+  const levelOk = !j.difficulty || (!!session && withinCeiling(session, j.difficulty));
+  if (session && j.lastCheck === "READY" && boxOk && levelOk) {
     j.state = "done";
     j.title = session.title;
     j.error = null;
@@ -138,17 +141,21 @@ function finish(j: Job, code: number | null) {
   if (written) {
     // never leave a half-made session in the list
     fs.rmSync(file, { force: true });
-    j.error = !boxOk && j.lastCheck === "READY" ? `The session did not get the ${formatTimeBox(j.timeBoxMinutes!)} time box, so it was discarded. Try again.` : "The session did not pass its checks, so it was discarded. Try again.";
+    j.error =
+      j.lastCheck !== "READY" ? "The session did not pass its checks, so it was discarded. Try again."
+      : !boxOk ? `The session did not get the ${formatTimeBox(j.timeBoxMinutes!)} time box, so it was discarded. Try again.`
+      : `The session was harder than "${CEILING_LABEL[j.difficulty!]}", so it was discarded. Try again.`;
   } else if (!j.error) {
     j.error = code === 0 ? "Claude finished without writing a session note." : "Claude stopped before it finished. Try again.";
   }
 }
 
-export function startJob(track: JobTrack, count: number, timeBoxMinutes: number | null = null): { ok: true; job: JobView } | { ok: false; error: string } {
+export function startJob(track: JobTrack, count: number, timeBoxMinutes: number | null = null, difficulty: Ceiling | null = null): { ok: true; job: JobView } | { ok: false; error: string } {
   if (g.job?.state === "running") return { ok: false, error: "A session is already being created." };
   if (!(track in LIMITS)) return { ok: false, error: "Unknown kind." };
   if (!Number.isInteger(count) || count < 1 || count > LIMITS[track]) return { ok: false, error: `Ask for 1 to ${LIMITS[track]} ${track === "dsa" ? "problems" : "tasks"} per session.` };
   if (timeBoxMinutes !== null && (!Number.isInteger(timeBoxMinutes) || timeBoxMinutes < MIN_BOX_MINUTES || timeBoxMinutes > MAX_BOX_MINUTES)) return { ok: false, error: "The time box must be 5 minutes to 60 days." };
+  if (difficulty !== null && !CEILINGS.includes(difficulty)) return { ok: false, error: "The difficulty must be Easy only, Up to Medium or Up to Hard." };
   const claude = findClaude();
   if (!claude) return { ok: false, error: "The claude command was not found on this PC." };
 
@@ -159,6 +166,7 @@ export function startJob(track: JobTrack, count: number, timeBoxMinutes: number 
     track,
     count,
     timeBoxMinutes,
+    difficulty: difficulty === "hard" ? null : difficulty, // Up to Hard is the usual ramp: nothing to add
     number,
     state: "running",
     startedAt: Date.now(),
@@ -175,7 +183,7 @@ export function startJob(track: JobTrack, count: number, timeBoxMinutes: number 
 
   const run = runClaude({
     claude,
-    prompt: promptFor(track, number, count, timeBoxMinutes),
+    prompt: promptFor(track, number, count, timeBoxMinutes, job.difficulty),
     allowedTools: "Read,Glob,Grep,Edit(/content/notes/practice/**),Write(/content/notes/practice/**),Bash(node scripts/practice-tools.mjs:*),PowerShell(node scripts/practice-tools.mjs:*)",
     maxMinutes: MAX_MINUTES,
     onEvent: (ev) => handleEvent(job, ev),

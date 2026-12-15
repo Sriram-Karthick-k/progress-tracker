@@ -9,8 +9,9 @@
 //       a LeetCode problem's level, tags and statement, so you can judge it before picking it
 //   node scripts/practice-tools.mjs solved <numbers...>   |   export
 //       have I solved it? / everything the app knows about the user, as one block to paste into a chat
-//   node scripts/practice-tools.mjs check <practice number> [--time-box <minutes>]
+//   node scripts/practice-tools.mjs check <practice number> [--time-box <minutes>] [--difficulty easy|medium]
 //       (--time-box: the user chose the time box, e.g. 10080 for a week; the Time box line must say exactly that)
+//       (--difficulty: the user chose a ceiling; no row may be harder: easy = Easy only, medium = up to Medium)
 //       validates content/notes/practice/practice-<N>.md. DSA: every problem against LeetCode.
 //       MySQL: every task is run on the MySQL container (needs Docker; it is started if it is not running)
 //
@@ -120,6 +121,7 @@ function htmlToText(html) {
 const normTitle = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const LEVEL_RANK = { Easy: 0, Medium: 1, Hard: 2 };
+const LEVEL_RANK_LOWER = { easy: 0, medium: 1, hard: 2 };
 
 /* ----------------------------------- pool ----------------------------------- */
 
@@ -233,6 +235,13 @@ async function check(arg) {
 
   const levels = c.items.map((p) => LEVEL_RANK[p.level]);
   ok(levels.every((l) => l !== undefined), "every level is Easy, Medium or Hard", "a Level cell is not Easy/Medium/Hard");
+  const ceiling = flag("difficulty", null); // the user chose the hardest level a row may have
+  if (ceiling !== null) {
+    ok(ceiling in LEVEL_RANK_LOWER, `difficulty ceiling ${ceiling}`, `--difficulty must be easy, medium or hard, got "${ceiling}"`);
+    const top = LEVEL_RANK_LOWER[ceiling] ?? 2;
+    const names = ["Easy", "Medium", "Hard"];
+    ok(levels.every((l) => l <= top), `no row is harder than ${names[top]}`, `the user chose ${ceiling === "easy" ? "Easy only" : ceiling === "medium" ? "up to Medium" : "up to Hard"}, but ${c.items.filter((p) => LEVEL_RANK[p.level] > top).map((p) => `${p.q} is ${p.level}`).join(", ")}. Replace those rows with ${names[top]} or easier ones and keep the points at 3 for Easy, 4 to 6 for Medium`);
+  }
   ok(levels.every((l, i) => i === 0 || l >= levels[i - 1]), "difficulty never goes down (easy to hard)", "rows must go from easy to hard: the Level column goes down somewhere");
   ok(c.items.every((p, i, a) => i === 0 || p.points >= a[i - 1].points), "points never go down", "points should not decrease from Q1 to the last row", "warn");
   ok(c.items.every((p) => p.status === "Not started"), "all statuses are Not started", "a new session should start with every Status = Not started", "warn");
@@ -424,4 +433,4 @@ else if (cmd === "show") await show(args[1]);
 else if (cmd === "check") await check(args[1]);
 else if (cmd === "solved") await solved(args.slice(1).filter((a, i, all) => !a.startsWith("--") && all[i - 1] !== "--user"));
 else if (cmd === "export") await exportPack();
-else fail("usage: node scripts/practice-tools.mjs pool | show <slug|number> | solved <numbers...> | export | check <practice number> [--time-box <minutes>]");
+else fail("usage: node scripts/practice-tools.mjs pool | show <slug|number> | solved <numbers...> | export | check <practice number> [--time-box <minutes>] [--difficulty easy|medium]");

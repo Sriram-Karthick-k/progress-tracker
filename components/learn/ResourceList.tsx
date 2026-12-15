@@ -31,7 +31,7 @@ function ResourceLink({ r }: { r: Resource }) {
       href={r.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex items-center gap-2.5 rounded-lg border border-white/8 bg-white/[0.02] px-3 py-2 transition hover:border-white/20 hover:bg-white/[0.04]"
+      className="group flex items-center gap-2.5 rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2 transition hover:border-white/20 hover:bg-white/[0.04]"
     >
       <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-md border ${meta.cls}`}>
         <Icon size={13} />
@@ -40,7 +40,7 @@ function ResourceLink({ r }: { r: Resource }) {
         <span className="block truncate text-sm text-slate-200 group-hover:text-white">{r.label}</span>
         {r.by && <span className="block truncate text-[11px] text-slate-500">{r.by}</span>}
       </span>
-      <span className="shrink-0 rounded border border-white/8 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-slate-500">
+      <span className="shrink-0 rounded border border-white/10 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-slate-500">
         {meta.label}
       </span>
       <ExternalLink size={13} className="shrink-0 text-slate-600 group-hover:text-indigo-300" />
@@ -67,6 +67,7 @@ export function ResourceDomainView({ domain }: { domain: ResourceDomain }) {
                       <div className="font-semibold text-slate-100">{topic.title}</div>
                       {topic.blurb && <div className="mt-0.5 text-sm text-slate-400">{topic.blurb}</div>}
                     </div>
+                    <div className="flex items-center gap-2">
                     {NOTES_EDITABLE && (
                       <button
                         onClick={() => openNoteEditor([domain.key, topic.id], topic.title)}
@@ -79,8 +80,9 @@ export function ResourceDomainView({ domain }: { domain: ResourceDomain }) {
                     )}
                     <StatusToggle id={pid} />
                     <RevisitFlag id={pid} />
+                    </div>
                   </div>
-                  <div className="grid gap-1.5 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                     {topic.resources.map((r, i) => (
                       <ResourceLink key={i} r={r} />
                     ))}

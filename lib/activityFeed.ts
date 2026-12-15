@@ -6,6 +6,7 @@ import { PROBLEMS, TOPICS, ROUNDS } from "./seed-data";
 import { RESOURCE_DOMAINS, topicProgressId } from "./learn";
 import { ActivityEvent, loadEvents } from "./progress";
 import { STATUS_META } from "./status";
+import { isNoteId, noteHref, noteLabelFromId, noteSlugFromId } from "./noteBookmark";
 
 export type ResolvedItem = { label: string; sub: string; href: string; kind: string };
 export type FeedEntry = { event: ActivityEvent; item: ResolvedItem; summary: string };
@@ -24,7 +25,7 @@ RESOURCE_DOMAINS.forEach((d) =>
       resourceTopicById.set(id, {
         title: t.title,
         sub: `${d.name} · ${s.title}`,
-        href: `/topics/${d.key}#${id}`,
+        href: `/resources/${d.key}#${id}`,
         kind: d.name,
       });
     })
@@ -53,12 +54,16 @@ export function resolveItem(id: string): ResolvedItem {
       kind: "Interview",
     };
   }
+  if (isNoteId(id)) {
+    const { label, sub } = noteLabelFromId(id);
+    return { label, sub, href: noteHref(noteSlugFromId(id)), kind: "Note" };
+  }
   return { label: id, sub: "", href: "#", kind: "Item" };
 }
 
 /** Every distinct "kind" a filter dropdown should offer, in a sensible order. */
 export function feedKinds(): string[] {
-  const kinds = new Set<string>(["DSA", "Interview"]);
+  const kinds = new Set<string>(["DSA", "Interview", "Note"]);
   RESOURCE_DOMAINS.forEach((d) => kinds.add(d.name));
   return Array.from(kinds);
 }

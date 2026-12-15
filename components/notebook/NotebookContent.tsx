@@ -11,21 +11,13 @@ import { buildBoard, parseBoard } from "@/components/notebook/sketchBoard";
 import type { IconifyJSON } from "@iconify/types";
 import "katex/dist/katex.min.css";
 import "@excalidraw/excalidraw/index.css";
+import { excalidrawCanvasActions } from "@/components/excalidrawOptions";
 
 function decodeScene(b64: string): string {
   const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
   return new TextDecoder().decode(bytes);
 }
 
-const excalidrawCanvasActions = {
-  changeViewBackgroundColor: false,
-  clearCanvas: false,
-  export: false as const,
-  loadScene: false,
-  saveToActiveFile: false,
-  saveAsImage: false,
-  toggleTheme: false,
-};
 
 // scene is parsed JSON (an .excalidraw export) — same implicit `any` the
 // inline mount below already works with, no schema is enforced on it.
