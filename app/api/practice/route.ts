@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { LOCAL_ONLY_MESSAGE, isLocalRequest } from "@/lib/localOnly";
 import { dropSessionDatabases } from "@/lib/mysqlEngine";
 import { blindProblems, deleteSession, getSessions, markCompleted, practiceExtras, practiceMembership, updateRow } from "@/lib/practice";
+import { deleteAnswers } from "@/lib/practiceAnswers";
 import { PRACTICE_STATUSES, publicSession, type PracticeStatus } from "@/lib/practiceParse";
 
 // GET  /api/practice  -> the DSA problems missing from the Problems list, which sessions each problem
@@ -21,7 +22,7 @@ export async function GET() {
   return NextResponse.json({ extras: practiceExtras(sessions), membership: practiceMembership(sessions), blind: blindProblems(sessions) });
 }
 
-// DELETE /api/practice -> { session } removes that session's note (and a MySQL session's databases)
+// DELETE /api/practice -> { session } removes that session's note (and a MySQL session's databases and saved answers)
 export async function DELETE(req: NextRequest) {
   if (!isLocalRequest(req)) return NextResponse.json({ error: LOCAL_ONLY_MESSAGE }, { status: 403 });
   if (!EDITABLE) return NextResponse.json({ error: "Editing is disabled on this build." }, { status: 403 });
@@ -30,7 +31,14 @@ export async function DELETE(req: NextRequest) {
   if (!Number.isInteger(n)) return NextResponse.json({ error: "bad request" }, { status: 400 });
   const r = deleteSession(n);
   if (!r.ok) return NextResponse.json({ error: r.error }, { status: r.code });
-  if (r.session.kind === "mysql") await dropSessionDatabases(n).catch(() => {});
+  if (r.session.kind === "mysql") {
+    await dropSessionDatabases(n).catch(() => {});
+    try {
+      deleteAnswers(n); // a new session may later reuse this number: it must not inherit these answers
+    } catch {
+      /* nothing to remove */
+    }
+  }
   return NextResponse.json({ ok: true });
 }
 

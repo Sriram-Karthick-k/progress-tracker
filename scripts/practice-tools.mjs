@@ -321,16 +321,10 @@ async function checkMysql(n, c, md, ok, say) {
 
   // each task runs for real: the schema loads, the reference query is a single SELECT, and it gives a stable, small answer
   console.log("\nrunning each task on the MySQL container ...");
-  let st = await eng.engineStatus();
-  if (st.state === "absent" || st.state === "stopped") {
-    console.log("starting MySQL (the first start takes about a minute) ...");
-    await eng.startEngine();
-    for (let i = 0; i < 120 && st.state !== "ready"; i++) {
-      await sleep(1500);
-      st = await eng.engineStatus();
-    }
-  }
-  if (st.state !== "ready") return say("fail", `MySQL is not available, so the tasks could not be run: ${st.detail}`);
+  // Docker may be off or asleep and the container stopped: wake and start whatever is needed, but for no longer than a
+  // tool call may last (about two minutes). The app does the same, with more time, before it asks for a session at all.
+  const st = await eng.ensureEngineReady({ maxMs: 100_000, onStep: (m) => console.log(m + " ...") });
+  if (st.state !== "ready") return say("fail", `MySQL is not available, so the tasks could not be run: ${st.detail} This is a problem of the PC, not of the session: run the check again once MySQL is running.`);
 
   for (const t of c.items) {
     const db = eng.taskDb(n, t.q);

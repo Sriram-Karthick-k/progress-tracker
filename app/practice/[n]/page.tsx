@@ -3,6 +3,7 @@ import { DsaSession } from "@/components/practice/DsaSession";
 import { MysqlWorkspace } from "@/components/practice/MysqlWorkspace";
 import { renderMarkdown } from "@/lib/notes";
 import { getSessions } from "@/lib/practice";
+import { drafts } from "@/lib/practiceAnswers";
 import { publicSession } from "@/lib/practiceParse";
 
 export const dynamic = "force-dynamic";
@@ -20,5 +21,5 @@ export default async function PracticeSessionPage({ params }: { params: { n: str
   // the statements are markdown: render them the way the Notebook does
   const statements: Record<string, string> = {};
   for (const t of session.items) statements[t.q] = (await renderMarkdown(t.statement)).html;
-  return <MysqlWorkspace session={session} statements={statements} prev={prev} next={next} />;
+  return <MysqlWorkspace session={session} statements={statements} drafts={drafts(n)} prev={prev} next={next} />;
 }

@@ -319,6 +319,7 @@ Single Next.js project plus one sibling Python service, as in plan.md Project St
 - [X] T138 [US2] `POST /api/interview/{n}/note` in `app/api/interview/[n]/note/route.ts` (local only) and "Save to Notebook" in the report menu, so an interview from before the folders can be saved
 - [X] T139 [US2] "Your work" on the report page and on the page of a stopped interview: `components/interview/report/WorkSection.tsx` (question, code with copy, notes, the class diagram via `components/interview/workspaces/useDiagram.ts`, the whiteboard read only and fitted into its frame, a download of the `.excalidraw` file), a line per round in the All rounds list, `app/interview/[n]/page.tsx`
 - [X] T140 [US2] Check it in the browser at 1400 px dark and 390 px light (report tabs, a stopped interview, the Notebook files), with scratch loops that are removed afterwards
+- [X] T141 [US2] Surprise question to test pressure handling: `lib/interviewPressure.ts` (areas, stable pick per round, window from the time box), `pressureGuide` in `lib/interviewPrompts.ts` (once per DSA, LLD or HLD round, persona tone, never called a test), an optional `pressure` rubric dimension in `lib/interviewTypes.ts`, scoring, emotion and summary prompt guidance; tests in `tests/interview/pressure.test.ts`; one real Claude check of when it is asked
 
 ---
 

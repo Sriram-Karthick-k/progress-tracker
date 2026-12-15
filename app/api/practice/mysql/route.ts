@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { LOCAL_ONLY_MESSAGE, isLocalRequest } from "@/lib/localOnly";
 import { engineStatus, previewTables, runTask, startEngine, taskDb } from "@/lib/mysqlEngine";
 import { getSessions, sqlSessions, updateRow } from "@/lib/practice";
+import { MAX_SQL_CHARS, recordAttempt } from "@/lib/practiceAnswers";
 
 // The MySQL engine for MySQL practice sessions (lib/mysqlEngine.ts: a mysql:8.4 container driven through docker).
 //
@@ -9,12 +10,13 @@ import { getSessions, sqlSessions, updateRow } from "@/lib/practice";
 // POST /api/practice/mysql  -> { action, session, q, sql? }
 //        start    create or start the container (returns at once; poll GET until state is "ready")
 //        preview  the tables of a task with their first rows
-//        run      run your query and compare it with the expected output (the note is not touched)
+//        run      run your query and compare it with the expected output (the status in the note is not touched)
 //        submit   the same, then record it: correct -> Solved, wrong -> In progress
+//      Every run and submit that reached MySQL is also added to data/practice/answers-<n>.json (lib/practiceAnswers.ts).
 
 export const dynamic = "force-dynamic";
 const EDITABLE = process.env.NEXT_PUBLIC_NOTES_READONLY !== "1";
-const MAX_SQL = 20_000;
+const MAX_SQL = MAX_SQL_CHARS;
 
 export async function GET(req: NextRequest) {
   if (!isLocalRequest(req)) return NextResponse.json({ state: "engine-off", detail: LOCAL_ONLY_MESSAGE });
@@ -46,6 +48,15 @@ export async function POST(req: NextRequest) {
   const sql = typeof body?.sql === "string" ? body.sql : "";
   if (sql.length > MAX_SQL) return NextResponse.json({ error: "That query is far too long." }, { status: 400 });
   const out = await runTask({ db, schema: task.schema, solution: task.solution, orderMatters: task.orderMatters, sql });
+
+  // keep the attempt (a run while MySQL was down says nothing about the query, so it is not an attempt)
+  if (out.engine === "ready" && sql.trim() && (out.verdict || out.error)) {
+    try {
+      recordAttempt(n, task.q, { action, sql, ok: out.verdict?.ok ?? null, message: out.verdict?.message ?? "", error: out.error, ms: out.ms });
+    } catch (e) {
+      console.error("practice answers: could not record the attempt:", e); // the result below is still right
+    }
+  }
 
   let status: string | undefined;
   if (action === "submit" && EDITABLE && out.verdict) {

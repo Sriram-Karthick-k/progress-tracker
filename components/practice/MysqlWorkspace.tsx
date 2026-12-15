@@ -103,7 +103,7 @@ function Editor({ value, onChange, onRun }: { value: string; onChange: (v: strin
 
 /* --------------------------------- the workspace --------------------------------- */
 
-export function MysqlWorkspace({ session, statements, prev, next }: { session: SqlSession; statements: Record<string, string>; prev: number | null; next: number | null }) {
+export function MysqlWorkspace({ session, statements, drafts, prev, next }: { session: SqlSession; statements: Record<string, string>; drafts: Record<string, string>; prev: number | null; next: number | null }) {
   const router = useRouter();
   const [cur, setCur] = useState(() => (session.items.find((t) => t.status === "Not started" || t.status === "In progress") ?? session.items[0]).q);
   const task: SqlTask = session.items.find((t) => t.q === cur) ?? session.items[0];
@@ -144,25 +144,98 @@ export function MysqlWorkspace({ session, statements, prev, next }: { session: S
   }
   const ready = engine?.state === "ready";
 
-  /* ----- the query text is kept per task in this browser ----- */
-  const key = `practice.sql.${session.n}.${cur}`;
+  /* ----- the query of every task is kept in data/practice/answers-<n>.json (lib/practiceAnswers.ts), not in the browser ----- */
+  const text = useRef<Record<string, string>>({ ...drafts }); // the newest text of each task, saved or not
+  const unsaved = useRef<string | null>(null); // the task whose newest text the file does not have yet
+  const timer = useRef<number | null>(null);
+  const [imported, setImported] = useState(0);
+
+  const saveNow = useCallback(
+    async (keepalive = false) => {
+      if (timer.current !== null) window.clearTimeout(timer.current);
+      timer.current = null;
+      const q = unsaved.current;
+      if (!q) return;
+      unsaved.current = null;
+      try {
+        const r = await fetch("/api/practice/answers", { method: "PUT", keepalive, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ session: session.n, q, sql: text.current[q] ?? "" }) });
+        if (!r.ok) setError((await r.json().catch(() => ({}))).error || "Could not save your query.");
+      } catch {
+        setError("Could not save your query: the app did not answer.");
+      }
+    },
+    [session.n]
+  );
   useEffect(() => {
+    const leave = () => void saveNow(true);
+    window.addEventListener("pagehide", leave);
+    return () => {
+      window.removeEventListener("pagehide", leave);
+      void saveNow(true);
+    };
+  }, [saveNow]);
+
+  // queries an older version of the app kept in this browser move into the file once, and the browser's copy goes only after the file has it
+  useEffect(() => {
+    const keys: Record<string, string> = {}; // task -> its browser key
+    const old: Record<string, string> = {}; // task -> the text in it
     try {
-      setSql(localStorage.getItem(key) ?? "");
+      const prefix = `practice.sql.${session.n}.`;
+      for (const k of Object.keys(localStorage)) {
+        if (!k.startsWith(prefix)) continue;
+        const q = k.slice(prefix.length).toUpperCase();
+        keys[q] = k;
+        const v = localStorage.getItem(k) ?? "";
+        if (v.trim()) old[q] = v;
+      }
     } catch {
-      setSql("");
+      return; // no browser storage: nothing to carry over
     }
+    if (!Object.keys(keys).length) return;
+    let alive = true;
+    (async () => {
+      let kept: Record<string, string> = {};
+      if (Object.keys(old).length) {
+        try {
+          const r = await fetch("/api/practice/answers", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ session: session.n, legacy: old }) });
+          if (!r.ok) return; // the file did not take them: they stay in the browser and are tried again next time
+          kept = (await r.json()).drafts ?? {};
+        } catch {
+          return;
+        }
+      }
+      try {
+        // a browser copy goes when it was blank, or when the file now holds a query for that task
+        for (const [q, k] of Object.entries(keys)) if (!old[q] || kept[q]) localStorage.removeItem(k);
+      } catch {
+        /* it just stays there */
+      }
+      if (!alive) return;
+      for (const [q, v] of Object.entries(kept)) if (!text.current[q]?.trim()) text.current[q] = v;
+      setImported((i) => i + 1);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [session.n]);
+
+  useEffect(() => {
+    setSql(text.current[cur] ?? "");
     setOut(null);
     setError("");
     setTab("yours");
-  }, [key]);
+    return () => void saveNow(); // leaving a task saves it
+  }, [cur, saveNow]);
+  // after the old browser copies arrive, fill an editor that is still empty
+  useEffect(() => {
+    if (imported) setSql((s) => (s.trim() ? s : text.current[cur] ?? ""));
+  }, [imported, cur]);
   const edit = (v: string) => {
     setSql(v);
-    try {
-      localStorage.setItem(key, v);
-    } catch {
-      /* no storage: the text just stays in the page */
-    }
+    text.current[cur] = v;
+    unsaved.current = cur;
+    if (timer.current !== null) window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => void saveNow(), 600);
   };
 
   /* ----- the tables of the current task ----- */
@@ -184,6 +257,7 @@ export function MysqlWorkspace({ session, statements, prev, next }: { session: S
     setBusy(action);
     setError("");
     try {
+      await saveNow(); // the text on the page is in the file before it is run
       const r = await fetch("/api/practice/mysql", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, session: session.n, q: cur, sql }) });
       const d = await r.json();
       if (!r.ok) setError(d.error || "Could not run that.");
@@ -375,7 +449,7 @@ export function MysqlWorkspace({ session, statements, prev, next }: { session: S
                   disabled={!ready || !!busy || !sql.trim()}
                   onClick={() => go("run")}
                   className={`${act} border-white/10 text-slate-200 hover:border-white/25`}
-                  title="Run (Ctrl+Enter): check it without recording anything"
+                  title="Run (Ctrl+Enter): check it without changing the task's status"
                 >
                   {busy === "run" ? <Loader2 size={13} className="animate-spin" /> : <Play size={13} />} Run
                 </button>

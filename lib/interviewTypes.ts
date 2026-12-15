@@ -137,6 +137,7 @@ export const RUBRICS: Record<RoundType, RubricDimension[]> = {
     { key: "code-quality", label: "Code quality", hint: "readable names, structure and idiomatic use of the language" },
     { key: "thinking-aloud", label: "Thinking aloud", hint: "kept the interviewer informed of the reasoning" },
     { key: "hint-dependence", label: "Hint dependence", hint: "progressed with few hints (higher score means fewer hints needed)" },
+    { key: "pressure", label: "Composure under a surprise question", hint: "stayed calm and methodical when the interviewer switched to an unrelated technical question, and came back to the task cleanly (only when one was asked)" },
   ],
   lld: [
     { key: "requirements", label: "Requirements and scope", hint: "pinned down the use cases and what is out of scope" },
@@ -145,6 +146,7 @@ export const RUBRICS: Record<RoundType, RubricDimension[]> = {
     { key: "extensibility", label: "Extensibility", hint: "showed how a new requirement would be added without rewrites" },
     { key: "concurrency", label: "Concurrency and edge cases", hint: "handled shared state, failures and boundary cases" },
     { key: "tradeoffs", label: "Trade-offs", hint: "named alternatives and why one was chosen" },
+    { key: "pressure", label: "Composure under a surprise question", hint: "stayed calm and methodical when the interviewer switched to an unrelated technical question, and came back to the task cleanly (only when one was asked)" },
   ],
   hld: [
     { key: "requirements", label: "Requirements and estimation", hint: "functional and non-functional requirements plus a rough capacity estimate" },
@@ -153,6 +155,7 @@ export const RUBRICS: Record<RoundType, RubricDimension[]> = {
     { key: "scaling", label: "Scaling and bottlenecks", hint: "found the hot spots and how to scale them" },
     { key: "reliability", label: "Reliability and consistency", hint: "failure modes, replication and consistency choices" },
     { key: "tradeoffs", label: "Trade-offs and deep dive", hint: "went deep on one part and weighed alternatives" },
+    { key: "pressure", label: "Composure under a surprise question", hint: "stayed calm and methodical when the interviewer switched to an unrelated technical question, and came back to the task cleanly (only when one was asked)" },
   ],
   final: [
     { key: "ownership", label: "Ownership and impact", hint: "clear personal contribution with outcomes" },

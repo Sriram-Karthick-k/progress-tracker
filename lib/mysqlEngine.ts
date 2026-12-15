@@ -8,6 +8,7 @@
 
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
+import fs from "node:fs";
 
 export const CONTAINER = "interview-prep-mysql";
 const IMAGE = "mysql:8.4";
@@ -23,8 +24,8 @@ export type Verdict = { ok: boolean; message: string; missing: string[][]; extra
 export type RunOutcome = { result: Grid | null; expected: Grid | null; verdict: Verdict | null; error: string | null; ms: number; engine: EngineState };
 export type TablePreview = { name: string; columns: { name: string; type: string }[]; rows: string[][]; total: number };
 
-type G = { starting: boolean; inited: boolean; loaded: Map<string, string>; expected: Map<string, Grid> };
-const g = ((globalThis as unknown as { __mysqlEngine?: G }).__mysqlEngine ??= { starting: false, inited: false, loaded: new Map(), expected: new Map() });
+type G = { starting: boolean; inited: boolean; loaded: Map<string, string>; expected: Map<string, Grid>; wokeAt?: number };
+const g = ((globalThis as unknown as { __mysqlEngine?: G }).__mysqlEngine ??= { starting: false, inited: false, loaded: new Map(), expected: new Map(), wokeAt: 0 });
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const hash = (s: string) => createHash("sha1").update(s).digest("hex").slice(0, 16);
@@ -85,7 +86,9 @@ function mysqlError(r: Run): string {
 export async function engineStatus(): Promise<EngineStatus> {
   const info = await docker(["info", "--format", "{{.ServerVersion}}"], { timeoutMs: 8000 });
   if (info.missing) return { state: "no-docker", detail: "The docker command was not found on this PC." };
-  if (info.code !== 0 || !info.stdout.trim()) return { state: "engine-off", detail: "Docker is installed but its engine is not running. Start Rancher Desktop (or Docker Desktop), then try again." };
+  // A VM that is waking up (after the PC slept) answers the first call slowly. That is not "off": wait, do not start anything.
+  if (info.timedOut) return { state: "starting", detail: "Docker is waking up…" };
+  if (info.code !== 0 || !info.stdout.trim()) return { state: "engine-off", detail: "Docker is installed but its engine is not running. Start Rancher Desktop (or Docker Desktop), wait until it says it is running, then try again. Creating a MySQL session starts it for you." };
   const insp = await docker(["inspect", "-f", "{{.State.Running}}", CONTAINER], { timeoutMs: 8000 });
   if (insp.code !== 0) return g.starting ? { state: "starting", detail: "Creating the MySQL container…" } : { state: "absent", detail: "MySQL is not started yet." };
   if (insp.stdout.trim() !== "true") return g.starting ? { state: "starting", detail: "Starting MySQL…" } : { state: "stopped", detail: "The MySQL container is stopped." };
@@ -110,6 +113,105 @@ export async function startEngine(): Promise<EngineStatus> {
       g.starting = false;
     });
   return { state: "starting", detail: "Starting MySQL…" };
+}
+
+/* ------------------------- Docker itself asleep or off ------------------------- */
+// The container program (Rancher Desktop or Docker Desktop) is often not running: after a restart, after the PC slept, or
+// when it was closed. Everything above then fails with "engine off". Before MySQL is needed it is woken up here, so a
+// practice session is not made (and thrown away) while there is nothing to run its tasks on.
+
+const RDCTL_WINDOWS = "C:\\Program Files\\Rancher Desktop\\resources\\resources\\win32\\bin\\rdctl.exe";
+const DOCKER_DESKTOP_WINDOWS = "C:\\Program Files\\Docker\\Docker\\Docker Desktop.exe";
+const WAKE_AGAIN_AFTER_MS = 5 * 60_000;
+
+function exec(cmd: string, args: string[], timeoutMs = 8000): Promise<{ code: number | null; stdout: string; missing: boolean }> {
+  return new Promise((resolve) => {
+    let out = "";
+    let done = false;
+    const finish = (r: { code: number | null; missing: boolean }) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      resolve({ stdout: out, ...r });
+    };
+    let child: ReturnType<typeof spawn>;
+    try {
+      child = spawn(cmd, args, { windowsHide: true, stdio: ["ignore", "pipe", "ignore"] });
+    } catch {
+      return resolve({ code: null, stdout: "", missing: true });
+    }
+    const timer = setTimeout(() => {
+      child.kill();
+      finish({ code: null, missing: false });
+    }, timeoutMs);
+    child.stdout?.on("data", (d: Buffer) => (out += d.toString("utf8")));
+    child.on("error", (e: NodeJS.ErrnoException) => finish({ code: null, missing: e.code === "ENOENT" }));
+    child.on("close", (code) => finish({ code, missing: false }));
+  });
+}
+
+function launch(exe: string, args: string[]): boolean {
+  try {
+    const child = spawn(exe, args, { detached: true, stdio: "ignore", windowsHide: true });
+    child.on("error", () => undefined);
+    child.unref();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Starts the program that runs containers when its engine is off. Returns its name, or null when there was nothing to
+ * start or it was started a moment ago (it takes a minute or two to come up; start it once, then wait).
+ */
+export async function wakeEngine(): Promise<string | null> {
+  if (g.wokeAt && Date.now() - g.wokeAt < WAKE_AGAIN_AFTER_MS) return null;
+  for (const rdctl of ["rdctl", RDCTL_WINDOWS]) {
+    if (rdctl !== "rdctl" && !fs.existsSync(rdctl)) continue;
+    const state = await exec(rdctl, ["api", "/v1/backend_state"]);
+    if (state.missing) continue;
+    g.wokeAt = Date.now();
+    // already on its way up: wait for it instead of starting it twice
+    if (state.code === 0 && /"vmState"\s*:\s*"(STARTING|STARTED)"/.test(state.stdout)) return "Rancher Desktop";
+    return launch(rdctl, ["start"]) ? "Rancher Desktop" : null;
+  }
+  if (fs.existsSync(DOCKER_DESKTOP_WINDOWS) && launch(DOCKER_DESKTOP_WINDOWS, [])) {
+    g.wokeAt = Date.now();
+    return "Docker Desktop";
+  }
+  return null;
+}
+
+export type EngineDeps = { status: () => Promise<EngineStatus>; start: () => Promise<EngineStatus>; wake: () => Promise<string | null>; sleep: (ms: number) => Promise<unknown>; now: () => number };
+const realDeps: EngineDeps = { status: engineStatus, start: startEngine, wake: wakeEngine, sleep, now: Date.now };
+
+/**
+ * Gets MySQL ready whatever state it is in: wakes Docker when it is off, starts the container when it is stopped or missing,
+ * and waits. Returns the last status: "ready", or why it could not be (no docker program at all, the time ran out, or
+ * `shouldStop` said stop). `onStep` hears each new thing being waited for, once.
+ */
+export async function ensureEngineReady(opts: { maxMs: number; onStep?: (label: string) => void; shouldStop?: () => boolean; pollMs?: number }, deps: EngineDeps = realDeps): Promise<EngineStatus> {
+  const deadline = deps.now() + opts.maxMs;
+  let last = "";
+  const say = (label: string) => {
+    if (label !== last) opts.onStep?.(label);
+    last = label;
+  };
+  let st = await deps.status();
+  while (st.state !== "ready") {
+    if (st.state === "no-docker" || opts.shouldStop?.() || deps.now() >= deadline) return st;
+    if (st.state === "engine-off") {
+      const woke = await deps.wake();
+      say(woke ? `Docker is not running, starting ${woke} (about a minute)` : "Waiting for Docker to start");
+    } else if (st.state === "absent" || st.state === "stopped") {
+      say("Starting MySQL");
+      await deps.start();
+    } else say(st.detail.replace(/…$/, "") || "Waiting for MySQL to be ready");
+    await deps.sleep(opts.pollMs ?? 3000);
+    st = await deps.status();
+  }
+  return st;
 }
 
 /** Throws a message if MySQL is not ready; creates the SELECT-only practice user once. */

@@ -1261,7 +1261,7 @@ ORDER BY day;
 | 2024-03-09 | 210 | 160 | 170 | 50 |
 | 2024-03-10 | 170 | 210 | NULL | -40 |
 
-**What to notice.** The edges are NULL by default (no previous row on the first day, no next row on the last). `LAG(revenue, 1, 0)` takes an offset and a default, so the first day shows 0 instead of NULL. Add `PARTITION BY` to restart per group.
+**What to notice.** The edges are NULL by default (no previous row on the first day, no next row on the last). `LAG(revenue, 1, 0)` takes an offset and a default, so the first day shows 0 instead of NULL. Add `PARTITION BY` to restart per group. `LAG` hands you one earlier row's raw value, never an accumulated one, so it cannot make a running total or balance (see the next sections).
 
 
 
@@ -1295,6 +1295,36 @@ ORDER BY day;
 
 > [!WARNING]
 > **Ties and the default frame.** With `ORDER BY` and no frame, the window runs up to the current row's last tie (frame `RANGE`), so tied rows share one running total. Days 3 and 4 both earn 120, and ordering by revenue gives both a running total of 430, while `ROWS UNBOUNDED PRECEDING` gives 310 and then 430. Write `ROWS` when you mean "row by row".
+
+
+### Running balance per account (and why LAG cannot do it)
+
+A balance is "everything up to this row", so it is `SUM() OVER` with `PARTITION BY` to restart for each account and an `ORDER BY` that ends in a unique column, so rows on the same date always come in the same order. `LAG` cannot build it: it reads one earlier row's value, never a total, and a window function cannot read its own result.
+
+```sql
+WITH transactions (id, account_id, txn_date, amount) AS (
+    VALUES ROW(1, 10, '2024-01-01',  500),
+           ROW(2, 10, '2024-01-05', -200),
+           ROW(3, 20, '2024-01-02',  300),
+           ROW(4, 10, '2024-01-05',  150),
+           ROW(5, 20, '2024-01-09', -100)
+)
+SELECT account_id, id, txn_date, amount,
+       SUM(amount) OVER (PARTITION BY account_id ORDER BY txn_date, id) AS balance,
+       amount + LAG(amount) OVER (ORDER BY account_id, txn_date, id)    AS wrong_with_lag
+FROM transactions
+ORDER BY account_id, txn_date, id;
+```
+
+| account_id | id | txn_date | amount | balance | wrong_with_lag |
+|---|---|---|---|---|---|
+| 10 | 1 | 2024-01-01 | 500 | 500 | NULL |
+| 10 | 2 | 2024-01-05 | -200 | 300 | 300 |
+| 10 | 4 | 2024-01-05 | 150 | 450 | -50 |
+| 20 | 3 | 2024-01-02 | 300 | 300 | 450 |
+| 20 | 5 | 2024-01-09 | -100 | 200 | 200 |
+
+**What to notice.** `balance` starts again at 300 for account 20, and the two rows of account 10 on 2024-01-05 are added in id order (300, then 450). `wrong_with_lag` only adds the previous row's amount (id 4 gives 150 + -200 = -50), and with no `PARTITION BY` it even adds account 10's last amount to account 20's first row (450). A negative amount is a withdrawal, so a plain `SUM` already handles it. If a question forbids `SUM() OVER`, the only other way to carry a balance forward is a recursive CTE: number each account's rows with `ROW_NUMBER()`, start at `rn = 1` with its amount, and join each row to the one with `rn + 1` adding its amount to the previous balance.
 
 
 

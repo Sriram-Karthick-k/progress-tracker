@@ -2074,7 +2074,7 @@
     "2026-12-10": 4,
     "2026-12-13": 2
   },
-  "lastRoute": "/interview",
+  "lastRoute": "/practice/6",
   "scroll": {
     "/problems?pattern=Two+Pointers": 0,
     "/problems?pattern=Sliding%20Window": 0,
@@ -2133,7 +2133,8 @@
     "/topics/ds-algo": 3424,
     "/problems?q=680": 0,
     "/notebook": 200,
-    "/interview": 103
+    "/interview": 103,
+    "/practice/6": 0
   },
   "events": [
     {
@@ -6539,7 +6540,7 @@
   ],
   "leetcode": {
     "username": "user6175a",
-    "lastSync": 1797299733834,
+    "lastSync": 1797355388714,
     "lastAdded": 0
   }
 }

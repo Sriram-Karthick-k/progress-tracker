@@ -8,6 +8,11 @@
 //    (node scripts/practice-tools.mjs ...). Everything else is denied (permission mode dontAsk);
 //  - user-level settings, plugins, hooks and MCP servers are not loaded; a spending cap and a time cap apply.
 //
+// A MySQL session is checked by running each task on the MySQL container, so before Claude is started the job makes sure
+// MySQL is up: it wakes Rancher/Docker Desktop when that is off or asleep, starts the container, and waits (lib/mysqlEngine.ts
+// ensureEngineReady). Without that, a session was written, could not be checked, and was thrown away as "did not pass its checks".
+// When a written session is discarded the message says the real reason (time, spending, the failing check lines).
+//
 // The page only ever sees short step labels ("Checking LeetCode problem 787"), never what Claude says,
 // because a DSA session is blind: even a remark like "this one is a classic DP" would spoil it.
 
@@ -15,6 +20,7 @@ import type { ChildProcess } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { findClaude, killTree, runClaude, textOf } from "./claudeRun";
+import { ensureEngineReady } from "./mysqlEngine";
 import { PRACTICE_DIR, nextSessionNumber } from "./practice";
 import { CEILINGS, CEILING_LABEL, MAX_BOX_MINUTES, MIN_BOX_MINUTES, formatTimeBox, parseSession, withinCeiling, type Ceiling } from "./practiceParse";
 
@@ -37,9 +43,21 @@ export type JobView = {
 };
 
 const MAX_MINUTES = 20;
+/** How long a MySQL session waits for Docker and the container before Claude is started at all (a cold start of the VM takes a minute or two). */
+const ENGINE_WAIT_MS = 8 * 60_000;
+/** Everything Claude printed in the last run, for working out why a session failed. Local, git-ignored, never shown in the page. */
+const LOG_FILE = path.join(process.cwd(), "data", "practice-job.log");
 const LIMITS: Record<JobTrack, number> = { dsa: 25, mysql: 12 };
 
-type Job = JobView & { child: ChildProcess | null; lastCheck: "READY" | "NOT READY" | null; timer: NodeJS.Timeout | null };
+type Job = JobView & {
+  child: ChildProcess | null;
+  lastCheck: "READY" | "NOT READY" | null;
+  timer: NodeJS.Timeout | null;
+  /** The FAIL lines of the last check (MySQL only: a DSA set is blind and its check lines could give a problem away). */
+  failures: string[];
+  /** Why Claude stopped early (time, spending, steps), in our own words. */
+  stopReason: string | null;
+};
 const g = ((globalThis as unknown as { __practiceJob?: { job: Job | null } }).__practiceJob ??= { job: null });
 
 export { findClaude };
@@ -47,8 +65,8 @@ export { findClaude };
 export function jobView(): JobView | null {
   const j = g.job;
   if (!j) return null;
-  const { child: _c, lastCheck: _l, timer: _t, ...view } = j;
-  void _c, _l, _t;
+  const { child: _c, lastCheck: _l, timer: _t, failures: _f, stopReason: _s, ...view } = j;
+  void _c, _l, _t, _f, _s;
   return { ...view, steps: view.steps.slice(-14) };
 }
 
@@ -68,6 +86,19 @@ function promptFor(track: JobTrack, n: number, count: number, box: number | null
 }
 
 const base = (p: unknown) => path.basename(String(p ?? ""));
+
+/** The "FAIL ..." lines of a check's output, shortened: what a MySQL session got wrong, for the message. */
+export function checkFailures(output: string, max = 3): string[] {
+  return [...output.matchAll(/^FAIL\s+(.+)$/gm)].map((m) => m[1].trim().replace(/\s+/g, " ").slice(0, 160)).slice(0, max);
+}
+
+/** Why a written session was thrown away because it never passed its checks. The real reason, not a general one. */
+export function discardMessage(j: { lastCheck: "READY" | "NOT READY" | null; stopReason: string | null; failures: string[] }): string {
+  if (j.stopReason) return `${j.stopReason} The unfinished session was discarded. Try again.`;
+  if (j.lastCheck === null) return "Claude wrote a session but never ran its checks, so it was discarded. Try again.";
+  const why = j.failures.length ? ` (${j.failures.join("; ")})` : "";
+  return `The session did not pass its checks${why}, so it was discarded. Try again.`;
+}
 
 /** A short, harmless label for what Claude is doing, or null for steps not worth showing. */
 function stepLabel(name: string, input: Record<string, unknown> | undefined): string | null {
@@ -101,15 +132,19 @@ function handleEvent(j: Job, ev: Record<string, any>) {
   } else if (ev.type === "user") {
     for (const c of ev.message?.content ?? []) {
       if (c?.type !== "tool_result") continue;
-      const m = textOf(c.content).match(/^(NOT READY|READY): (\d+) passed, (\d+) warnings?, (\d+) failed/m);
+      const output = textOf(c.content);
+      const m = output.match(/^(NOT READY|READY): (\d+) passed, (\d+) warnings?, (\d+) failed/m);
       if (m) {
         j.lastCheck = m[1] as "READY" | "NOT READY";
+        j.failures = j.track === "mysql" && m[1] === "NOT READY" ? checkFailures(output) : [];
         push(j, m[1] === "READY" ? `Check passed (${m[2]} checks)` : `Check found ${m[4]} problem${m[4] === "1" ? "" : "s"}, fixing`);
       }
     }
   } else if (ev.type === "result") {
     if (typeof ev.total_cost_usd === "number") j.costUsd = ev.total_cost_usd;
     if (ev.is_error) j.error = String(ev.result ?? "Claude stopped with an error.").slice(0, 300);
+    if (ev.subtype === "error_max_budget_usd") j.stopReason = "Claude reached its spending limit before the session passed its checks.";
+    else if (ev.subtype === "error_max_turns") j.stopReason = "Claude ran out of steps before the session passed its checks.";
   }
 }
 
@@ -142,11 +177,22 @@ function finish(j: Job, code: number | null) {
     // never leave a half-made session in the list
     fs.rmSync(file, { force: true });
     j.error =
-      j.lastCheck !== "READY" ? "The session did not pass its checks, so it was discarded. Try again."
+      j.lastCheck !== "READY" ? discardMessage(j)
       : !boxOk ? `The session did not get the ${formatTimeBox(j.timeBoxMinutes!)} time box, so it was discarded. Try again.`
       : `The session was harder than "${CEILING_LABEL[j.difficulty!]}", so it was discarded. Try again.`;
   } else if (!j.error) {
     j.error = code === 0 ? "Claude finished without writing a session note." : "Claude stopped before it finished. Try again.";
+  }
+}
+
+/** A MySQL session is checked by running every task on the container, so MySQL must be up before Claude starts. Null when it is. */
+async function prepareMysql(job: Job): Promise<string | null> {
+  try {
+    const st = await ensureEngineReady({ maxMs: ENGINE_WAIT_MS, onStep: (label) => push(job, label), shouldStop: () => job.state !== "running" });
+    if (st.state === "ready" || job.state !== "running") return null;
+    return `MySQL is not running, so no session was made and nothing was spent on Claude. ${st.detail}`;
+  } catch (e) {
+    return `MySQL could not be started, so no session was made: ${(e as Error).message}`;
   }
 }
 
@@ -171,47 +217,67 @@ export function startJob(track: JobTrack, count: number, timeBoxMinutes: number 
     state: "running",
     startedAt: Date.now(),
     endedAt: null,
-    steps: ["Starting Claude"],
+    steps: [track === "mysql" ? "Checking that MySQL is running" : "Starting Claude"],
     error: null,
     title: null,
     costUsd: null,
     child: null,
     lastCheck: null,
     timer: null,
+    failures: [],
+    stopReason: null,
   };
   g.job = job;
 
-  const run = runClaude({
-    claude,
-    prompt: promptFor(track, number, count, timeBoxMinutes, job.difficulty),
-    allowedTools: "Read,Glob,Grep,Edit(/content/notes/practice/**),Write(/content/notes/practice/**),Bash(node scripts/practice-tools.mjs:*),PowerShell(node scripts/practice-tools.mjs:*)",
-    maxMinutes: MAX_MINUTES,
-    onEvent: (ev) => handleEvent(job, ev),
-    onClose: (code) => finish(job, code),
-    onError: (message) => {
-      job.error = message;
-      finish(job, null);
-    },
-    onTimeout: () => {
-      job.error = `Stopped after ${MAX_MINUTES} minutes.`;
-    },
-  });
-  job.child = run.child;
-  job.timer = run.timer;
+  const launch = () => {
+    const run = runClaude({
+      claude,
+      prompt: promptFor(track, number, count, timeBoxMinutes, job.difficulty),
+      allowedTools: "Read,Glob,Grep,Edit(/content/notes/practice/**),Write(/content/notes/practice/**),Bash(node scripts/practice-tools.mjs:*),PowerShell(node scripts/practice-tools.mjs:*)",
+      maxMinutes: MAX_MINUTES,
+      onEvent: (ev) => handleEvent(job, ev),
+      onClose: (code) => finish(job, code),
+      onError: (message) => {
+        job.error = message;
+        finish(job, null);
+      },
+      onTimeout: () => {
+        job.error = `Stopped after ${MAX_MINUTES} minutes.`;
+        job.stopReason = `Claude ran out of time (${MAX_MINUTES} minutes) before the session passed its checks.`;
+      },
+      logFile: LOG_FILE,
+    });
+    job.child = run.child;
+    job.timer = run.timer;
+  };
+
+  if (track === "mysql") {
+    void prepareMysql(job).then((problem) => {
+      if (job.state !== "running") return; // stopped while waiting
+      if (problem) {
+        job.state = "failed";
+        job.error = problem;
+        job.endedAt = Date.now();
+        return;
+      }
+      push(job, "Starting Claude");
+      launch();
+    });
+  } else launch();
   return { ok: true, job: jobView()! };
 }
 
 export function stopJob(): boolean {
   const j = g.job;
-  if (!j || j.state !== "running" || !j.child) return false;
-  const child = j.child;
+  if (!j || j.state !== "running") return false;
+  const child = j.child; // none yet while MySQL is being got ready
   j.state = "stopped";
   j.error = "Stopped.";
   j.endedAt = Date.now();
   j.child = null;
   if (j.timer) clearTimeout(j.timer);
   j.timer = null;
-  killTree(child);
+  if (child) killTree(child);
   // a note it had already started writing is not a finished session
   try {
     const file = path.join(PRACTICE_DIR, `practice-${j.number}.md`);
