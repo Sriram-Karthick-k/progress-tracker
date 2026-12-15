@@ -15,7 +15,7 @@ data/                              (git-ignored)
             └── r<round>-t<turn>.wav     my voice only, 16 kHz mono PCM
 
 content/notes/interviews/          (synced and locked like practice/)
-└── interview-<n>.md               the written report (no transcript, no audio)
+└── interview-<NNN>/               one folder per interview: report.md, and round-<i>-<type>.md with what was made in each round (no transcript, no audio)
 
 voice-service/                     (code is committed; the next two are git-ignored)
 ├── .venv/
@@ -62,7 +62,7 @@ voice-service/                     (code is committed; the next two are git-igno
 | `revealEmotion` | `after`, `live` | `after` | |
 | `ceiling` | `easy`, `medium`, `hard` | `hard` | same type as `Ceiling` in `lib/practiceParse.ts` |
 | `audioRetention` | `never`, `7d`, `30d`, `forever` | `30d` | `never` = delete audio when analysis finishes |
-| `saveToNotebook` | boolean | true | writes `interview-<n>.md` |
+| `saveToNotebook` | boolean | true | writes the interview's folder `interview-<NNN>/` |
 | `captionsShown`, `transcriptDrawer` | boolean | true, false | live room view options |
 
 ### Round
@@ -154,7 +154,7 @@ Profile ──read by──▶ Round(type=final)
 Round 1 ──▶ N Turn ──▶ 0..1 audio file
 Round 1 ──▶ N AffectSample (one per `me` turn, after analysis)
 Round 1 ──▶ 0..1 RoundScore, 0..1 DeliveryMetrics
-Loop 1 ──▶ 0..1 LoopReport ──renders to──▶ content/notes/interviews/interview-<n>.md
+Loop 1 ──▶ 0..1 LoopReport ──renders to──▶ content/notes/interviews/interview-<NNN>/ (report.md and one file per round with a workspace)
 ```
 
 ## State transitions

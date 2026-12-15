@@ -19,7 +19,7 @@ Technical approach, in one paragraph: the Next.js app owns the UI, the session f
 - New JS: CodeMirror 6 (`@codemirror/state`, `view`, `commands`, `language`, `lang-java`, `lang-python`, `lang-javascript`, `lang-cpp`, theme) for the DSA editor.
 - New Python (pinned in `voice-service/requirements.txt`): `faster-whisper`, `onnxruntime`, `kokoro-onnx`, `piper-tts`, `fastapi`, `uvicorn`, `websockets`, `numpy`, `psutil`. No PyTorch.
 
-**Storage**: files only. `data/interviews/**` (session JSON, WAV audio, settings, profile; git-ignored) and a locked report note `content/notes/interviews/interview-<n>.md`. Atomic writes (temp file then rename) as in `lib/practice.ts`.
+**Storage**: files only. `data/interviews/**` (session JSON, WAV audio, settings, profile; git-ignored) and a locked Notebook folder per interview `content/notes/interviews/interview-<NNN>/` (the report and a file per round). Atomic writes (temp file then rename) as in `lib/practice.ts`.
 
 **Testing**: `node:test` through `tsx` for pure TypeScript (metrics, lexicons, turn state machine, schema and quote validation, session store); `pytest` for the sidecar with recorded WAV fixtures; Playwright (already used for this app) with Chromium's fake microphone fed from a WAV for the live room. Three timed spikes (S1 STT speed, S2 TTS speed, S3 Claude streaming) gate the design before UI work depends on them.
 

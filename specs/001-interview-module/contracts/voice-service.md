@@ -4,7 +4,7 @@ A local FastAPI process, `voice-service/main.py`, started and stopped by the app
 
 - **Address**: `127.0.0.1:7375` only (never `0.0.0.0`).
 - **Auth**: every request carries the per-run token, as header `X-Voice-Token` (HTTP) or query `?token=` (WebSocket). The token is random per engine start, written by the app into the sidecar's environment and returned to the page by `GET /api/interview/voice`.
-- **Origin**: requests with an `Origin` header must be `http://localhost:<appPort>` or `http://127.0.0.1:<appPort>` (default app port 7373). CORS allows exactly those.
+- **Origin**: requests with an `Origin` header must be `http://localhost:<appPort>`, `http://127.0.0.1:<appPort>` or `http://[::1]:<appPort>` (default app port 7373). CORS allows exactly those.
 - **Lifetime**: started with `--parent-pid <pid of the Next server>`; exits by itself when that process is gone.
 - **Errors**: HTTP 401 (bad token), 403 (bad origin), 409 (not ready), 422 (bad body), 503 (model still loading). Body `{ "error": "text" }`.
 

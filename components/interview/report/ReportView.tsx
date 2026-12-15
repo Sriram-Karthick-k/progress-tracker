@@ -2,10 +2,11 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Loader2, RefreshCw } from "lucide-react";
+import { ArrowLeft, BookOpen, Loader2, RefreshCw } from "lucide-react";
 import { ActionMenu } from "@/components/ActionMenu";
 import { Card, PageHeader, SectionTitle } from "@/components/ui";
 import { ROUND_LABEL, VERDICT_LABEL, type AffectLabel, type PublicLoop, type PublicRound } from "@/lib/interviewTypes";
+import { roundWork, workSummary } from "@/lib/interviewWork";
 import { DeliveryPanel } from "./DeliveryPanel";
 import { EmotionStrip } from "./EmotionStrip";
 import { MomentsList } from "./MomentsList";
@@ -13,6 +14,7 @@ import { RubricBars } from "./RubricBars";
 import { ScoreRing } from "./ScoreRing";
 import { TranscriptViewer } from "./TranscriptViewer";
 import { useAnalysis } from "./useAnalysis";
+import { WorkSection } from "./WorkSection";
 import { VERDICT_STYLE } from "./style";
 
 type Tab = "all" | number;
@@ -54,6 +56,7 @@ export function ReportView({ loop: initial, canEdit }: { loop: PublicLoop; canEd
   const rounds = useMemo(() => loop.rounds.filter(played), [loop.rounds]);
   const [tab, setTab] = useState<Tab>(rounds.length > 1 ? "all" : (rounds[0]?.i ?? 0));
   const [notice, setNotice] = useState<string | null>(null);
+  const [saved, setSaved] = useState<string | null>(null);
   const report = loop.report;
   const date = useDate(loop.finishedAt ?? loop.createdAt);
 
@@ -69,6 +72,20 @@ export function ReportView({ loop: initial, canEdit }: { loop: PublicLoop; canEd
     setNotice(null);
     const problem = await analysis.start(round);
     if (problem) setNotice(problem);
+  }
+
+  // Writes the interview's Notebook folder again, even when the setting is off: for an interview from before each had a folder.
+  async function saveToNotebook() {
+    setNotice(null);
+    setSaved(null);
+    try {
+      const res = await fetch(`/api/interview/${loop.n}/note`, { method: "POST" });
+      const j = (await res.json().catch(() => null)) as { href?: string; error?: string } | null;
+      if (!res.ok || !j?.href) setNotice(j?.error ?? "The notes could not be saved.");
+      else setSaved(j.href);
+    } catch {
+      setNotice("The notes could not be saved.");
+    }
   }
 
   // The correction goes to the server, which answers with the whole loop and its report counted again.
@@ -89,6 +106,7 @@ export function ReportView({ loop: initial, canEdit }: { loop: PublicLoop; canEd
     ? [
         { label: "Analyse everything again", icon: <RefreshCw size={15} />, onClick: () => void reanalyze(null), disabled: analysis.running },
         ...(round ? [{ label: `Analyse round ${round.i + 1} again`, icon: <RefreshCw size={15} />, onClick: () => void reanalyze(round.i), disabled: analysis.running }] : []),
+        { label: "Save to Notebook", icon: <BookOpen size={15} />, onClick: () => void saveToNotebook() },
       ]
     : [];
   const subtitle = [date, rounds.map((r) => ROUND_LABEL[r.type]).join(" · ")].filter(Boolean).join(" · ");
@@ -110,6 +128,15 @@ export function ReportView({ loop: initial, canEdit }: { loop: PublicLoop; canEd
         <div role="status" className={`mb-5 flex items-center gap-2.5 rounded-xl border p-3.5 text-sm ${notice ? "border-rose-400/30 bg-rose-500/10 text-rose-200" : "border-indigo-400/25 bg-indigo-500/10 text-indigo-100"}`}>
           {!notice && <Loader2 size={16} className="animate-spin" aria-hidden />}
           {notice ?? "Analysing again… the page updates when it is done."}
+        </div>
+      )}
+
+      {saved && (
+        <div role="status" className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-emerald-400/25 bg-emerald-500/10 p-3.5 text-sm text-emerald-100">
+          Saved: the report and a file for each round, in one folder.
+          <Link href={saved} className="font-bold underline">
+            Open in Notebook
+          </Link>
         </div>
       )}
 
@@ -163,7 +190,7 @@ export function ReportView({ loop: initial, canEdit }: { loop: PublicLoop; canEd
                     <button type="button" onClick={() => setTab(r.i)} className="flex min-h-[52px] w-full items-center gap-3 py-2 text-left">
                       <span className="min-w-0 flex-1">
                         <span className="block text-sm font-semibold text-white">{`${r.i + 1}. ${ROUND_LABEL[r.type]}`}</span>
-                        <span className="block truncate text-xs text-slate-400">{r.topic.title ?? ""}</span>
+                        <span className="block truncate text-xs text-slate-400">{[r.topic.title, workSummary(roundWork(r))].filter(Boolean).join(" · ")}</span>
                       </span>
                       {r.score ? (
                         <>
@@ -204,6 +231,7 @@ export function ReportView({ loop: initial, canEdit }: { loop: PublicLoop; canEd
                   </div>
                 </div>
               </Card>
+              <WorkSection key={round.i} n={loop.n} round={round} />
               {round.score && (
                 <Section title="Scores">
                   <RubricBars dimensions={round.score.dimensions} />

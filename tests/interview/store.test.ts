@@ -141,6 +141,6 @@ test("a summary hides the title of a blind round until it has been taken, and ca
   const design = makeRound(2, "hld", { topic: { kind: "resource", ref: "hld/x", title: "Design a feed", hints: [] }, status: "pending" });
   const s = summarize(makeLoop([blind, taken, design]));
   assert.deepEqual(s.rounds.map((r) => r.title), [HIDDEN_TITLE, "2. Add Two Numbers", "Design a feed"]);
-  assert.deepEqual([s.overall, s.verdict, s.metrics], [null, null, { wpmMedian: null, fillerPer100: null }]);
+  assert.deepEqual([s.overall, s.verdict, s.metrics], [null, null, { wpmMedian: null, fillerPer100: null, confidentShare: null }]);
   assert.ok(!JSON.stringify(s).includes("Two Sum"));
 });

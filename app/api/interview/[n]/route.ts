@@ -4,7 +4,7 @@ import { store, publicLoop } from "@/lib/interview";
 import { applyPatch, parsePatch } from "@/lib/interviewApi";
 import { closeBrain, closeBrainsOfLoop } from "@/lib/interviewBrain";
 import { analysisStatus, startAnalysis } from "@/lib/interviewAnalyze";
-import { writeReportNote } from "@/lib/interviewNote";
+import { deleteReportNote, writeReportNote } from "@/lib/interviewNote";
 import { fail, guardWrite, loopNumber } from "@/lib/interviewRoute";
 
 // GET   /api/interview/{n} -> the loop as the browser may see it: no hidden notes and no title of a blind round
@@ -13,6 +13,8 @@ import { fail, guardWrite, loopNumber } from "@/lib/interviewRoute";
 //                             reanalyze, round.skip. Ending a round starts its analysis in the background (see ./analyze).
 //                             Each is checked against the allowed moves of lib/interviewState.ts (409 with the reason).
 //                             `elapsedSec` is the page's round clock; the server keeps it, capped by the wall clock.
+// DELETE /api/interview/{n} -> removes the interview for good: its folder (session and my recorded audio) and its report note.
+//                             Refused with 409 while a round is live or the report is being written. The number is never reused.
 
 export const dynamic = "force-dynamic";
 
@@ -61,4 +63,21 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
   // A workspace save happens every few seconds: answer with just a receipt, not the whole loop.
   if (action.action === "workspace") return NextResponse.json({ ok: true });
   return NextResponse.json(publicLoop(store.readLoop(n) ?? moved.value));
+}
+
+export async function DELETE(req: NextRequest, { params }: Ctx) {
+  const blocked = guardWrite(req);
+  if (blocked) return blocked;
+  const n = loopNumber(params.n);
+  const loop = n === null ? null : store.readLoop(n);
+  if (n === null || !loop) return fail("There is no such interview.", 404);
+  if (loop.status === "live") return fail("This interview is running. Pause or end it first.", 409);
+  if (analysisStatus(n).status === "running") return fail("The report of this interview is being written. Try again in a moment.", 409);
+  closeBrainsOfLoop(n);
+  try {
+    store.deleteLoop(n);
+  } catch (e) {
+    return fail(`The interview could not be deleted: ${(e as Error).message}`, 500);
+  }
+  return NextResponse.json({ deleted: n, note: deleteReportNote(n) });
 }

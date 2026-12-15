@@ -69,7 +69,7 @@ Outcome is recorded in `research.md` (update the Decision lines); a failed spike
 ## Scenario 7: privacy (SC-006)
 
 1. After the loop run `git status --short` in the repo: only the new report note under `content/notes/interviews/` may appear (and the code changes); no `.wav`, no `data/`, no `session.json`.
-2. `content/notes/interviews/interview-<n>.md` has no full transcript and is read-only in the Notebook (locked).
+2. `content/notes/interviews/interview-<NNN>/` (the report and one file per round with its question, code, notes and board) has no full transcript and is read-only in the Notebook (locked).
 3. Set retention to "never keep audio": after analysis `data/interviews/<n>/audio/` is empty; the transcript and report remain. Delete the loop: its `data/interviews/<n>/` folder and report note are gone.
 
 ## Scenario 8: layout (FR-017, SC-007, SC-008)

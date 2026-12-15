@@ -95,7 +95,7 @@ export function EnginePill({ engine, onSetup, onRestart }: { engine: VoiceStatus
   return (
     <div className="rounded-xl border border-amber-400/30 bg-amber-500/10 p-4" role="alert">
       <p className="flex items-start gap-2 text-sm text-amber-100">
-        <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden /> <span className="min-w-0">{engine.detail}</span>
+        <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden /> <span className="min-w-0">{engine.setup?.error ?? engine.detail}</span>
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         {failedSetup ? (

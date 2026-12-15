@@ -19,7 +19,7 @@ Body `{ "action": "setup" | "start" | "stop" | "restart" }`. `setup` returns at 
 
 ### `GET /api/interview` **(readable remotely)**
 `{ "loops": [LoopSummary], "profile": Profile | null, "settings": Settings }`
-`LoopSummary = { n, status, preset, createdAt, finishedAt, rounds: [{ type, title, status, score }], overall, verdict }`. `title` is hidden (`"Hidden until the report"`) for blind rounds that are not finished.
+`LoopSummary = { n, status, preset, company, createdAt, finishedAt, rounds: [{ type, title, status, score }], overall, verdict, metrics: { wpmMedian, fillerPer100, confidentShare } }`. `company` is set only for an interview planned from a job description; `confidentShare` is 0 to 1 (the part of the labelled moments that read as confident) and null before the report. The hub groups the rows into open interviews and history, and draws the trend from the last 8 finished ones (`lib/interviewTrends.ts`). `title` is hidden (`"Hidden until the report"`) for blind rounds that are not finished.
 
 ### `POST /api/interview`
 Create a loop. Body:
@@ -44,8 +44,11 @@ Body is one of:
 
 Returns the new `status` and, for state changes, the loop summary. 409 when the action is not allowed in the current state (see the state transitions in the data model).
 
-### `DELETE /api/interview/{n}`
-Deletes `data/interviews/<n>/` (including audio, through the sidecar if running, else directly) and the report note if one was written.
+### `DELETE /api/interview/{n}` **(local only)**
+Removes the interview for good: `data/interviews/<n>/` (the session and my recorded audio, removed directly) and the interview's Notebook folder (or the single note file of the older layout) if one was written. `200 { deleted: n, note: boolean }`. `409` while a round is live or the report is being written, `404` when there is no such interview. The number is never reused.
+
+### `POST /api/interview/{n}/note` **(local only)**
+Writes the interview's Notebook folder, `content/notes/interviews/interview-<NNN>/`, even when "save to Notebook" is off, because a person asked: `report.md` and a `round-<i>-<type>.md` for each played round with a workspace (the question, the code, the design notes and diagram, the board as an `excalidraw` block). Never the transcript or audio. `200 { href }` is the Notebook address of the report. `409` until the report exists, `404` when there is no such interview.
 
 ## Turns
 

@@ -8,7 +8,7 @@
 //   ["cheat-sheets"]          the whole folder (and everything in it) is locked
 //   ["practice"]              every practice session (DSA and MySQL), and the rules in practice/overview.md.
 //                             A session's status is changed on the Practice page, not in the editor.
-//   ["interviews"]            the written report of each voice interview (interview-N.md); written by the app only
+//   ["interviews"]            one folder per voice interview (interview-NNN/: its report and a file per round); written by the app only
 //   ["some-folder", "note"]   would lock a single note; the rest of that folder stays editable
 //
 // To unlock something, remove it from this list. Matching is case-insensitive because Windows treats

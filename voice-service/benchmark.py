@@ -87,9 +87,13 @@ def time_decode(model: str, audio: np.ndarray) -> float:
 
     t = Transcriber(model_name=model, threads=THREADS, device="cpu")  # the CPU figure: the slowest the engine will ever be
     t.load()
-    t0 = time.perf_counter()
-    t.transcribe(audio)
-    return time.perf_counter() - t0
+    # the better of two runs: another program busy for a few seconds must not make the PC look slower than it is
+    best = float("inf")
+    for _ in range(2):
+        t0 = time.perf_counter()
+        t.transcribe(audio)
+        best = min(best, time.perf_counter() - t0)
+    return best
 
 
 def cpu_name() -> str:

@@ -92,8 +92,16 @@ export function summarize(loop: Loop): LoopSummary {
     overall: loop.report?.overall ?? null,
     verdict: loop.report?.verdict ?? null,
     rounds: loop.rounds.map((r) => ({ type: r.type, status: r.status, score: r.score?.overall ?? null, title: isBlind(r) ? HIDDEN_TITLE : r.topic.title })),
-    metrics: { wpmMedian: loop.report?.delivery.wpmMedian ?? null, fillerPer100: loop.report?.delivery.fillerPer100 ?? null },
+    company: loop.job?.company ?? null,
+    metrics: { wpmMedian: loop.report?.delivery.wpmMedian ?? null, fillerPer100: loop.report?.delivery.fillerPer100 ?? null, confidentShare: confidentShare(loop) },
   };
+}
+
+/** The part of the labelled moments of a finished report that read as confident; null without a report or any label. */
+function confidentShare(loop: Loop): number | null {
+  const counts = Object.values(loop.report?.emotion.distribution ?? {}) as number[];
+  const total = counts.reduce((a, b) => a + b, 0);
+  return total > 0 ? ((loop.report?.emotion.distribution.confident ?? 0) / total) : null;
 }
 
 export type Store = ReturnType<typeof createStore>;

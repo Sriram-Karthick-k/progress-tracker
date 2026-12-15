@@ -8,6 +8,7 @@ export function ScoreRing({ score, verdict, size = 128, showVerdict = true }: { 
   const c = 2 * Math.PI * r;
   const shown = Math.max(0, Math.min(100, score));
   const style = VERDICT_STYLE[verdict];
+  const small = size < 80; // a small ring (a history card) has room for the number only; the words around it say the rest
   return (
     <div className="flex flex-col items-center gap-2">
       <div className="relative" style={{ width: size, height: size }} role="img" aria-label={`Score ${shown} out of 100, ${VERDICT_LABEL[verdict]}`}>
@@ -27,10 +28,10 @@ export function ScoreRing({ score, verdict, size = 128, showVerdict = true }: { 
         </svg>
         <div className="absolute inset-0 grid place-items-center text-center">
           <div>
-            <div className="font-extrabold leading-none text-white" style={{ fontSize: size * 0.3 }}>
+            <div className="font-extrabold leading-none text-white" style={{ fontSize: size * (small ? 0.36 : 0.3) }}>
               {shown}
             </div>
-            <div className="mt-0.5 text-[11px] uppercase tracking-wider text-slate-400">of 100</div>
+            {!small && <div className="mt-0.5 text-[11px] uppercase tracking-wider text-slate-400">of 100</div>}
           </div>
         </div>
       </div>

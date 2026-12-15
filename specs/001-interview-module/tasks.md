@@ -220,13 +220,13 @@ Single Next.js project plus one sibling Python service, as in plan.md Project St
 
 ### Implementation for User Story 4
 
-- [ ] T097 [US4] Create `voice-service/setup.ps1`: create the venv, install the pinned requirements, download the chosen models into `voice-service/models/`, run both benchmarks, write `voice-service/engine.json`; idempotent, resumable, prints parseable step and percent lines
-- [ ] T098 [US4] Extend `lib/voiceEngine.ts`: the `setting-up` job running T097 with progress parsing (makes T096 pass), automatic start on demand, restart, and recording of the benchmark results. Depends on T035, T097
+- [X] T097 [US4] Create `voice-service/setup.ps1`: create the venv, install the pinned requirements, download the chosen models into `voice-service/models/`, run both benchmarks, write `voice-service/engine.json`; idempotent, resumable, prints parseable step and percent lines
+- [X] T098 [US4] Extend `lib/voiceEngine.ts`: the `setting-up` job running T097 with progress parsing (makes T096 pass), automatic start on demand, restart, and recording of the benchmark results. Depends on T035, T097
 - [X] T099 [US4] Extend `voice-service/main.py` with `--parent-pid` so the engine exits by itself when the Next server is gone (using `psutil`). Depends on T034
-- [ ] T100 [US4] Extend `app/api/interview/voice/route.ts` with the `setup` action and `{ step, pct, log }` progress on `GET`. Depends on T036, T098
-- [ ] T101 [P] [US4] Create `components/interview/EnginePill.tsx`: state pill (not set up, setting up with progress, starting, ready with model names, error with Retry) and the primary Set up button
-- [ ] T102 [US4] Update `components/interview/InterviewHub.tsx` to show T101, disable the preset tiles until the engine is ready, and start the engine on page open. Depends on T073, T101, T100
-- [ ] T103 [US4] Update `components/interview/hooks/useVoiceEngine.ts` and `components/interview/LiveRoom.tsx`: when the engine socket closes or health fails, show a banner within 5 s with Type instead and Restart engine, keep the round going on typed turns (`Turn.source` `typed`), lose nothing. Depends on T039, T078
+- [X] T100 [US4] Extend `app/api/interview/voice/route.ts` with the `setup` action and `{ step, pct, log }` progress on `GET`. Depends on T036, T098
+- [X] T101 [P] [US4] Create `components/interview/EnginePill.tsx`: state pill (not set up, setting up with progress, starting, ready with model names, error with Retry) and the primary Set up button
+- [X] T102 [US4] Update `components/interview/InterviewHub.tsx` to show T101, disable the preset tiles until the engine is ready, and start the engine on page open. Depends on T073, T101, T100
+- [X] T103 [US4] Update `components/interview/hooks/useVoiceEngine.ts` and `components/interview/LiveRoom.tsx`: when the engine socket closes or health fails, show a banner within 5 s with Type instead and Restart engine, keep the round going on typed turns (`Turn.source` `typed`), lose nothing. Depends on T039, T078
 
 **Checkpoint**: no terminal commands remain for setup, start or recovery (SC-005).
 
@@ -264,15 +264,15 @@ Single Next.js project plus one sibling Python service, as in plan.md Project St
 
 ### Tests for User Story 6 (write first, they must fail)
 
-- [ ] T112 [P] [US6] Write failing tests `tests/interview/trends.test.ts`: score, pace, filler rate and share-of-confident-moments series over the last 8 loops, a single loop gives a single point, blind round titles stay hidden in the list until the loop is done
+- [X] T112 [P] [US6] Write failing tests `tests/interview/trends.test.ts`: score, pace, filler rate and share-of-confident-moments series over the last 8 loops, a single loop gives a single point, blind round titles stay hidden in the list until the loop is done
 
 ### Implementation for User Story 6
 
-- [ ] T113 [P] [US6] Create `lib/interviewTrends.ts` (pure): the trend series and the `LoopSummary` shaping from `contracts/interview-api.md`. Makes T112 pass. Depends on T012
-- [ ] T114 [US6] Extend `app/api/interview/route.ts` `GET` to return `LoopSummary` rows with `Topic.title` hidden for unfinished blind rounds, readable from other devices (read only). Depends on T113, T069
-- [ ] T115 [US6] Add `DELETE` to `app/api/interview/[n]/route.ts`: remove `data/interviews/<n>/` (audio through the sidecar when running, directly otherwise) and the report note. Depends on T086
-- [ ] T116 [P] [US6] Create `components/interview/TrendsCard.tsx`: `recharts` lines for score, pace, filler rate and confident-moment share. Depends on T113
-- [ ] T117 [US6] Update `components/interview/InterviewHub.tsx`: history rows with date, round chips with scores, overall and verdict, a `...` menu (open report, delete with confirm), and T116; on 390 px the rows keep their menu visible. Depends on T102, T116, T114, T115
+- [X] T113 [P] [US6] Create `lib/interviewTrends.ts` (pure): the trend series and the `LoopSummary` shaping from `contracts/interview-api.md`. Makes T112 pass. Depends on T012
+- [X] T114 [US6] Extend `app/api/interview/route.ts` `GET` to return `LoopSummary` rows with `Topic.title` hidden for unfinished blind rounds, readable from other devices (read only). Depends on T113, T069
+- [X] T115 [US6] Add `DELETE` to `app/api/interview/[n]/route.ts`: remove `data/interviews/<n>/` (audio through the sidecar when running, directly otherwise) and the report note. Depends on T086
+- [X] T116 [P] [US6] Create `components/interview/TrendsCard.tsx`: `recharts` lines for score, pace, filler rate and confident-moment share. Depends on T113
+- [X] T117 [US6] Update `components/interview/InterviewHub.tsx`: history rows with date, round chips with scores, overall and verdict, a `...` menu (open report, delete with confirm), and T116; on 390 px the rows keep their menu visible. Depends on T102, T116, T114, T115
 - [ ] T118 [US6] Update `components/interview/report/TranscriptViewer.tsx`: a play button per `me` turn that streams `data/interviews/<n>/audio/r<round>-t<turn>.wav` from the sidecar with Range requests, and 'Start the voice engine to replay' when it is stopped. Depends on T092, T039
 - [ ] T119 [US6] Enforce `LoopSettings.audioRetention`: delete audio when analysis finishes for `never` (in `lib/interviewAnalyze.ts`) and call `POST /v1/audio/prune` by age for `7d` and `30d` when the hub opens (in `components/interview/InterviewHub.tsx`). Depends on T083, T117
 - [ ] T120 [US6] Make the phone case explicit: write routes and the live room, lobby and builder stay local-only, while `/interview`, a finished report and settings (view) render for remote readers with the engine row reading 'Voice runs on the PC' (`isLocalRequest` from `lib/localOnly.ts`). Depends on T117, T107
@@ -306,6 +306,19 @@ Single Next.js project plus one sibling Python service, as in plan.md Project St
 - [X] T132 [US2] `POST /api/interview/plan` in `app/api/interview/plan/route.ts` (local only, Claude at low effort, 1.5 minute limit)
 - [X] T133 [US2] Builder and hub: `components/interview/LoopBuilder.tsx` (Auto first and the default; company and description fields, Plan my interview, the plan card, the editable round list with each round's reason, Start only after a plan, a note when the text changed after planning), `components/interview/RoundRow.tsx` (`why`), `components/interview/InterviewHub.tsx` (Auto tile), `app/interview/new/page.tsx`
 - [X] T134 [US2] Check it in the browser at 1400 px dark and 390 px light, then one real plan from a sample posting, then create the loop and open round 1 (no scratch loop is left behind)
+
+---
+
+## Addendum: What I made in each round is kept, shown and saved per interview (requested after Phase 8)
+
+**Goal**: the board, the code and the design notes of every round stay with the interview and can be opened again; the interviewer sees how the board is laid out, not only its labels; each interview's Notebook note is a folder of its own.
+
+- [X] T135 [US2] Describe the HLD board from its geometry, not only its labels: `lib/interviewScene.ts` (rows from top to bottom, regions, arrows resolved by binding or by the box under the tip, direction, unconnected boxes, loose ends, text beside boxes, strokes that cannot be read; no raw coordinates), tests in `tests/interview/scene.test.ts`, and how to read it in the HLD prompt of `lib/interviewPrompts.ts`
+- [X] T136 [P] [US2] `lib/interviewWork.ts` (pure, client-safe): the question and scenario of a round, its code, notes, Mermaid diagram and board read back from the saved round; `tests/interview/work.test.ts`
+- [X] T137 [US2] Rework `lib/interviewNote.ts`: one folder per interview, `content/notes/interviews/interview-<NNN>/` with `report.md` and `round-<i>-<type>.md` (question, code in a fenced block, design notes with the diagram kept, the board as an `excalidraw` block the Notebook draws); the old single file goes once the folder is written; delete removes the folder; a `force` option ignores the setting; tests in `tests/interview/note.test.ts`. No transcript and no recording (SC-006)
+- [X] T138 [US2] `POST /api/interview/{n}/note` in `app/api/interview/[n]/note/route.ts` (local only) and "Save to Notebook" in the report menu, so an interview from before the folders can be saved
+- [X] T139 [US2] "Your work" on the report page and on the page of a stopped interview: `components/interview/report/WorkSection.tsx` (question, code with copy, notes, the class diagram via `components/interview/workspaces/useDiagram.ts`, the whiteboard read only and fitted into its frame, a download of the `.excalidraw` file), a line per round in the All rounds list, `app/interview/[n]/page.tsx`
+- [X] T140 [US2] Check it in the browser at 1400 px dark and 390 px light (report tabs, a stopped interview, the Notebook files), with scratch loops that are removed afterwards
 
 ---
 

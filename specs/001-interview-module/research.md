@@ -85,7 +85,7 @@ Phase 0 output. Every "NEEDS CLARIFICATION" from the plan's Technical Context is
 
 ## R9. Where things live (storage and privacy)
 
-- **Decision**: `data/interviews/<n>/session.json` (turns, metrics, affect) and `data/interviews/<n>/audio/turn-<k>.wav` (my voice only, 16 kHz mono), plus `data/interviews/profile.json` and `settings.json`. `data/` is added to `.gitignore`. The finished report is also written as a **locked note** `content/notes/interviews/interview-<n>.md` (summary, scores, delivery table, emotion moments with quotes, actions; no full transcript, no audio), controlled by a "save report to Notebook" setting. Writes are atomic (temp file, then rename), as in `lib/practice.ts`.
+- **Decision**: `data/interviews/<n>/session.json` (turns, metrics, affect) and `data/interviews/<n>/audio/turn-<k>.wav` (my voice only, 16 kHz mono), plus `data/interviews/profile.json` and `settings.json`. `data/` is added to `.gitignore`. The finished report is also written as a **locked Notebook folder** `content/notes/interviews/interview-<NNN>/` (`report.md`: summary, scores, delivery table, emotion moments with quotes, actions; and a `round-<i>-<type>.md` per round with what was made in it: question, code, design notes and diagram, the board; no full transcript, no audio), controlled by a "save report to Notebook" setting. Writes are atomic (temp file, then rename), as in `lib/practice.ts`.
 - **Rationale**: the notes sync commits `content/`, so audio and raw speech must live outside it (SC-006). Keeping the report as a note matches Practice and makes it searchable. The existing lock list in `lib/noteLock.ts` gets `["interviews"]`.
 - **Retention**: audio deleted by age (7, 30 days, forever, never keep); transcripts and reports stay.
 

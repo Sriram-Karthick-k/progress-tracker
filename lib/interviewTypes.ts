@@ -376,7 +376,10 @@ export type LoopSummary = {
   overall: number | null;
   verdict: Verdict | null;
   rounds: { type: RoundType; status: RoundStatus; score: number | null; title: string | null }[];
-  metrics: { wpmMedian: number | null; fillerPer100: number | null };
+  /** The company of an interview planned from a job description. */
+  company: string | null;
+  /** `confidentShare` is the part of the labelled moments that read as confident, 0 to 1. */
+  metrics: { wpmMedian: number | null; fillerPer100: number | null; confidentShare: number | null };
 };
 
 /** Where the one-time setup is, while it runs (and after it failed, with the reason). */

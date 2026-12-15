@@ -1,8 +1,14 @@
-# 28. Interview 28: LLD, No hire (5)
+# Interview 28: Report
 
-**2026-12-15.** Overall 5 of 100, No hire. Scored by sonnet; the delivery numbers are counted from the transcript, not judged.
+**2026-12-15, LLD.** Overall 5 of 100, No hire. Scored by sonnet; the delivery numbers are counted from the transcript, not judged.
 
 This loop ended almost before it began. You opened with a short, unfinished sentence and then asked for the problem to be repeated, so the design work for the bakery cake pricing and template system never started. With no requirements, entities or patterns on the table, there was nothing for the interviewer to assess beyond your delivery, which was clean and steady in pace.
+
+## Your work
+
+- [Round 1: LLD, Design a Custom Cake Order Pricing and Template System for a Bakery Chain](/notebook/interviews/interview-028/round-1-lld): nothing was written.
+
+The full transcript and any recordings stay in the app, on the report page of this interview, not in the Notebook.
 
 ## Rounds
 

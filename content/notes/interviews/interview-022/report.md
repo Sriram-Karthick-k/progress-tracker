@@ -1,8 +1,14 @@
-# 22. Interview 22: DSA, No hire (0)
+# Interview 22: Report
 
-**2026-12-15.** Overall 0 of 100, No hire. Scored by sonnet; the delivery numbers are counted from the transcript, not judged.
+**2026-12-15, DSA.** Overall 0 of 100, No hire. Scored by sonnet; the delivery numbers are counted from the transcript, not judged.
 
 The written summary could not be written this time. The scores and delivery numbers below are complete; use Re-analyse to try the summary again.
+
+## Your work
+
+- [Round 1: DSA, 721. Accounts Merge](/notebook/interviews/interview-022/round-1-dsa): nothing was written.
+
+The full transcript and any recordings stay in the app, on the report page of this interview, not in the Notebook.
 
 ## Rounds
 

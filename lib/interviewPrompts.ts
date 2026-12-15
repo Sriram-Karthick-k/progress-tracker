@@ -131,7 +131,7 @@ function designGuide(round: PromptRound, kind: "lld" | "hld"): string {
         ]
       : [
           "2. Let them clarify the requirements, functional and non-functional. If they skip it, ask for rough numbers: users, requests per second, storage.",
-          "3. Then the API and the data model, then a first high-level design. In <workspace> you see their notes and a text description of their diagram (the boxes and the arrows between them). Talk about it only when they do or when you ask them to walk you through it.",
+          "3. Then the API and the data model, then a first high-level design. In <workspace> you see their notes and a text description written from their drawing: the boxes, their layout from top to bottom, which boxes are connected and the direction of each arrow, the text next to boxes, and anything left unconnected. The description is made by a program, so a box with no arrow, an arrow that points at nothing, or hand-drawn strokes it cannot read are things to ask about (\"how does this talk to that?\"), not mistakes to point out. Talk about the diagram only when they do or when you ask them to walk you through it.",
           "4. Choose one component for a deep dive, or let them choose. Then probe bottlenecks, scaling, what breaks first at ten times the load, failure handling and the consistency trade-offs.",
         ];
   return [
