@@ -1,9 +1,9 @@
-# 4. SQL Cheat Sheet — Queries, Joins, Windows & Interview Patterns
+# 4. MySQL Cheat Sheet — Queries, Joins, Windows, Data Changes, Transactions, Indexes & Interview Patterns
 
-One page, in the order you learn it: reading rows, grouping, joins, subqueries, window functions, functions, then changing data. PostgreSQL syntax; every example runs against the sample data below, and results are shown where they teach something.
+One page, in the order it is learned: reading rows, grouping, joins, subqueries, window functions, functions, defining and changing data (including `TRUNCATE`), transactions and locking, indexes and `EXPLAIN`, then the interview patterns. MySQL 8.4 syntax; every example runs against the sample data below, and results are shown where they teach something.
 
 > [!NOTE]
-> **Being rewritten for MySQL 8.4.** The sample data and sections 1 to 5 are done: every query there was run on MySQL 8.4, and the output shown is the real output. Sections 6 to 9 are still PostgreSQL and have not been re-run. The "Postgres:" notes come from the original sheet and were not re-run.
+> **Every query on this page was run on MySQL 8.4.13, and the output shown is the real output.** Where Postgres differs, a short "Postgres:" note sits beside the query. Those notes come from the original sheet and were not re-run. A few sentences marked *(manual)* describe documented behaviour that was not run here. The `rows` figures in `EXPLAIN` output are the optimizer's estimates and change slightly from one load of the data to the next.
 
 ## Sample data
 
@@ -176,7 +176,22 @@ FROM orders WHERE order_id IN (3, 4, 11);
 | 4 | 0.00 |
 | 11 | 0.00 |
 
-**What to notice.** NULLIF is how you dodge a divide-by-zero: `x / NULLIF(divisor, 0)`. MySQL returns NULL for `5 / 0` in a SELECT (with a warning), so there it is only a safe habit. **Postgres:** `5 / 0` raises an error, so NULLIF is needed there.
+**What to notice.** NULLIF is how you dodge a divide-by-zero: `x / NULLIF(divisor, 0)`. MySQL returns NULL for `5 / 0` in a SELECT (with a warning), but an `UPDATE` or `INSERT` that divides by zero fails in strict mode with `ERROR 1365 (22012): Division by 0`, so NULLIF is the safe habit there. **Postgres:** `5 / 0` raises an error everywhere, so NULLIF is needed.
+
+_MySQL's two-argument shortcuts — IFNULL and IF_
+
+```sql
+SELECT order_id, IFNULL(amount, 0) AS amt, IF(amount > 4000, 'big', 'small') AS size
+FROM orders WHERE order_id IN (1, 2, 4);
+```
+
+| order_id | amt | size |
+|---|---|---|
+| 1 | 5000.00 | big |
+| 2 | 3000.00 | small |
+| 4 | 0.00 | small |
+
+**What to notice.** `IFNULL(a, b)` is `COALESCE` with exactly two arguments. `IF(cond, a, b)` is a one-line `CASE`. A NULL condition counts as false, so order 4 (NULL amount) is 'small' here; a real `CASE` with an `IS NULL` branch (below) is needed to label it 'unknown'. Both are MySQL spellings; `COALESCE` and `CASE` run on every database.
 
 
 
@@ -309,6 +324,20 @@ SELECT name FROM customers WHERE name LIKE '%a';
 
 **What to notice.** MySQL's LIKE ignores case by default, so `LIKE 'a%'` also returns Aarav. There is no ILIKE. For a case-sensitive match use `LIKE BINARY 'a%'` (it returns nothing here). **Postgres:** LIKE is case-sensitive, and ILIKE is the case-insensitive form.
 
+_REGEXP — a regular expression instead of `%` and `_`_
+
+```sql
+SELECT name FROM customers WHERE name REGEXP '^[A-K]' ORDER BY name;
+```
+
+| name |
+|---|
+| Aarav |
+| Diya |
+| Karthik |
+
+**What to notice.** `REGEXP` (also spelled `RLIKE`) matches anywhere in the text unless the pattern is anchored with `^` or `$`, and it ignores case like LIKE does. `REGEXP` cannot use an index to narrow the rows *(manual)*; a `LIKE 'abc%'` prefix can (section 9). **Postgres:** the operator is `~` (case-sensitive) or `~*`.
+
 
 
 ### DISTINCT — remove duplicates
@@ -391,6 +420,24 @@ SELECT order_id, amount FROM orders ORDER BY amount ASC LIMIT 3;
 
 **Postgres:** the default is the opposite (ASC puts NULLs last, DESC puts them first) and it has `NULLS FIRST` / `NULLS LAST`; MySQL has neither keyword. MySQL also accepts `LIMIT 3, 3`, which means offset 3, count 3 and is easy to misread, so prefer `OFFSET`. (SQL Server uses TOP instead of LIMIT.)
 
+_A custom sort order — FIELD()_
+
+```sql
+SELECT name, status
+FROM (SELECT 'b' AS name, 'pending' AS status
+      UNION ALL SELECT 'a', 'completed'
+      UNION ALL SELECT 'c', 'cancelled') t
+ORDER BY FIELD(status, 'pending', 'completed', 'cancelled');
+```
+
+| name | status |
+|---|---|
+| b | pending |
+| a | completed |
+| c | cancelled |
+
+**What to notice.** `FIELD(x, v1, v2, ...)` returns the position of `x` in the list, so sorting by it sorts in the order you wrote. A value missing from the list gets 0 and sorts first. The portable form is `ORDER BY CASE status WHEN 'pending' THEN 1 WHEN 'completed' THEN 2 ELSE 3 END`.
+
 
 
 ## 2. Aggregation and grouping
@@ -411,6 +458,19 @@ FROM orders;
 | 12 | 10 | 49000.00 | 4900.000000 | 1000.00 | 9000.00 |
 
 **What to notice.** COUNT(\*) = 12 (all rows) but COUNT(amount) = 10 (non-NULL only). AVG divides by 10, not 12 → 49000/10 = 4900. `COUNT(order_id)` also gives 12, because a primary key is never NULL.
+
+_COUNT(DISTINCT) — unique values only_
+
+```sql
+SELECT COUNT(DISTINCT city) AS cities, COUNT(city) AS non_null_cities, COUNT(*) AS customers
+FROM customers;
+```
+
+| cities | non_null_cities | customers |
+|---|---|---|
+| 3 | 6 | 8 |
+
+**What to notice.** Three different counts on the same column: 3 distinct cities, 6 rows with a city, 8 rows. `COUNT(DISTINCT col)` skips NULL, like every aggregate. It also works inside a group: `COUNT(DISTINCT o.customer_id)` counts the customers behind a join (section 3, fan-out).
 
 
 
@@ -1328,189 +1388,1249 @@ ORDER BY account_id, txn_date, id;
 
 
 
+### NTILE, FIRST_VALUE, LAST_VALUE, NTH_VALUE and named windows
+
+More window functions over the same ordered window. `WINDOW w AS (...)` names a window once so several functions can reuse it with `OVER w`.
+
+```sql
+SELECT day, revenue,
+       NTILE(3) OVER w AS bucket,
+       FIRST_VALUE(day) OVER w AS best_day,
+       LAST_VALUE(day) OVER w AS last_default_frame,
+       LAST_VALUE(day) OVER (w ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS worst_day,
+       NTH_VALUE(day, 2) OVER (w ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS second_best_day
+FROM daily_sales
+WINDOW w AS (ORDER BY revenue DESC, day)
+ORDER BY revenue DESC, day
+LIMIT 5;
+```
+
+| day | revenue | bucket | best_day | last_default_frame | worst_day | second_best_day |
+|---|---|---|---|---|---|---|
+| 2024-03-09 | 210 | 1 | 2024-03-09 | 2024-03-09 | 2024-03-07 | 2024-03-05 |
+| 2024-03-05 | 200 | 1 | 2024-03-09 | 2024-03-05 | 2024-03-07 | 2024-03-05 |
+| 2024-03-06 | 180 | 1 | 2024-03-09 | 2024-03-06 | 2024-03-07 | 2024-03-05 |
+| 2024-03-10 | 170 | 1 | 2024-03-09 | 2024-03-10 | 2024-03-07 | 2024-03-05 |
+| 2024-03-08 | 160 | 2 | 2024-03-09 | 2024-03-08 | 2024-03-07 | 2024-03-05 |
+
+**What to notice.** `NTILE(3)` splits the 10 rows into buckets of 4, 3 and 3 rows: the first buckets take the extra rows. `LAST_VALUE` with the default frame stops at the current row, so `last_default_frame` just repeats each row's own day. To get the real last row, widen the frame to `UNBOUNDED FOLLOWING` (`worst_day`). `NTH_VALUE` needs the same wide frame. The window orders by `revenue DESC, day`, so rows that tie on revenue always land in the same bucket.
+
+_PERCENT_RANK and CUME_DIST — where a row sits in the whole set_
+
+```sql
+SELECT day, revenue,
+       ROUND(PERCENT_RANK() OVER (ORDER BY revenue), 3) AS pct_rank,
+       ROUND(CUME_DIST()    OVER (ORDER BY revenue), 3) AS cume
+FROM daily_sales
+ORDER BY revenue, day;
+```
+
+| day | revenue | pct_rank | cume |
+|---|---|---|---|
+| 2024-03-07 | 90 | 0 | 0.1 |
+| 2024-03-01 | 100 | 0.111 | 0.2 |
+| 2024-03-03 | 120 | 0.222 | 0.4 |
+| 2024-03-04 | 120 | 0.222 | 0.4 |
+| 2024-03-02 | 150 | 0.444 | 0.5 |
+| 2024-03-08 | 160 | 0.556 | 0.6 |
+| 2024-03-10 | 170 | 0.667 | 0.7 |
+| 2024-03-06 | 180 | 0.778 | 0.8 |
+| 2024-03-05 | 200 | 0.889 | 0.9 |
+| 2024-03-09 | 210 | 1 | 1 |
+
+**What to notice.** `PERCENT_RANK` is (rank - 1) / (rows - 1), so the smallest row is 0 and the largest is 1. `CUME_DIST` is the share of rows at or below the current one, so it never reaches 0. The two tied days (120) get the same value in both columns.
+
+
+
 ## 6. Functions and types
 
 ### String functions
 
-Join, slice, and reshape text. || and CONCAT join; UPPER/LOWER change case; LENGTH, SUBSTRING, LEFT/RIGHT, TRIM, REPLACE, SPLIT_PART, POSITION do the rest.
-
-_The toolkit (self-contained → provably correct)_
+Join, slice and reshape text. `CONCAT` joins; `||` does not (see the trap below).
 
 ```sql
-SELECT 'a' || 'b'               AS concat,
-       CONCAT('x', 1, 'y')      AS concat_fn,
-       UPPER('hi')              AS upper,
-       LENGTH('hello')          AS len,
-       SUBSTRING('abcdef', 2, 3) AS sub,
-       LEFT('hello', 2)         AS left2,
-       TRIM('  x  ')            AS trimmed,
-       REPLACE('a-b-c','-','_') AS repl,
-       SPLIT_PART('a,b,c', ',', 2) AS part2,
-       POSITION('c' IN 'abc')   AS pos;
+SELECT CONCAT('a', 'b')            AS concat_fn,
+       CONCAT('x', 1, 'y')         AS mixed,
+       CONCAT('a', NULL, 'b')      AS concat_null,
+       CONCAT_WS('-', 'a', NULL, 'c') AS concat_ws,
+       UPPER('hi')                 AS upper_fn,
+       LOWER('HI')                 AS lower_fn,
+       LENGTH('héllo')             AS bytes,
+       CHAR_LENGTH('héllo')        AS chars;
 ```
 
-| concat | concat_fn | upper | len | sub | left2 | trimmed | repl | part2 | pos |
-|---|---|---|---|---|---|---|---|---|---|
-| ab | x1y | HI | 5 | bcd | he | x | a_b_c | b | 3 |
-
-_STRING_AGG — list each city's people_
+| concat_fn | mixed | concat_null | concat_ws | upper_fn | lower_fn | bytes | chars |
+|---|---|---|---|---|---|---|---|
+| ab | x1y | NULL | a-c | HI | hi | 6 | 5 |
 
 ```sql
-SELECT city, STRING_AGG(name, ', ' ORDER BY name) AS people
-FROM customers
-GROUP BY city;
+SELECT SUBSTRING('abcdef', 2, 3)  AS sub,
+       LEFT('hello', 2)           AS left2,
+       RIGHT('hello', 2)          AS right2,
+       TRIM('  x  ')              AS trimmed,
+       REPLACE('a-b-c', '-', '_') AS repl,
+       LOCATE('c', 'abc')         AS pos,
+       LPAD('7', 3, '0')          AS padded,
+       REVERSE('abc')             AS rev,
+       REPEAT('ab', 3)            AS rep;
 ```
 
-| city | people |
-|---|---|
-| Bengaluru | Diya, Sana |
-| Chennai | Aarav, Rohan, Vikram |
-| Mumbai | Karthik |
-| NULL | Meera, Priya |
+| sub | left2 | right2 | trimmed | repl | pos | padded | rev | rep |
+|---|---|---|---|---|---|---|---|---|
+| bcd | he | lo | x | a_b_c | 3 | 007 | cba | ababab |
 
-**What to notice.** || returns NULL if ANY operand is NULL — CONCAT() ignores NULLs. STRING_AGG(expr, sep ORDER BY …) concatenates a group; ARRAY_AGG builds an array.
-
-
-
-### Date & time functions
-
-Dates support arithmetic and field extraction. Date − Date = integer days; add/subtract an INTERVAL. EXTRACT/DATE_PART pulls a field; DATE_TRUNC rounds down (great for grouping by month).
+_Splitting on a delimiter — SUBSTRING_INDEX (MySQL has no SPLIT_PART)_
 
 ```sql
-SELECT EXTRACT(YEAR FROM DATE '2024-03-15')    AS yr,
-       EXTRACT(DOW  FROM DATE '2024-03-15')    AS dow,
-       DATE_TRUNC('month', DATE '2024-03-15')  AS month_start,
-       DATE '2024-03-15' - DATE '2024-03-01'   AS days_between,
-       DATE '2024-03-15' + INTERVAL '7 days'   AS next_week,
-       AGE(DATE '2024-03-15', DATE '2000-01-01') AS age;
+SELECT SUBSTRING_INDEX('a,b,c', ',', 2)  AS first_two,
+       SUBSTRING_INDEX('a,b,c', ',', -1) AS last_one,
+       SUBSTRING_INDEX(SUBSTRING_INDEX('a,b,c', ',', 2), ',', -1) AS part2;
 ```
 
-| yr | dow | month_start | days_between | next_week | age |
-|---|---|---|---|---|---|
-| 2024 | 5 | 2024-03-01 00:00:00 | 14 | 2024-03-22 00:00:00 | 24 years 2 mons 14 days |
+| first_two | last_one | part2 |
+|---|---|---|
+| a,b | c | b |
 
-**What to notice.** CURRENT_DATE / NOW() / CURRENT_TIMESTAMP give the current date/time. (Literals used below so the output is deterministic.)
-
-
-
-### CAST & numeric functions
-
-Convert types with CAST(x AS type) or the Postgres shorthand x::type. Numeric helpers: ROUND, CEIL, FLOOR, ABS, MOD/%, GREATEST, LEAST.
+_FORMAT — thousands separators (returns text)_
 
 ```sql
-SELECT 5 / 2            AS int_div,
-       5.0 / 2          AS real_div,
-       '42'::int + 8    AS casted,
+SELECT FORMAT(1234567.891, 2) AS formatted;
+```
+
+| formatted |
+|---|
+| 1,234,567.89 |
+
+**What to notice.** `CONCAT` returns NULL if any argument is NULL; `CONCAT_WS(sep, ...)` skips NULL arguments and puts the separator only between the values that remain. `LENGTH` counts bytes and `CHAR_LENGTH` counts characters: the accented `é` takes two bytes in utf8mb4, so the two differ. `SUBSTRING_INDEX(s, d, n)` returns everything before the n-th delimiter (a negative n counts from the right); nesting two calls picks the middle piece. **Postgres:** `SPLIT_PART(s, ',', 2)` and `STRING_AGG`.
+
+> [!WARNING]
+> **`||` is not concatenation in MySQL.** It is a synonym for `OR`. `SELECT 'a' || 'b'` returns `0`, not `ab`:
+>
+> ```sql
+> SELECT 'a' || 'b' AS wrong_concat;   -- 0, with 3 warnings
+> ```
+>
+> The warnings are the deprecation of `||` as `OR`, then `Truncated incorrect DOUBLE value: 'a'` and the same for `'b'`: both strings were turned into the number 0. Use `CONCAT()`. **Postgres:** `||` is concatenation, and with a NULL operand it returns NULL.
+
+
+
+### Date and time functions
+
+Pull a field out of a date, add or subtract an interval, measure the gap between two dates, and turn a date into text.
+
+```sql
+SELECT YEAR('2024-03-15')       AS yr,
+       MONTH('2024-03-15')      AS mon,
+       DAY('2024-03-15')        AS d,
+       DAYOFWEEK('2024-03-15')  AS dow_sun1,
+       WEEKDAY('2024-03-15')    AS dow_mon0,
+       DAYNAME('2024-03-15')    AS dayname,
+       QUARTER('2024-03-15')    AS q;
+```
+
+| yr | mon | d | dow_sun1 | dow_mon0 | dayname | q |
+|---|---|---|---|---|---|---|
+| 2024 | 3 | 15 | 6 | 4 | Friday | 1 |
+
+```sql
+SELECT DATEDIFF('2024-03-15', '2024-03-01')                         AS days_between,
+       DATE_ADD('2024-03-15', INTERVAL 7 DAY)                       AS next_week,
+       DATE_SUB('2024-03-15', INTERVAL 1 MONTH)                     AS month_ago,
+       '2024-03-15' + INTERVAL 1 YEAR                               AS next_year,
+       LAST_DAY('2024-02-10')                                       AS month_end,
+       TIMESTAMPDIFF(YEAR, '2000-01-01', '2024-03-15')              AS age_years,
+       TIMESTAMPDIFF(HOUR, '2024-03-15 08:00:00', '2024-03-16 10:30:00') AS hours;
+```
+
+| days_between | next_week | month_ago | next_year | month_end | age_years | hours |
+|---|---|---|---|---|---|---|
+| 14 | 2024-03-22 | 2024-02-15 | 2025-03-15 | 2024-02-29 | 24 | 26 |
+
+_Date to text and text to date — DATE_FORMAT and STR_TO_DATE_
+
+```sql
+SELECT DATE_FORMAT('2024-03-15 14:05:09', '%Y-%m')    AS ym,
+       DATE_FORMAT('2024-03-15 14:05:09', '%d %b %Y') AS pretty,
+       DATE_FORMAT('2024-03-15 14:05:09', '%H:%i')    AS hm,
+       STR_TO_DATE('15/03/2024', '%d/%m/%Y')          AS parsed,
+       DATE_FORMAT('2024-03-15', '%Y-%m-01')          AS month_start;
+```
+
+| ym | pretty | hm | parsed | month_start |
+|---|---|---|---|---|
+| 2024-03 | 15 Mar 2024 | 14:05 | 2024-03-15 | 2024-03-01 |
+
+_Orders per month — DATE_FORMAT as the group key (MySQL's DATE_TRUNC)_
+
+```sql
+SELECT DATE_FORMAT(order_date, '%Y-%m') AS month, COUNT(*) AS orders, SUM(amount) AS total
+FROM orders
+GROUP BY month
+ORDER BY month;
+```
+
+| month | orders | total |
+|---|---|---|
+| 2024-01 | 2 | 13000.00 |
+| 2024-02 | 4 | 6000.00 |
+| 2024-03 | 6 | 30000.00 |
+
+**What to notice.** The format codes are `%Y` year, `%m` month, `%d` day, `%H` hour, `%i` minute, `%s` second, `%b` short month name. MySQL lets `GROUP BY` use a SELECT alias (`GROUP BY month`). `CURDATE()`, `NOW()` and `CURRENT_TIMESTAMP` return the current date or time, so their output changes on every run. `DAYOFWEEK` counts Sunday as 1; `WEEKDAY` counts Monday as 0. **Postgres:** `EXTRACT(YEAR FROM d)`, `DATE_TRUNC('month', d)`, `AGE(a, b)` and `d + INTERVAL '7 days'`; MySQL has no `DATE_TRUNC` and no `AGE`.
+
+> [!WARNING]
+> **Subtracting dates with `-` does not give days.** MySQL turns each date into a number (20240402) and subtracts the numbers:
+>
+> ```sql
+> SELECT DATE '2024-04-02' - DATE '2024-03-30' AS wrong_days,      -- 72
+>        DATEDIFF('2024-04-02', '2024-03-30')  AS right_days;      -- 3
+> ```
+>
+> The answer is right only by accident when both dates are in the same month. With plain strings (`'2024-04-02' - '2024-03-30'`) it is 0, with warnings. Use `DATEDIFF` for days and `TIMESTAMPDIFF(unit, a, b)` for any other unit. **Postgres:** `date - date` is the number of days.
+
+| Type | Stores | Note |
+|---|---|---|
+| `DATE` | a calendar day | no time part |
+| `DATETIME` | a date and a time exactly as written | no time-zone conversion; years 1000 to 9999 *(manual)* |
+| `TIMESTAMP` | a moment, kept as UTC and shown in the session time zone | years 1970 to 2038 *(manual)* |
+
+`orders.order_date` is a `DATETIME`, which is why `BETWEEN '2024-03-01' AND '2024-03-31'` misses the afternoon of the 31st (section 1).
+
+
+
+### Numbers: division, rounding and the TRUNCATE function
+
+```sql
+SELECT 5 / 2          AS slash,
+       5 DIV 2        AS div_fn,
+       17 % 5         AS modulo,
+       MOD(17, 5)     AS mod_fn,
        ROUND(2.567, 2)  AS rounded,
-       CEIL(2.1)        AS ceil,
-       FLOOR(2.9)       AS floor,
-       ABS(-7)          AS abs,
-       17 % 5           AS modulo,
-       GREATEST(3,9,4)  AS greatest,
-       LEAST(3,9,4)     AS least;
+       TRUNCATE(2.567, 2) AS truncated,
+       ROUND(1234, -2)  AS hundreds,
+       CEIL(2.1)      AS ceil_fn,
+       FLOOR(2.9)     AS floor_fn,
+       FLOOR(-2.1)    AS floor_neg,
+       ABS(-7)        AS abs_fn,
+       GREATEST(3, 9, 4) AS greatest_fn,
+       LEAST(3, 9, 4)    AS least_fn,
+       POW(2, 10)     AS pow_fn;
 ```
 
-| int_div | real_div | casted | rounded | ceil | floor | abs | modulo | greatest | least |
-|---|---|---|---|---|---|---|---|---|---|
-| 2 | 2.5 | 50 | 2.57 | 3 | 2 | 7 | 2 | 9 | 3 |
+| slash | div_fn | modulo | mod_fn | rounded | truncated | hundreds | ceil_fn | floor_fn | floor_neg | abs_fn | greatest_fn | least_fn | pow_fn |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2.5000 | 2 | 2 | 2 | 2.57 | 2.56 | 1200 | 3 | 2 | -3 | 7 | 9 | 3 | 1024 |
 
-**What to notice.** Integer ÷ integer TRUNCATES: 5 / 2 = 2. Cast a side to numeric for a real result: 5::numeric / 2 = 2.5 (or write 5.0 / 2).
-
-
-
-## 7. Changing data and speed
-
-### INSERT / UPDATE / DELETE / UPSERT
-
-Modify data. INSERT adds rows, UPDATE changes them, DELETE removes them. UPSERT = INSERT … ON CONFLICT (insert, or update if the key already exists — Postgres).
+_ROUND at exactly .5 — exact numbers and floating-point numbers differ_
 
 ```sql
-INSERT INTO customers (customer_id, name, city)
-VALUES (9, 'Nisha', 'Pune');
-
-UPDATE orders SET status = 'completed'
-WHERE order_id = 4;            -- no WHERE = updates ALL rows!
-
-DELETE FROM orders WHERE status = 'cancelled';
-
--- UPSERT: insert, or update the existing row on key clash
-INSERT INTO customers (customer_id, name)
-VALUES (1, 'Aarav K')
-ON CONFLICT (customer_id)
-DO UPDATE SET name = EXCLUDED.name;
+SELECT ROUND(2.5) AS dec_half, ROUND(2.5E0) AS float_half, ROUND(3.5E0) AS float_half2, ROUND(-2.5) AS neg_half;
 ```
 
-**What to notice.** ALWAYS pair UPDATE and DELETE with WHERE — without it they hit EVERY row. Add RETURNING \* to get the affected rows back.
+| dec_half | float_half | float_half2 | neg_half |
+|---|---|---|---|
+| 3 | 2 | 4 | -3 |
+
+**What to notice.** In MySQL `/` is always a decimal division: `5 / 2` is 2.5000, and `6 / 2` is 3.0000. `DIV` is the integer division (2). `TRUNCATE(x, d)` here is a function that cuts the number to `d` decimals without rounding (2.56); it is unrelated to the `TRUNCATE TABLE` statement in section 7. `ROUND` on an exact `DECIMAL` rounds a .5 away from zero (3 and -3), while on a floating-point literal (`2.5E0`) it rounds to the nearest even number (2 and 4). Money belongs in `DECIMAL`, never in `FLOAT`. **Postgres:** `5 / 2` is 2 (integer division) and needs a cast to give 2.5.
 
 
 
-### EXPLAIN + indexes — making queries fast
+### Conditionals, casts and implicit conversion
 
-EXPLAIN ANALYZE shows the plan. Seq Scan = reads the whole table (fine if small; bad for selective lookups on big tables). Index Scan = jumps straight to matching rows.
+`CAST(x AS type)` and `CONVERT(x, type)` change the type explicitly. MySQL also converts silently when two different types meet, which is where the surprises come from.
 
 ```sql
-EXPLAIN ANALYZE SELECT * FROM orders WHERE customer_id = 5;
+SELECT CAST('42' AS UNSIGNED) + 8              AS casted,
+       CAST(2.567 AS SIGNED)                   AS to_int,
+       CAST(5 AS DECIMAL(10,2))                AS as_decimal,
+       CAST('2024-03-15 10:00:00' AS DATE)     AS to_date,
+       CONVERT('7', SIGNED)                    AS conv,
+       '10' + 5                                AS implicit,
+       '3abc' + 1                              AS partial;
 ```
 
-_Add an index on the column you look up by_
+| casted | to_int | as_decimal | to_date | conv | implicit | partial |
+|---|---|---|---|---|---|---|
+| 50 | 3 | 5.00 | 2024-03-15 | 7 | 15 | 4 |
+
+**What to notice.** `CAST(2.567 AS SIGNED)` rounds to 3, it does not cut. `'10' + 5` converts the text to a number (15), and `'3abc' + 1` keeps the digits it can read (4) and raises a warning instead of an error. The target types `CAST` accepts are `SIGNED`, `UNSIGNED`, `DECIMAL(p,s)`, `CHAR`, `DATE`, `DATETIME` and `JSON` *(manual)*; `'3abc' + 1` warns in a `SELECT`. **Postgres:** `x::int` is the shorthand; `'3abc' + 1` is an error there.
+
+> [!WARNING]
+> **Comparing text with a number turns the text into a number.** Any text that does not start with a digit becomes 0, so it equals 0:
+>
+> ```sql
+> SELECT COUNT(*) FROM customers WHERE name = 0;   -- 8: every customer, plus 8 warnings
+> ```
+>
+> The same rule makes an index on a text column useless when the query passes a number (section 9).
+
+
+
+### JSON basics
+
+A `JSON` column stores a validated document. `->` extracts a value as JSON (strings keep their quotes); `->>` extracts it as plain text.
 
 ```sql
-CREATE INDEX idx_orders_customer ON orders (customer_id);
+CREATE TABLE js (id INT PRIMARY KEY, doc JSON);
+INSERT INTO js VALUES (1, '{"name": "Asha", "tags": ["a", "b"], "addr": {"city": "Chennai"}}');
+
+SELECT doc->'$.addr.city'  AS quoted,
+       doc->>'$.addr.city' AS plain,
+       JSON_EXTRACT(doc, '$.tags[1]') AS second_tag
+FROM js;
 ```
 
-**What to notice.** Index HELPS: WHERE/JOIN/ORDER BY columns on large, selective lookups. USELESS: tiny tables, low-selectivity columns (status with 3 values). COSTS: storage + slower INSERT/UPDATE.
+| quoted | plain | second_tag |
+|---|---|---|
+| "Chennai" | Chennai | "b" |
+
+**What to notice.** The path starts with `$`, then `.key` for an object field and `[n]` for an array position (from 0). `->>` is `JSON_UNQUOTE(JSON_EXTRACT(...))`. Filter on a field with `WHERE doc->>'$.addr.city' = 'Chennai'`; an index on it needs a generated column *(manual)*. **Postgres:** `jsonb` with `->`, `->>` and `@>`.
 
 
 
-## 8. Keyword glossary
+## 7. Defining and changing data
+
+The examples in this section that change `customers`, `orders` or `products` run inside a transaction that ends with `ROLLBACK`, so the sample data stays as it was. Section 8 explains transactions.
+
+### CREATE TABLE and data types
+
+```sql
+CREATE TABLE accounts (
+  account_id INT AUTO_INCREMENT PRIMARY KEY,
+  email      VARCHAR(100) NOT NULL UNIQUE,
+  balance    DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+  status     ENUM('active','blocked') NOT NULL DEFAULT 'active',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT chk_balance CHECK (balance >= 0)
+);
+
+DESCRIBE accounts;
+```
+
+| Field | Type | Null | Key | Default | Extra |
+|---|---|---|---|---|---|
+| account_id | int | NO | PRI | NULL | auto_increment |
+| email | varchar(100) | NO | UNI | NULL | |
+| balance | decimal(12,2) | NO | | 0.00 | |
+| status | enum('active','blocked') | NO | | active | |
+| created_at | timestamp | NO | | CURRENT_TIMESTAMP | DEFAULT_GENERATED |
+
+_Constraints at work_
+
+```sql
+INSERT INTO accounts (email) VALUES ('a@x.com');
+INSERT INTO accounts (email, balance) VALUES ('b@x.com', 100), ('c@x.com', 250.50);
+
+INSERT INTO accounts (email) VALUES ('a@x.com');
+-- ERROR 1062 (23000): Duplicate entry 'a@x.com' for key 'accounts.email'
+
+INSERT INTO accounts (email, balance) VALUES ('d@x.com', -5);
+-- ERROR 3819 (HY000): Check constraint 'chk_balance' is violated.
+```
+
+```sql
+CREATE TABLE transfers (
+  transfer_id INT AUTO_INCREMENT PRIMARY KEY,
+  account_id  INT NOT NULL,
+  amount      DECIMAL(12,2) NOT NULL,
+  FOREIGN KEY (account_id) REFERENCES accounts (account_id) ON DELETE CASCADE
+);
+
+INSERT INTO transfers (account_id, amount) VALUES (99, 10);
+-- ERROR 1452 (23000): Cannot add or update a child row: a foreign key constraint fails (...)
+```
+
+**What to notice.** A column left out of `INSERT` gets its `DEFAULT`, or NULL if it has none (and an error if it is `NOT NULL` without a default). `AUTO_INCREMENT` fills the key. `ON DELETE CASCADE` removes the child rows when the parent row goes; the default is to refuse. A foreign key also creates an index on the child column (`account_id` shows `MUL` in `SHOW COLUMNS`). `CHECK` is enforced from MySQL 8.0.16 on *(manual)*. **Postgres:** `SERIAL` or `GENERATED ... AS IDENTITY` instead of `AUTO_INCREMENT`, `BOOLEAN` and `TIMESTAMP` without the 2038 limit.
+
+| Need | Type | Note |
+|---|---|---|
+| Whole numbers | `INT`, `BIGINT` | `BIGINT` for ids that can pass about 2 billion |
+| Money, exact decimals | `DECIMAL(p, s)` | exact; `FLOAT` and `DOUBLE` are approximate and drift |
+| Short text | `VARCHAR(n)` | stores only the length used; `CHAR(n)` is fixed width |
+| Long text | `TEXT` | cannot take a plain default value *(manual)* |
+| Fixed set of values | `ENUM('a','b')` | stored as a number, shown as text |
+| Yes or no | `BOOLEAN` | an alias for `TINYINT(1)`: `TRUE` is 1, `FALSE` is 0 |
+| Date and time | `DATE`, `DATETIME`, `TIMESTAMP` | see section 6 |
+
+The defaults of a new table (`ENGINE=InnoDB`, `utf8mb4`) are visible with `SHOW CREATE TABLE`:
+
+```sql
+CREATE TABLE tiny (id INT PRIMARY KEY, v VARCHAR(5));
+SHOW CREATE TABLE tiny\G          -- \G is a mysql-client shortcut that prints one column per line
+```
+
+```text
+Create Table: CREATE TABLE `tiny` (
+  `id` int NOT NULL,
+  `v` varchar(5) DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+```
+
+> [!WARNING]
+> **`LAST_INSERT_ID()` after a multi-row insert returns the first id of the batch, not the last.** The two-row `INSERT` above created ids 2 and 3, and `SELECT LAST_INSERT_ID()` returned 2. The value is kept per connection, so another session's inserts do not change it.
+
+
+
+### ALTER TABLE — change a table's structure
+
+```sql
+ALTER TABLE accounts ADD COLUMN city VARCHAR(50) AFTER email;
+
+-- the new column is NULL in the existing rows, so a NOT NULL change is refused:
+ALTER TABLE accounts MODIFY COLUMN city VARCHAR(80) NOT NULL DEFAULT 'unknown';
+-- ERROR 1265 (01000): Data truncated for column 'city' at row 1
+
+ALTER TABLE accounts RENAME COLUMN city TO home_city;
+ALTER TABLE accounts DROP COLUMN home_city;
+ALTER TABLE accounts ADD INDEX idx_status (status);
+```
+
+**What to notice.** `ADD COLUMN`, `MODIFY COLUMN` (change the type or the constraints; restate the whole definition), `RENAME COLUMN`, `DROP COLUMN`, `ADD INDEX`, `ADD CONSTRAINT`. To tighten a column to `NOT NULL`, fix the NULLs first (`UPDATE ... SET city = 'unknown' WHERE city IS NULL`). Each `ALTER` commits by itself (section 8). **Postgres:** `ALTER COLUMN ... TYPE`, `SET NOT NULL`.
+
+
+
+### Looking around a database
+
+```sql
+SELECT DATABASE() AS current_db, VERSION() AS version;
+```
+
+| current_db | version |
+|---|---|
+| practice | 8.4.13 |
+
+| Command | Shows |
+|---|---|
+| `SHOW DATABASES;` | every database on the server |
+| `USE practice;` | switch the current database |
+| `SHOW TABLES;` | tables (and views) of the current database |
+| `DESCRIBE orders;` or `SHOW COLUMNS FROM orders;` | columns, types, keys, defaults |
+| `SHOW CREATE TABLE orders;` | the full `CREATE TABLE` statement |
+| `SHOW INDEX FROM orders;` | every index and its columns (section 9) |
+| `SHOW FULL TABLES WHERE Table_type = 'VIEW';` | views only |
+| `SHOW WARNINGS;` | the warnings of the last statement |
+
+
+
+### DELETE vs TRUNCATE vs DROP
+
+All three remove data, but they are different kinds of statement. `DELETE` is DML and works row by row. `TRUNCATE TABLE` and `DROP TABLE` are DDL: they work on the whole table and cannot be rolled back.
+
+| | `DELETE` | `TRUNCATE TABLE` | `DROP TABLE` |
+|---|---|---|---|
+| Removes | the rows that match `WHERE`, or all rows without it | all rows, keeps the table | the table: rows, columns, indexes |
+| `WHERE` | yes | no | no |
+| Rollback | yes, inside a transaction | no: it commits | no: it commits |
+| `AUTO_INCREMENT` counter | keeps counting | restarts at 1 | gone with the table |
+| Rows affected shown | the real count | 0 | 0 |
+| Fires `DELETE` triggers | yes | no *(manual)* | no *(manual)* |
+| Table referenced by a foreign key | allowed while no child row points at the row | refused | refused (`ERROR 3730`) |
+| 1,000,000 rows (example timing) | 3.27 s | 0.15 s | about 0.1 s |
+
+_The counter and the rows-affected figure_
+
+```sql
+CREATE TABLE t_demo (id INT AUTO_INCREMENT PRIMARY KEY, v VARCHAR(10));
+INSERT INTO t_demo (v) VALUES ('a'), ('b'), ('c');
+
+DELETE FROM t_demo;
+-- Query OK, 3 rows affected
+
+INSERT INTO t_demo (v) VALUES ('d');
+SELECT * FROM t_demo;
+```
+
+| id | v |
+|---|---|
+| 4 | d |
+
+```sql
+TRUNCATE TABLE t_demo;
+-- Query OK, 0 rows affected
+
+INSERT INTO t_demo (v) VALUES ('e');
+SELECT * FROM t_demo;
+```
+
+| id | v |
+|---|---|
+| 1 | e |
+
+_Rollback — DELETE comes back, TRUNCATE does not_
+
+```sql
+START TRANSACTION;
+DELETE FROM t_demo;
+ROLLBACK;
+SELECT COUNT(*) AS after_delete_rollback FROM t_demo;     -- 1: the row is back
+
+START TRANSACTION;
+TRUNCATE TABLE t_demo;
+ROLLBACK;
+SELECT COUNT(*) AS after_truncate_rollback FROM t_demo;   -- 0: the row is gone for good
+```
+
+_Foreign keys — what each statement does to a referenced table_
+
+```sql
+TRUNCATE TABLE orders;
+-- ERROR 1701 (42000): Cannot truncate a table referenced in a foreign key constraint
+--   (`practice`.`order_items`, CONSTRAINT `order_items_ibfk_1`)
+
+DELETE FROM orders;
+-- ERROR 1451 (23000): Cannot delete or update a parent row: a foreign key constraint fails ...
+
+DROP TABLE accounts;
+-- ERROR 3730 (HY000): Cannot drop table 'accounts' referenced by a foreign key constraint
+--   'transfers_ibfk_1' on table 'transfers'.
+```
+
+**What to notice.** `TRUNCATE` is refused even when the child table is empty; the check is on the constraint, not on the rows. The `0 rows affected` after a `TRUNCATE` is not a failure: the statement does not count rows. After `DELETE FROM t` the next id continues (4), after `TRUNCATE` it restarts (1). `TRUNCATE` needs the `DROP` privilege *(manual)*. To clear a table in a test script, `TRUNCATE` is the fast way; in application code with a `WHERE` or a transaction, use `DELETE`. `DROP TABLE IF EXISTS t` does nothing (with a warning) if the table is missing. **Postgres:** `TRUNCATE` can be rolled back there, and `TRUNCATE ... RESTART IDENTITY CASCADE` is a single statement.
+
+> [!WARNING]
+> **`CREATE`, `ALTER`, `DROP` and `TRUNCATE` commit the open transaction first.** A row inserted after `START TRANSACTION`, followed by `CREATE TABLE tt2 (b INT)` and then `ROLLBACK`, is still in the table afterwards. DDL cannot be part of a transaction in MySQL. **Postgres:** DDL is transactional.
+
+
+
+### INSERT — one row, many rows, from a query
+
+```sql
+START TRANSACTION;
+INSERT INTO customers (customer_id, name, city, signup_date) VALUES (9, 'Nisha', 'Pune', '2024-01-15');
+INSERT INTO customers (customer_id, name) VALUES (10, 'Omar');
+
+SELECT * FROM customers WHERE customer_id >= 9;
+ROLLBACK;
+```
+
+| customer_id | name | city | signup_date |
+|---|---|---|---|
+| 9 | Nisha | Pune | 2024-01-15 |
+| 10 | Omar | NULL | NULL |
+
+_INSERT ... SELECT and the two ways to copy a table_
+
+```sql
+CREATE TABLE orders_archive LIKE orders;                     -- same columns and indexes, no rows
+INSERT INTO orders_archive
+SELECT * FROM orders WHERE order_date < '2024-02-01';        -- 2 rows affected (orders 1 and 3)
+
+CREATE TABLE orders_copy AS
+SELECT order_id, amount FROM orders WHERE status = 'completed';   -- 8 rows, no keys, no indexes
+```
+
+**What to notice.** Always list the columns in `INSERT INTO t (a, b) VALUES ...`; without the list the values must match every column in table order, and the statement breaks when a column is added. A multi-row `VALUES` list is one statement and one round trip. `CREATE TABLE ... LIKE` copies the structure and indexes; `CREATE TABLE ... AS SELECT` copies rows and column types but no primary key or indexes (`DESCRIBE orders_copy` shows an empty `Key` column).
+
+
+
+### UPDATE — change rows
+
+```sql
+START TRANSACTION;
+UPDATE orders SET status = 'completed' WHERE order_id = 5;
+-- Query OK, 1 row affected   Rows matched: 1  Changed: 1
+
+UPDATE orders SET status = 'completed' WHERE order_id = 5;
+-- Query OK, 0 rows affected  Rows matched: 1  Changed: 0
+ROLLBACK;
+```
+
+_An expression, a join and an ORDER BY with LIMIT_
+
+```sql
+START TRANSACTION;
+
+UPDATE orders SET amount = amount * 1.10 WHERE status = 'pending';
+-- 2 rows: order 5 becomes 2200.00 and order 9 becomes 6600.00
+
+UPDATE orders o
+JOIN customers c ON c.customer_id = o.customer_id
+SET o.status = 'vip'
+WHERE c.city = 'Mumbai';
+-- 2 rows: orders 8 and 9, Karthik's
+
+UPDATE orders SET status = 'archived'
+WHERE status = 'cancelled'
+ORDER BY order_id LIMIT 1;
+-- 1 row: order 7 changes, order 11 does not
+
+ROLLBACK;
+```
+
+**What to notice.** "Rows affected" counts rows that actually changed, not rows that matched: the second statement matched order 5 but changed nothing, so it reports 0. `UPDATE ... JOIN` is MySQL's way to update from another table (the join goes before `SET`). `ORDER BY ... LIMIT` limits an update to the first N rows. **Postgres:** `UPDATE ... SET ... FROM other WHERE ...`, and no `LIMIT` in `UPDATE`.
+
+_Safe-updates mode — a seat belt, not a lock_
+
+```sql
+SET sql_safe_updates = 1;
+
+UPDATE orders SET status = 'x';
+-- ERROR 1175 (HY000): You are using safe update mode and you tried to update a table
+--   without a WHERE that uses a KEY column.
+
+DELETE FROM orders;
+-- ERROR 1175 (HY000): the same message
+
+UPDATE orders SET status = status WHERE order_id > 0;
+-- Query OK, 0 rows affected   Rows matched: 12  Changed: 0
+
+SET sql_safe_updates = 0;
+```
+
+**What to notice.** With `sql_safe_updates` on (it is the default in MySQL Workbench), an `UPDATE` or `DELETE` must filter on a key column. The last statement passes the check but still matches all 12 rows, so the setting only blocks the forgotten `WHERE`, not a careless one.
+
+
+
+### DELETE — remove rows
+
+```sql
+START TRANSACTION;
+
+-- delete the customers who have no order (Priya, plus the two rows inserted above)
+DELETE c
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.customer_id
+WHERE o.order_id IS NULL;
+
+-- the oldest cancelled order only
+DELETE FROM orders WHERE status = 'cancelled' ORDER BY order_id LIMIT 1;
+
+ROLLBACK;
+```
+
+**What to notice.** `DELETE c FROM customers c LEFT JOIN ...` names the table to delete from between `DELETE` and `FROM`; it is the anti-join of section 3 turned into a delete. A parent row that a child still references cannot be deleted (`ERROR 1451`), so delete child rows first or declare `ON DELETE CASCADE`.
+
+> [!WARNING]
+> **A subquery cannot read the table that the same `DELETE` or `UPDATE` changes.**
+>
+> ```sql
+> DELETE FROM contacts WHERE id NOT IN (SELECT MIN(id) FROM contacts GROUP BY email);
+> -- ERROR 1093 (HY000): You can't specify target table 'contacts' for update in FROM clause
+> ```
+>
+> Wrap the inner query in a derived table: `NOT IN (SELECT keep_id FROM (SELECT MIN(id) AS keep_id FROM contacts GROUP BY email) t)`. The derived table is built first, so the restriction no longer applies.
+
+
+
+### Upsert — INSERT or UPDATE in one statement
+
+MySQL has no `ON CONFLICT`. Three statements cover the "insert, or deal with the row that is already there" case, and they behave differently:
+
+```sql
+CREATE TABLE stock (sku VARCHAR(10) PRIMARY KEY, qty INT NOT NULL, note VARCHAR(20));
+INSERT INTO stock VALUES ('A', 5, 'first'), ('B', 7, 'first');
+
+-- add to the quantity when the sku exists, insert when it does not
+INSERT INTO stock (sku, qty) VALUES ('A', 3) AS new
+ON DUPLICATE KEY UPDATE qty = stock.qty + new.qty;     -- 2 rows affected (A existed and changed)
+
+INSERT INTO stock (sku, qty) VALUES ('C', 1) AS new
+ON DUPLICATE KEY UPDATE qty = stock.qty + new.qty;     -- 1 row affected (C inserted)
+
+INSERT INTO stock (sku, qty) VALUES ('C', 0) AS new
+ON DUPLICATE KEY UPDATE qty = stock.qty + new.qty;     -- 0 rows affected (C existed, nothing changed)
+
+SELECT * FROM stock ORDER BY sku;
+```
+
+| sku | qty | note |
+|---|---|---|
+| A | 8 | first |
+| B | 7 | first |
+| C | 1 | NULL |
+
+```sql
+INSERT INTO stock (sku, qty, note) VALUES ('A', 99, 'ignored');
+-- ERROR 1062 (23000): Duplicate entry 'A' for key 'stock.PRIMARY'
+
+INSERT IGNORE INTO stock (sku, qty, note) VALUES ('A', 99, 'ignored');
+-- Query OK, 0 rows affected, 1 warning     (the duplicate is skipped; SHOW WARNINGS shows error 1062)
+
+REPLACE INTO stock (sku, qty, note) VALUES ('A', 1, 'replaced');
+-- Query OK, 2 rows affected                (the old row was deleted, then a new one inserted)
+```
+
+| Statement | The key already exists | Rows affected |
+|---|---|---|
+| `INSERT ... ON DUPLICATE KEY UPDATE` | runs the `UPDATE` part | 1 inserted, 2 updated, 0 unchanged |
+| `INSERT IGNORE` | skips the row, keeps the old one | 0, plus a warning |
+| `REPLACE INTO` | deletes the old row, inserts the new one | 2 |
+
+**What to notice.** "Duplicate" means any `PRIMARY KEY` or `UNIQUE` index clash, so the statement needs one of them. The `AS new` row alias (8.0.19 and later) names the incoming row: `new.qty`. The older `qty = qty + VALUES(qty)` still runs but raises a deprecation warning. `REPLACE` is a delete plus an insert: columns not listed come back as defaults (the `note` was replaced by the new text), and in a table with foreign keys the delete can cascade or fail. MySQL has **no `RETURNING`**: read the row back with a `SELECT`, or use `LAST_INSERT_ID()` for an auto-increment id. **Postgres:** `INSERT ... ON CONFLICT (sku) DO UPDATE SET qty = stock.qty + EXCLUDED.qty RETURNING *`.
+
+
+
+### Views — a saved query
+
+```sql
+CREATE VIEW customer_totals AS
+SELECT c.customer_id, c.name, COUNT(o.order_id) AS orders, COALESCE(SUM(o.amount), 0) AS total
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.customer_id
+GROUP BY c.customer_id, c.name;
+
+SELECT * FROM customer_totals WHERE total > 8000 ORDER BY customer_id;
+```
+
+| customer_id | name | orders | total |
+|---|---|---|---|
+| 2 | Diya | 3 | 11500.00 |
+| 5 | Karthik | 2 | 13000.00 |
+| 6 | Sana | 1 | 9000.00 |
+
+**What to notice.** A view stores the query, not the rows: each `SELECT` from it runs the query again on the current data. Use it to hide a join, or to expose only some columns. `CREATE OR REPLACE VIEW` changes it and `DROP VIEW` removes it. A view that groups or joins cannot be updated through `UPDATE` *(manual)*.
+
+
+
+## 8. Transactions and locking
+
+### Transactions — all or nothing
+
+A transaction groups statements so that they all take effect (`COMMIT`) or none does (`ROLLBACK`). InnoDB, the default engine, supports them; with `autocommit = 1` (the default) every statement outside `START TRANSACTION` is its own transaction.
+
+```sql
+CREATE TABLE acct (id INT PRIMARY KEY, owner VARCHAR(10), balance INT NOT NULL);
+INSERT INTO acct VALUES (1, 'Asha', 500), (2, 'Bala', 300);
+
+SELECT @@autocommit AS autocommit, @@transaction_isolation AS isolation, @@innodb_lock_wait_timeout AS lock_wait_s;
+```
+
+| autocommit | isolation | lock_wait_s |
+|---|---|---|
+| 1 | REPEATABLE-READ | 50 |
+
+_A transfer that is rolled back_
+
+```sql
+START TRANSACTION;
+UPDATE acct SET balance = balance - 200 WHERE id = 1;
+UPDATE acct SET balance = balance + 200 WHERE id = 2;
+SELECT * FROM acct;
+```
+
+| id | owner | balance |
+|---|---|---|
+| 1 | Asha | 300 |
+| 2 | Bala | 500 |
+
+```sql
+ROLLBACK;
+SELECT * FROM acct;
+```
+
+| id | owner | balance |
+|---|---|---|
+| 1 | Asha | 500 |
+| 2 | Bala | 300 |
+
+_SAVEPOINT — undo part of a transaction_
+
+```sql
+START TRANSACTION;
+UPDATE acct SET balance = balance - 100 WHERE id = 1;
+SAVEPOINT after_debit;
+UPDATE acct SET balance = balance + 100 WHERE id = 99;      -- no such row: 0 rows affected
+ROLLBACK TO SAVEPOINT after_debit;                          -- undoes only what came after the savepoint
+UPDATE acct SET balance = balance + 100 WHERE id = 2;
+COMMIT;
+SELECT * FROM acct;
+```
+
+| id | owner | balance |
+|---|---|---|
+| 1 | Asha | 400 |
+| 2 | Bala | 400 |
+
+**What to notice.** Do the arithmetic inside the `UPDATE` (`balance = balance - 200`) rather than reading the balance, computing in the application and writing it back: two sessions doing the read-modify-write at once lose one update. The statements that commit implicitly are the DDL statements (section 7), and `START TRANSACTION` itself commits a transaction that is already open *(manual)*. A transaction that stays open holds its locks, so keep it short. **Postgres:** `BEGIN` also works in MySQL; Postgres runs every statement in a transaction and can roll back DDL.
+
+
+
+### Isolation levels — what one transaction sees of another
+
+| Level | A read can see | MySQL InnoDB |
+|---|---|---|
+| `READ UNCOMMITTED` | rows another transaction has not committed (dirty read) | rarely used |
+| `READ COMMITTED` | only committed rows, but a second read may differ (non-repeatable read) | each statement gets a fresh snapshot |
+| `REPEATABLE READ` | the same snapshot for the whole transaction | the default |
+| `SERIALIZABLE` | as if the transactions ran one after the other | plain `SELECT`s turn into locking reads |
+
+_Two sessions — session B commits an update while session A is inside a transaction_
+
+| Time | Session A | Session B |
+|---|---|---|
+| t0 | `START TRANSACTION; SELECT balance FROM acct WHERE id = 1;` → 500 | |
+| t1 | | `UPDATE acct SET balance = 999 WHERE id = 1;` (autocommit) |
+| t3 | `SELECT balance FROM acct WHERE id = 1;` → **500** under `REPEATABLE READ`, **999** under `READ COMMITTED` | |
+| t4 | `COMMIT; SELECT balance FROM acct WHERE id = 1;` → 999 | |
+
+**What to notice.** Under `REPEATABLE READ` the first read fixes a snapshot, so A keeps seeing 500 until it commits. `SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED;` before the transaction makes the second read return 999. Only those two levels were run here; the `READ UNCOMMITTED` and `SERIALIZABLE` rows of the table come from the manual. A snapshot applies to plain `SELECT`s only; `UPDATE`, `DELETE` and `SELECT ... FOR UPDATE` work on the latest committed row *(manual)*. **Postgres:** the default level is `READ COMMITTED`.
+
+
+
+### Locking reads — SELECT ... FOR UPDATE
+
+`SELECT ... FOR UPDATE` reads a row and locks it until the transaction ends, so no other transaction can change it in between. It is the tool for "check, then change" logic such as seat or stock reservation.
+
+_Session A holds the row for 5 seconds; session B tries three ways to get at it_
+
+```sql
+-- Session A
+START TRANSACTION;
+SELECT * FROM acct WHERE id = 1 FOR UPDATE;
+-- ... holds the lock, then COMMIT after 5 seconds
+```
+
+```sql
+-- Session B, one second later
+SELECT * FROM acct WHERE id = 1 FOR UPDATE NOWAIT;
+-- ERROR 3572 (HY000): Statement aborted because lock(s) could not be acquired immediately and NOWAIT is set.
+
+SELECT * FROM acct ORDER BY id FOR UPDATE SKIP LOCKED;
+```
+
+| id | owner | balance |
+|---|---|---|
+| 2 | Bala | 300 |
+
+```sql
+UPDATE acct SET balance = balance + 0 WHERE id = 1;
+-- Query OK ... (3.98 sec)     waited for A to commit
+```
+
+| Option | Behaviour |
+|---|---|
+| (none) | waits for the lock, up to `innodb_lock_wait_timeout` (50 s), then `ERROR 1205` *(manual)* |
+| `NOWAIT` | fails at once with error 3572 |
+| `SKIP LOCKED` | ignores locked rows: `SELECT ... FOR UPDATE SKIP LOCKED LIMIT 1` lets several workers pull different jobs from one queue table |
+| `FOR SHARE` | a shared lock: others may read, none may change *(manual)* |
+
+**What to notice.** The blocked `UPDATE` did not fail: it waited about 4 seconds, the time session A still had left, and then ran. Row locks apply to the rows an index lets InnoDB find, so a `WHERE` on an unindexed column can lock far more rows than intended *(manual)*.
+
+
+
+### Deadlocks
+
+Two transactions each hold a lock the other needs. InnoDB detects the cycle, rolls one transaction back and lets the other finish.
+
+| Time | Session A | Session B |
+|---|---|---|
+| t0 | `START TRANSACTION; UPDATE acct SET balance = balance - 10 WHERE id = 1;` | `START TRANSACTION;` |
+| t1 | | `UPDATE acct SET balance = balance - 5 WHERE id = 2;` |
+| t2 | `UPDATE acct SET balance = balance + 10 WHERE id = 2;` waits for B | |
+| t3 | | `UPDATE acct SET balance = balance + 5 WHERE id = 1;` waits for A: a cycle |
+| result | `COMMIT` succeeds | `ERROR 1213 (40001): Deadlock found when trying to get lock; try restarting transaction` |
+
+**What to notice.** In this run B was the victim; InnoDB picks the transaction it considers cheaper to undo *(manual)*. The victim's whole transaction is rolled back, so the application must catch error 1213 and run the transaction again. The fix is to take locks in the same order everywhere (always the lower id first), and to keep transactions short. `SHOW ENGINE INNODB STATUS` prints the latest deadlock *(manual)*.
+
+
+
+## 9. Indexes and EXPLAIN
+
+An index is a sorted copy of one or more columns that lets the database jump to matching rows instead of reading the whole table. `EXPLAIN` shows how a query will run. The examples use `big_orders`: 1,000,000 rows (`playground/mysql-practice/seed/02-big-orders.sql`), with only the primary key at the start.
+
+### Reading EXPLAIN
+
+```sql
+EXPLAIN SELECT order_id, amount FROM big_orders WHERE customer_id = 777;
+```
+
+| type | key | rows | Extra |
+|---|---|---|---|
+| ALL | NULL | 1224911 | Using where |
+
+```sql
+CREATE INDEX idx_customer ON big_orders (customer_id);     -- 3.5 seconds on 1,000,000 rows
+
+EXPLAIN SELECT order_id, amount FROM big_orders WHERE customer_id = 777;
+```
+
+| type | key | rows | Extra |
+|---|---|---|---|
+| ref | idx_customer | 28 | NULL |
+
+_EXPLAIN ANALYZE runs the query and shows the real time (milliseconds) next to the estimate_
+
+```text
+-- with the index:
+-> Index lookup on big_orders using idx_customer (customer_id=777)  (cost=22.6 rows=28) (actual time=6.04..6.04 rows=28 loops=1)
+
+-- the same query forced to ignore its index (IGNORE INDEX):
+-> Filter: (big_orders.customer_id = 777)  (cost=136951 rows=24.4) (actual time=138..3338 rows=28 loops=1)
+    -> Table scan on big_orders  (cost=136951 rows=1.22e+6) (actual time=23.8..3300 rows=1e+6 loops=1)
+```
+
+| `type` | Meaning | Cost |
+|---|---|---|
+| `const` | one row found by primary key or unique key | best |
+| `eq_ref` | one row per row of the previous table, through a unique key (joins) | very good |
+| `ref` | a few rows through a non-unique index | good |
+| `range` | a slice of an index (`>`, `<`, `BETWEEN`, `LIKE 'x%'`, `IN`) | good |
+| `index` | the whole index is read, in order | poor |
+| `ALL` | the whole table is read | worst on a big table |
+
+| `Extra` | Meaning |
+|---|---|
+| `Using where` | rows are still filtered after they are read |
+| `Using index` | answered from the index alone: a **covering index**, no table lookup |
+| `Using index condition` | the index narrows the rows before the table is read |
+| `Using filesort` | the rows are sorted in a separate step, because no index gives the order |
+| `Backward index scan` | an index read from the end, for `ORDER BY ... DESC` |
+
+Two more lookups on the same table:
+
+| Query | `type` | `key` | `rows` | `Extra` |
+|---|---|---|---|---|
+| `WHERE order_id = 500000` | const | PRIMARY | 1 | NULL |
+| `SELECT customer_id ... WHERE customer_id = 777` | ref | idx_customer | 28 | Using index |
+
+**What to notice.** Read three things first: `type` (is it `ALL`?), `key` (which index, `NULL` means none) and `rows` (how many rows MySQL expects to examine). The 1,224,911 is an estimate; the table holds 1,000,000. A primary-key lookup is `const` with 1 row. The second lookup reads only `customer_id`, which is inside the index, so the table is never touched: `Using index`. In InnoDB every secondary index also stores the primary key, so a query that selects only `order_id` is covered too. `eq_ref` appears in joins and was not run here *(manual)*. Index syntax: `CREATE INDEX name ON t (col)`, `CREATE UNIQUE INDEX ...`, `ALTER TABLE t ADD INDEX ...`, `DROP INDEX name ON t`. A `UNIQUE` constraint is a unique index.
+
+
+
+### What stops MySQL from using an index
+
+Each row is a query on `big_orders` with an index on the column involved. The plan shows whether the index was used.
+
+| Query | `type` | `key` | `rows` | Why |
+|---|---|---|---|---|
+| `WHERE DATE(order_date) = '2024-12-31'` | ALL | NULL | 1224911 | a function on the column hides it from the index |
+| `WHERE order_date >= '2024-12-31' AND order_date < '2025-01-01'` | range | idx_order_date | 1367 | the same filter, written as a range |
+| `WHERE phone = 9123456789` | ALL | NULL | 1224911 | `phone` is text and the literal is a number: every row is converted |
+| `WHERE phone = '9123456789'` | ref | idx_phone | 1 | the literal has the column's type |
+| `WHERE note LIKE 'order note 5000%'` | range | idx_note | 111 | a fixed prefix is a range of the sorted index |
+| `WHERE note LIKE '%5000'` | ALL | NULL | 1224911 | a leading wildcard cannot use the order |
+| `WHERE order_date >= '2024-12-31'` with only `(customer_id, order_date)` indexed | ALL | NULL | 1224911 | leftmost-prefix rule (below) |
+
+**What to notice.** For `phone = 9123456789` the plan lists the index under `possible_keys` but `key` is `NULL`: the index exists and is not used. The rule behind most of these: the column must appear bare in the condition, with a literal of its own type. Rewrite `YEAR(d) = 2024` as `d >= '2024-01-01' AND d < '2025-01-01'`.
+
+
+
+### Composite indexes and the leftmost prefix
+
+An index on `(customer_id, order_date)` is sorted by customer, then by date within each customer. It serves a query that uses its first column, or its first two, but not the second column alone.
+
+```sql
+CREATE INDEX idx_cust_date ON big_orders (customer_id, order_date);
+
+SHOW INDEX FROM big_orders;
+```
+
+| Key_name | Non_unique | Seq_in_index | Column_name | Cardinality |
+|---|---|---|---|---|
+| PRIMARY | 0 | 1 | order_id | 1224911 |
+| idx_cust_date | 1 | 1 | customer_id | 50173 |
+| idx_cust_date | 1 | 2 | order_date | 999306 |
+
+`Cardinality` is the estimated number of distinct values: the higher, the more selective the index. The plans below ran with only this index and the primary key in place.
+
+| Query | `type` | `key_len` | `rows` | `Extra` |
+|---|---|---|---|---|
+| `WHERE customer_id = 777 AND order_date >= '2024-01-01'` | range | 9 | 18 | Using index condition |
+| `WHERE customer_id = 777` | ref | 4 | 28 | NULL |
+| `WHERE order_date >= '2024-12-31'` | ALL | NULL | 1224911 | Using where |
+| `SELECT customer_id, order_date ... WHERE customer_id = 777` | ref | 4 | 28 | Using index |
+| `WHERE customer_id = 777 ORDER BY order_date DESC LIMIT 3` | ref | 4 | 28 | Backward index scan |
+
+**What to notice.** `key_len` shows how much of the index was used: 4 bytes is `customer_id`, 9 is `customer_id` plus `order_date`. The last query needs no sort step, because within one customer the index is already in date order. Put the columns tested with `=` first and the range or sort column last. The fourth query is a covering index: every column it reads is inside the index, so `Using index` and no table access.
+
+
+
+### ORDER BY and LIMIT
+
+```sql
+EXPLAIN SELECT order_id, amount FROM big_orders ORDER BY order_date DESC LIMIT 5;     -- with an index on order_date
+```
+
+| type | key | rows | Extra |
+|---|---|---|---|
+| index | idx_order_date | 5 | Backward index scan |
+
+```sql
+EXPLAIN SELECT order_id, amount FROM big_orders ORDER BY amount DESC LIMIT 5;         -- no index on amount
+```
+
+| type | key | rows | Extra |
+|---|---|---|---|
+| ALL | NULL | 1224911 | Using filesort |
+
+**What to notice.** With a matching index the first query reads 5 index entries and stops. Without one the second query reads and sorts every row to return 5 of them.
+
+
+
+### Indexes that do not pay off
+
+An index on `status`, where 80% of the rows are `completed`:
+
+```sql
+EXPLAIN ANALYZE SELECT SUM(amount) FROM big_orders WHERE status = 'completed';
+-- Index lookup on big_orders using idx_status (status='completed')   (actual time=10.9..4944 rows=800064)   total 5.0 s
+
+EXPLAIN ANALYZE SELECT SUM(amount) FROM big_orders IGNORE INDEX (idx_status) WHERE status = 'completed';
+-- Table scan on big_orders                                           (actual time=6.86..3263 rows=1e+6)    total 3.4 s
+```
+
+**What to notice.** The optimizer chose the index (its estimate was 612,455 rows, while 800,064 matched), and the query ran slower than the plain table scan: each matching entry sends the engine to the table for the `amount` column. An index helps when it narrows the table to a small share of the rows, roughly under 10 to 20% *(rule of thumb, not a MySQL setting)*. A column with 3 values rarely qualifies on its own.
+
+| Cost of an index | Detail |
+|---|---|
+| Storage | a sorted copy of the indexed columns |
+| Writes | every `INSERT`, `UPDATE` of an indexed column and `DELETE` also updates each index |
+| Build time | 3.5 to 4.7 seconds per single-column index on 1,000,000 rows here |
+
+> [!IMPORTANT]
+> **Index the columns that appear in `WHERE`, `JOIN ... ON` and `ORDER BY` of the queries that are slow and selective, and nothing else.** Read the plan before and after: `type` should leave `ALL` and `rows` should drop.
+
+
+
+## 10. Interview patterns
+
+### Consecutive days (islands)
+
+Consecutive dates minus their row number give one constant per run. Group by that constant to get each streak.
+
+```sql
+SELECT customer_id, login_date,
+       ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY login_date) AS rn,
+       DATE_SUB(login_date, INTERVAL ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY login_date) DAY) AS grp
+FROM logins
+WHERE customer_id = 1
+ORDER BY login_date;
+```
+
+| customer_id | login_date | rn | grp |
+|---|---|---|---|
+| 1 | 2024-03-01 | 1 | 2024-02-29 |
+| 1 | 2024-03-02 | 2 | 2024-02-29 |
+| 1 | 2024-03-03 | 3 | 2024-02-29 |
+| 1 | 2024-03-05 | 4 | 2024-03-01 |
+| 1 | 2024-03-06 | 5 | 2024-03-01 |
+
+```sql
+WITH streaks AS (
+    SELECT customer_id, login_date,
+           DATE_SUB(login_date, INTERVAL ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY login_date) DAY) AS grp
+    FROM logins
+)
+SELECT customer_id, MIN(login_date) AS streak_start, MAX(login_date) AS streak_end, COUNT(*) AS days
+FROM streaks
+GROUP BY customer_id, grp
+ORDER BY customer_id, streak_start;
+```
+
+| customer_id | streak_start | streak_end | days |
+|---|---|---|---|
+| 1 | 2024-03-01 | 2024-03-03 | 3 |
+| 1 | 2024-03-05 | 2024-03-06 | 2 |
+| 2 | 2024-03-01 | 2024-03-01 | 1 |
+| 2 | 2024-03-03 | 2024-03-07 | 5 |
+| 5 | 2024-03-02 | 2024-03-02 | 1 |
+
+**What to notice.** A gap in the dates makes the row number fall behind, so `grp` changes: 2024-02-29 for the first run, 2024-03-01 for the second. The longest streak per customer is `MAX(days)` over this result (customer 1: 3, customer 2: 5, customer 5: 1). `login_date` must be unique per customer, or `ROW_NUMBER` skews the groups; use `SELECT DISTINCT` first when it is not.
+
+_The gap between one login and the next — LAG with DATEDIFF_
+
+```sql
+SELECT customer_id, login_date,
+       LAG(login_date) OVER (PARTITION BY customer_id ORDER BY login_date) AS prev_login,
+       DATEDIFF(login_date, LAG(login_date) OVER (PARTITION BY customer_id ORDER BY login_date)) AS gap_days
+FROM logins
+WHERE customer_id = 2
+ORDER BY login_date;
+```
+
+| customer_id | login_date | prev_login | gap_days |
+|---|---|---|---|
+| 2 | 2024-03-01 | NULL | NULL |
+| 2 | 2024-03-03 | 2024-03-01 | 2 |
+| 2 | 2024-03-04 | 2024-03-03 | 1 |
+| 2 | 2024-03-05 | 2024-03-04 | 1 |
+| 2 | 2024-03-06 | 2024-03-05 | 1 |
+| 2 | 2024-03-07 | 2024-03-06 | 1 |
+
+A `gap_days` above 1 marks the start of a new streak.
+
+
+
+### Percent of total
+
+```sql
+SELECT status, COUNT(*) AS n,
+       ROUND(100 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS pct
+FROM orders
+GROUP BY status
+ORDER BY status;
+```
+
+| status | n | pct |
+|---|---|---|
+| cancelled | 2 | 16.7 |
+| completed | 8 | 66.7 |
+| pending | 2 | 16.7 |
+
+```sql
+SELECT order_id, status, amount, ROUND(100 * amount / SUM(amount) OVER (), 1) AS pct_of_total
+FROM orders
+WHERE amount IS NOT NULL
+ORDER BY pct_of_total DESC
+LIMIT 3;
+```
+
+| order_id | status | amount | pct_of_total |
+|---|---|---|---|
+| 10 | completed | 9000.00 | 18.4 |
+| 3 | completed | 8000.00 | 16.3 |
+| 8 | completed | 7000.00 | 14.3 |
+
+**What to notice.** `SUM(COUNT(*)) OVER ()` is a window function over the grouped result: the groups are formed first, then the window adds up their counts. The second query divides each order by the total of the rows that survive the `WHERE` (49,000).
+
+
+
+### Find and delete duplicates
+
+```sql
+CREATE TABLE contacts (id INT AUTO_INCREMENT PRIMARY KEY, email VARCHAR(50), name VARCHAR(20));
+INSERT INTO contacts (email, name) VALUES
+  ('a@x.com','Asha'), ('b@x.com','Bala'), ('a@x.com','Asha 2'),
+  ('c@x.com','Charu'), ('b@x.com','Bala 2'), ('a@x.com','Asha 3');
+
+-- which emails are duplicated, and how many copies
+SELECT email, COUNT(*) AS copies FROM contacts GROUP BY email HAVING COUNT(*) > 1 ORDER BY email;
+```
+
+| email | copies |
+|---|---|
+| a@x.com | 3 |
+| b@x.com | 2 |
+
+```sql
+-- the extra rows: every row after the first one of its email
+SELECT id, email
+FROM (SELECT id, email, ROW_NUMBER() OVER (PARTITION BY email ORDER BY id) AS rn FROM contacts) t
+WHERE rn > 1
+ORDER BY id;
+```
+
+| id | email |
+|---|---|
+| 3 | a@x.com |
+| 5 | b@x.com |
+| 6 | a@x.com |
+
+_Three ways to delete them and keep the lowest id (each one removes 3 rows, and leaves ids 1, 2 and 4)_
+
+```sql
+-- 1. self join
+DELETE c1 FROM contacts c1 JOIN contacts c2 ON c1.email = c2.email AND c1.id > c2.id;
+
+-- 2. CTE with ROW_NUMBER (MySQL 8 accepts WITH before DELETE)
+WITH d AS (SELECT id, ROW_NUMBER() OVER (PARTITION BY email ORDER BY id) AS rn FROM contacts)
+DELETE FROM contacts WHERE id IN (SELECT id FROM d WHERE rn > 1);
+
+-- 3. keep the minimum id per email (the derived table avoids ERROR 1093)
+DELETE FROM contacts
+WHERE id NOT IN (SELECT keep_id FROM (SELECT MIN(id) AS keep_id FROM contacts GROUP BY email) t);
+```
+
+```sql
+ALTER TABLE contacts ADD UNIQUE (email);
+INSERT INTO contacts (email, name) VALUES ('a@x.com', 'again');
+-- ERROR 1062 (23000): Duplicate entry 'a@x.com' for key 'contacts.email'
+```
+
+**What to notice.** The lasting fix is the `UNIQUE` index: once it exists, the duplicate cannot come back. `ALTER TABLE ... ADD UNIQUE` fails if duplicates are still in the table, so the clean-up comes first. Test the `SELECT` form before running the `DELETE`.
+
+
+
+## 11. MySQL against PostgreSQL
+
+The capstone project uses Postgres, and many interviews use either one. The MySQL column was run on this page; the Postgres column comes from the original sheet and was not re-run.
+
+| Task | MySQL 8.4 | PostgreSQL |
+|---|---|---|
+| Join strings | `CONCAT(a, b)` (`\|\|` is OR) | `a \|\| b` |
+| Case-insensitive match | `LIKE` already ignores case | `ILIKE` |
+| NULLs first or last | ASC puts NULLs first; sort by `col IS NULL` to change | `NULLS FIRST` / `NULLS LAST` |
+| First row per group | `ROW_NUMBER()` and keep 1 | `DISTINCT ON (col)` |
+| Count a category | `SUM(CASE ...)` or `SUM(cond)` | `COUNT(*) FILTER (WHERE cond)` |
+| Full outer join | `LEFT JOIN` `UNION` `RIGHT JOIN` | `FULL OUTER JOIN` |
+| Subtotals | `GROUP BY a, b WITH ROLLUP` | `ROLLUP`, `CUBE`, `GROUPING SETS` |
+| List a group | `GROUP_CONCAT(x ORDER BY x SEPARATOR ', ')` | `STRING_AGG(x, ', ' ORDER BY x)` |
+| Cast | `CAST(x AS SIGNED)` | `x::int` |
+| `5 / 2` | 2.5000 | 2 |
+| Days between dates | `DATEDIFF(a, b)` | `a - b` |
+| Truncate a date to the month | `DATE_FORMAT(d, '%Y-%m-01')` | `DATE_TRUNC('month', d)` |
+| Upsert | `ON DUPLICATE KEY UPDATE` | `ON CONFLICT ... DO UPDATE` |
+| Rows back from a write | none: `SELECT` or `LAST_INSERT_ID()` | `RETURNING *` |
+| Auto id | `AUTO_INCREMENT` | `SERIAL` / `IDENTITY` |
+| Update from another table | `UPDATE a JOIN b ... SET` | `UPDATE a SET ... FROM b` |
+| `TRUNCATE` in a transaction | commits, cannot roll back | can roll back |
+| DDL in a transaction | commits implicitly | transactional |
+| Quote a column name | backticks | double quotes |
+| Plan with timings | `EXPLAIN ANALYZE` (8.0.18 and later) | `EXPLAIN ANALYZE` |
+
+
+
+## 12. Keyword glossary
 
 | Keyword | Use it for |
 |---|---|
 | `SELECT / FROM` | pick columns / table |
 | `WHERE` | filter rows (before grouping) |
-| `IS NULL / IS NOT NULL` | test for NULL (never = NULL) |
+| `IS NULL / IS NOT NULL / <=>` | test for NULL (never `= NULL`) |
 | `AND OR IN BETWEEN` | combine / range conditions |
+| `LIKE / REGEXP` | pattern match (`%` `_`) / regular expression |
+| `DISTINCT` | drop duplicate rows |
 | `ORDER BY LIMIT OFFSET` | sort / cap / paginate |
+| `FIELD(x, a, b)` | custom sort order |
 | `COUNT SUM AVG MIN MAX` | aggregates (skip NULLs) |
+| `COUNT(DISTINCT x)` | number of different values |
 | `GROUP BY` | aggregate per group |
 | `HAVING` | filter groups (after grouping) |
+| `WITH ROLLUP` | subtotals and a grand total |
+| `GROUP_CONCAT` | concatenate the values of a group |
 | `JOIN / INNER JOIN` | rows matched in both tables |
 | `LEFT JOIN` | keep all left rows |
-| `ON` | join match rule |
+| `SELF / CROSS / RIGHT JOIN` | self-pair / cartesian / keep right |
+| `ON / USING` | join match rule |
 | `IN (subquery)` | membership in a list |
-| `scalar ( SELECT … )` | single-value subquery |
-| `WITH … AS` | CTE (named subproblem) |
-| `OVER (PARTITION BY … ORDER BY …)` | window function |
-| `ROW_NUMBER RANK DENSE_RANK` | numbering within a window |
-| `NULLS LAST` | control NULL sort position |
+| `scalar ( SELECT ... )` | single-value subquery |
 | `EXISTS / NOT EXISTS` | correlated existence / absence |
-| `COALESCE / NULLIF` | NULL handling |
-| `CASE WHEN` | conditional logic / pivots |
-| `EXPLAIN [ANALYZE]` | inspect the query plan |
-| `CREATE INDEX` | speed up selective lookups |
-| `DISTINCT / DISTINCT ON` | drop duplicate rows / first row per group |
-| `LIKE / ILIKE` | pattern match (% _); ILIKE = case-insensitive |
-| `SELF / CROSS / FULL / RIGHT JOIN` | self-pair / cartesian / keep both / keep right |
-| `UNION [ALL] / INTERSECT / EXCEPT` | stack result sets (ALL keeps duplicates) |
-| `LAG / LEAD` | previous / next row's value in a window |
-| `… OVER (ORDER BY … ROWS BETWEEN)` | running total / moving window |
-| `\|\| CONCAT UPPER LENGTH SUBSTRING TRIM` | string functions |
-| `STRING_AGG / ARRAY_AGG` | concatenate group values / build array |
-| `EXTRACT DATE_TRUNC AGE INTERVAL` | date & time |
-| `CAST(x AS t) / x::t` | type conversion |
-| `ROUND CEIL FLOOR ABS MOD GREATEST LEAST` | numeric functions |
-| `WITH RECURSIVE` | recursive CTE (sequences / hierarchies) |
-| `GROUP BY ROLLUP / CUBE / GROUPING SETS` | subtotals & grand totals |
-| `INSERT / UPDATE / DELETE` | modify data (UPDATE/DELETE need WHERE!) |
-| `ON CONFLICT … DO UPDATE` | upsert (Postgres) |
 | `ANY / ALL` | compare a value to a subquery set |
+| `UNION [ALL] / INTERSECT / EXCEPT` | stack result sets (ALL keeps duplicates) |
+| `WITH ... AS` / `WITH RECURSIVE` | CTE / recursive CTE |
+| `OVER (PARTITION BY ... ORDER BY ...)` | window function |
+| `WINDOW w AS (...)` | a named window |
+| `ROW_NUMBER RANK DENSE_RANK NTILE` | numbering and buckets within a window |
+| `LAG / LEAD / FIRST_VALUE / LAST_VALUE / NTH_VALUE` | read another row of the window |
+| `PERCENT_RANK / CUME_DIST` | relative position in a window |
+| `... OVER (ORDER BY ... ROWS BETWEEN ...)` | running total / moving window |
+| `COALESCE / NULLIF / IFNULL / IF` | NULL handling and two-way choice |
+| `CASE WHEN` | conditional logic / pivots |
+| `CONCAT CONCAT_WS UPPER LENGTH CHAR_LENGTH SUBSTRING TRIM` | string functions |
+| `SUBSTRING_INDEX / LOCATE / REPLACE / LPAD` | split, find, replace, pad |
+| `YEAR MONTH DATEDIFF DATE_ADD DATE_FORMAT STR_TO_DATE TIMESTAMPDIFF` | date and time |
+| `CAST(x AS t) / CONVERT` | type conversion |
+| `ROUND TRUNCATE CEIL FLOOR ABS MOD DIV GREATEST LEAST` | numeric functions |
+| `->  ->>  JSON_EXTRACT` | read a value from a JSON column |
+| `CREATE / ALTER / DROP TABLE` | define and change structure |
+| `AUTO_INCREMENT PRIMARY KEY UNIQUE FOREIGN KEY CHECK DEFAULT` | column and table constraints |
+| `INSERT / UPDATE / DELETE` | modify data (UPDATE and DELETE need WHERE) |
+| `INSERT ... SELECT / CREATE TABLE ... LIKE / AS SELECT` | copy rows or structure |
+| `ON DUPLICATE KEY UPDATE / INSERT IGNORE / REPLACE` | upsert variants |
+| `TRUNCATE TABLE` | empty a table fast: DDL, no rollback, counter restarts |
+| `CREATE VIEW` | a saved query |
+| `START TRANSACTION / COMMIT / ROLLBACK / SAVEPOINT` | transactions |
+| `SELECT ... FOR UPDATE [NOWAIT \| SKIP LOCKED]` | lock rows while reading |
+| `CREATE INDEX / DROP INDEX / SHOW INDEX` | build, remove, list indexes |
+| `EXPLAIN [ANALYZE]` | inspect the query plan |
+| `SHOW TABLES / DESCRIBE / SHOW CREATE TABLE` | inspect the schema |
 
 
 
-## 9. Traps to remember
+## 13. Traps to remember
 
 > [!WARNING]
-> NULL comparisons silently drop rows. Use IS NULL; aggregates skip NULLs; COUNT(col) ≠ COUNT(\*).
+> NULL comparisons silently drop rows. Use IS NULL; aggregates skip NULLs; COUNT(col) is not COUNT(\*).
 
 > [!WARNING]
 > LEFT JOIN filter placement: a right-table condition goes in ON, not WHERE.
@@ -1519,24 +2639,46 @@ CREATE INDEX idx_orders_customer ON orders (customer_id);
 > Rank then filter: compute a rank, then WHERE rnk = N. Don't bolt on LIMIT/OFFSET.
 
 > [!WARNING]
-> Anti-joins: 'never / no' → NOT EXISTS on the ABSENT thing (not IN, not the wrong status).
+> Anti-joins: 'never / no' means NOT EXISTS on the absent thing (not NOT IN with a nullable list, not the wrong status).
 
 > [!WARNING]
-> Read the whole prompt: every qualifier — sort, exact output columns, filter — must land in the query.
+> Read the whole prompt: every qualifier (sort, exact output columns, filter) must land in the query.
 
 > [!WARNING]
-> Integer ÷ integer truncates: 5 / 2 = 2. Cast a side to numeric: 5::numeric / 2 = 2.5.
+> `/` is a decimal division in MySQL (`5 / 2` = 2.5000); `DIV` truncates. In Postgres `5 / 2` is 2.
 
 > [!WARNING]
-> UNION removes duplicates and sorts (costly). Use UNION ALL when you don't need de-duplication.
+> UNION removes duplicates, which costs extra work. Use UNION ALL when duplicates are fine.
 
 > [!WARNING]
-> LIKE is case-sensitive in Postgres — use ILIKE for case-insensitive matching.
+> MySQL's LIKE and `=` on text ignore case (the default collation). Add BINARY for an exact-case match. In Postgres LIKE is case-sensitive.
 
 > [!WARNING]
-> UPDATE / DELETE without WHERE change EVERY row. Filter first (and RETURNING \* to verify).
+> UPDATE / DELETE without WHERE change EVERY row. Test the WHERE as a SELECT first, and wrap the change in a transaction you can roll back.
 
 > [!WARNING]
-> || with any NULL operand yields NULL — use CONCAT() (ignores NULLs) or COALESCE.
+> `||` is OR in MySQL, so `'a' || 'b'` is 0. Use CONCAT(); it returns NULL if an argument is NULL, and CONCAT_WS skips NULLs.
 
+More traps, by topic:
 
+| Topic | Trap | Rule |
+|---|---|---|
+| Dates | `BETWEEN '2024-03-01' AND '2024-03-31'` on a `DATETIME` misses the last day | use `>= start AND < first moment of the next period` |
+| Dates | `date - date` is not a day count | `DATEDIFF(a, b)` or `TIMESTAMPDIFF` |
+| Types | text compared with a number becomes 0: `WHERE name = 0` matches every name | compare like with like |
+| Types | `5 / 0` is NULL in a `SELECT` but an error in an `UPDATE` | `x / NULLIF(d, 0)` |
+| TRUNCATE | cannot be rolled back, resets `AUTO_INCREMENT`, refused on a table that a foreign key references | use `DELETE` with a `WHERE` or inside a transaction when a rollback may be needed |
+| DDL | `CREATE`, `ALTER`, `DROP`, `TRUNCATE` commit the open transaction | keep DDL out of transactions |
+| Ids | `LAST_INSERT_ID()` after a multi-row insert is the first id of the batch | read it right after a single-row insert, or compute the range |
+| Upsert | `REPLACE` deletes and re-inserts: other columns reset, foreign keys can cascade | prefer `ON DUPLICATE KEY UPDATE` |
+| Upsert | there is no `RETURNING` | `SELECT` the row afterwards |
+| DELETE | `DELETE ... WHERE id IN (SELECT ... FROM same_table)` is `ERROR 1093` | wrap the subquery in a derived table, or join |
+| ALTER | `MODIFY ... NOT NULL` fails while NULLs exist (`ERROR 1265`) | `UPDATE` the NULLs first |
+| Fan-out | a one-to-many join repeats the one-side row, so `SUM` inflates | `EXISTS`, or total the many-side first |
+| Windows | `LAST_VALUE` with the default frame returns the current row | add `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING` |
+| Windows | a running total over `ORDER BY x` treats ties as one step (default `RANGE` frame) | write `ROWS` for row by row |
+| Indexes | `WHERE DATE(col) = ...`, `WHERE text_col = 123` and `LIKE '%x'` cannot use the index | bare column, same type, prefix match |
+| Indexes | a composite index `(a, b)` does not serve a filter on `b` alone | the filter must start at the first column |
+| Indexes | an index on a column where most rows match makes the query slower | check the plan and the real time |
+| Locks | two transactions locking the same rows in opposite order deadlock (`ERROR 1213`) | lock in a fixed order and retry on 1213 |
+| Transactions | `REPEATABLE READ` keeps showing the old value until the transaction ends | start a new transaction, or use `READ COMMITTED` |

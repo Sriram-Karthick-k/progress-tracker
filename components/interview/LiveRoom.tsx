@@ -438,6 +438,7 @@ function Room({ loop, roundIndex, words, autoStart }: RoomProps) {
             revealEmotion={loop.settings.revealEmotion === "live"}
             large={kind === "none"}
             outputLevel={voice.outputLevel}
+            progress={interviewer.progress}
             mic={{ level: mic.level, muted: mic.muted, status: mic.status, error: mic.error }}
             turnMode={interviewer.turnMode}
             holding={interviewer.holding}

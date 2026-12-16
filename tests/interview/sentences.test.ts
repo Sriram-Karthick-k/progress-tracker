@@ -99,3 +99,29 @@ test("toSpeech spells out what a voice would stumble on", () => {
   assert.equal(toSpeech("Fast & simple, about 50% of cases"), "Fast and simple, about 50 percent of cases");
   assert.equal(toSpeech("e.g. a map, i.e. a hash table"), "for example a map, that is a hash table");
 });
+
+test("the first sentence of a reply is cut at a clause break so the voice can start sooner", () => {
+  const whole = "Okay, that makes sense to me, so walk me through the cost now, step by step. Then tell me, in your own words, why it holds.";
+  const expected = ["Okay, that makes sense to me,", "so walk me through the cost now, step by step.", "Then tell me, in your own words, why it holds."];
+  assert.deepEqual(texts(run([whole])), expected); // only the first sentence is cut, and only once
+  assert.deepEqual(texts(run(whole.split(""))), expected);
+  assert.deepEqual(texts(run(whole.split(/(?<= )/))), expected);
+});
+
+test("a clause break is used only when enough words stay on both sides", () => {
+  assert.deepEqual(texts(run(["Okay, that makes sense. Next."])), ["Okay, that makes sense.", "Next."]); // too few words before the comma
+  assert.deepEqual(texts(run(["That makes sense to me now, thanks."])), ["That makes sense to me now, thanks."]); // too few after it
+  assert.deepEqual(texts(run(["That makes sense to me now, thanks. Go on."])), ["That makes sense to me now, thanks.", "Go on."]);
+  assert.deepEqual(texts(run(["Why did you pick a hash map here, and what does it cost?"])), ["Why did you pick a hash map here,", "and what does it cost?"]);
+});
+
+test("commas inside a code span or brackets are not clause breaks", () => {
+  const out = texts(run(["Use `foo(a, b, c, d, e, f, g)` for the lookup here, then explain it to me please."]));
+  assert.deepEqual(out, ["Use foo(a, b, c, d, e, f, g) for the lookup here,", "then explain it to me please."]);
+  assert.deepEqual(texts(run(["Take the list (one, two, three, four, five, six) as given, then sort it for me."])), ["Take the list (one, two, three, four, five, six) as given,", "then sort it for me."]);
+});
+
+test("a reply that starts with a control marker or a code block still cuts its first spoken sentence", () => {
+  const out = texts(run(["```\ncode, here, now\n```\nAlright, so that is the idea we agreed on, now defend it against the alternative."]));
+  assert.deepEqual(out, ["Alright, so that is the idea we agreed on,", "now defend it against the alternative."]);
+});

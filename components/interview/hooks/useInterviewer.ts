@@ -84,6 +84,8 @@ export function useInterviewer(o: InterviewerOptions) {
   const abort = useRef<AbortController | null>(null);
   const pendingConfirm = useRef<Promise<void>>(Promise.resolve());
   const lastActivity = useRef(-Infinity);
+  /** A sentence whose voice could not be made is "said" by the clock: when it began and how long it is shown. */
+  const silent = useRef<{ id: number; start: number; ms: number } | null>(null);
   const fx = useRef<{ dispatch: (ev: LiveEvent) => void; onMessage: (m: ServerMessage) => void }>(null!);
 
   const now = () => opts.current.nowMs();
@@ -220,7 +222,10 @@ export function useInterviewer(o: InterviewerOptions) {
             seq.started.add(i);
             startSentence(i);
           }
-          await sleep(wordCount(text) * MS_PER_WORD);
+          const slot = { id, start: performance.now(), ms: wordCount(text) * MS_PER_WORD };
+          silent.current = slot;
+          await sleep(slot.ms);
+          if (silent.current === slot) silent.current = null;
           if (stale()) return;
         }
         seq.played = i + 1;
@@ -408,6 +413,12 @@ export function useInterviewer(o: InterviewerOptions) {
     fx.current.dispatch({ type: "activity", at });
   }, []);
 
+  /** How much of the sentence being said has been heard (0 to 1): from the audio, or from the clock when its voice could not be made. */
+  const progress = useCallback(() => {
+    const s = silent.current;
+    return s && s.id === replyId.current ? Math.min(1, (performance.now() - s.start) / s.ms) : opts.current.voice.heardFraction(); // a slot of a cut reply is ignored
+  }, []);
+
   /** Resolves when everything the interviewer said that was heard has been written down (before End round). */
   const settled = useCallback(() => pendingConfirm.current, []);
 
@@ -497,6 +508,7 @@ export function useInterviewer(o: InterviewerOptions) {
     request,
     typeTurn,
     noteActivity,
+    progress,
     settled,
     retry,
     setTurnMode,

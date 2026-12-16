@@ -111,6 +111,36 @@ function findBoundary(s: string): { end: number; skip: number } | null {
   return null;
 }
 
+/** The first spoken unit of a reply is cut at a clause break so the voice can start sooner (see findClauseBreak). */
+const CLAUSE_HEAD_WORDS = 5;
+const CLAUSE_TAIL_WORDS = 4;
+
+const wordCount = (s: string) => s.split(/\s+/).filter(Boolean).length;
+
+/**
+ * Where the first sentence of a reply can be cut at a comma, semicolon or colon: right after the mark, once it
+ * is certain that at least CLAUSE_HEAD_WORDS words come before it and CLAUSE_TAIL_WORDS after it. The voice
+ * makes a sentence whole before anything plays, so a long opening sentence is the longest silence in the reply.
+ * `s` is the first sentence so far; `finished` says it is complete (then its last word counts too).
+ * Marks inside a code span or brackets are skipped. Null: no cut (yet).
+ */
+function findClauseBreak(s: string, finished: boolean): number | null {
+  let depth = 0;
+  let ticks = 0;
+  for (let i = 0; i < s.length - 1; i++) {
+    const c = s[i];
+    if (c === "`") ticks++;
+    else if (c === "(" || c === "[") depth++;
+    else if ((c === ")" || c === "]") && depth > 0) depth--;
+    if (",;:".indexOf(c) < 0 || !/\s/.test(s[i + 1]) || depth > 0 || ticks % 2 === 1) continue;
+    if (wordCount(s.slice(0, i)) < CLAUSE_HEAD_WORDS) continue;
+    const rest = s.slice(i + 1);
+    const words = finished ? wordCount(rest) : (rest.match(/\S+(?=\s)/g) ?? []).length; // a word still being typed does not count
+    return words >= CLAUSE_TAIL_WORDS ? i + 1 : null; // a later mark would have even fewer words after it
+  }
+  return null;
+}
+
 function isAbbreviation(s: string, dot: number): boolean {
   let start = dot;
   while (start > 0 && /[A-Za-z.]/.test(s[start - 1])) start--;
@@ -188,6 +218,8 @@ function clean(piece: string): string | null {
 export class SentenceSplitter {
   private filter = new Filter();
   private pending = "";
+  /** Nothing has been said yet in this reply (one splitter per reply). */
+  private first = true;
 
   push(chunk: string): SentenceEvent[] {
     return this.handle(this.filter.push(chunk), false);
@@ -202,7 +234,10 @@ export class SentenceSplitter {
     const out: SentenceEvent[] = [];
     const say = (raw: string) => {
       const text = clean(raw);
-      if (text) out.push({ type: "sentence", text });
+      if (text) {
+        out.push({ type: "sentence", text });
+        this.first = false;
+      }
     };
     const flush = () => {
       say(this.pending);
@@ -226,6 +261,14 @@ export class SentenceSplitter {
   private cut(say: (raw: string) => void) {
     for (;;) {
       const b = findBoundary(this.pending);
+      if (this.first) {
+        const at = findClauseBreak(b ? this.pending.slice(0, b.end) : this.pending, b !== null);
+        if (at !== null) {
+          say(this.pending.slice(0, at));
+          this.pending = this.pending.slice(at);
+          continue;
+        }
+      }
       if (b && b.end <= MAX_SENTENCE) {
         say(this.pending.slice(0, b.end));
         this.pending = this.pending.slice(b.end + b.skip);

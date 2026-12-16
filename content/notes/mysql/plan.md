@@ -107,11 +107,15 @@ MUST is 85 min, which is 63% of the 135 usable minutes, slightly over the 60% ru
 - [x] **3** Joins
 - [x] **4** Subqueries, CTEs and set operations
 - [x] **5** Window functions
-- [ ] **6** Functions and types
-- [ ] **7** Changing data and speed
-- [ ] **8** Keyword glossary
-- [ ] **9** Traps to remember
-- [ ] Title and intro say MySQL
+- [x] **6** Functions and types (string, date, number, cast, JSON)
+- [x] **7** Defining and changing data: `CREATE`/`ALTER`/`DROP`, `DELETE` vs `TRUNCATE` vs `DROP`, `INSERT`, `UPDATE`, `DELETE`, upsert, views
+- [x] **8** Transactions and locking (new): isolation, `FOR UPDATE`, deadlocks
+- [x] **9** Indexes and `EXPLAIN` (new): real plans on `big_orders`, composite indexes, what stops an index
+- [x] **10** Interview patterns (new): consecutive days, percent of total, duplicates
+- [x] **11** MySQL against PostgreSQL (new)
+- [x] **12** Keyword glossary
+- [x] **13** Traps to remember
+- [x] Title and intro say MySQL
 
 ## Not now
 

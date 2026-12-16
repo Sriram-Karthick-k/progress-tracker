@@ -30,6 +30,10 @@ export interface LiveState {
   mode: LiveMode;
   paused: boolean;
   reply: Reply | null;
+  /**
+   * `interviewer`: everything said in the latest reply so far (every sentence that has begun, whole), kept after it ends
+   * and cut back to the words really heard when it is interrupted. `interviewerText` gives the live version of it.
+   */
   captions: { interviewer: string; me: string };
   /** `speaking`: my turn is open (from the first sound until it ends). `bargeIn`: it began over the interviewer. */
   me: { speaking: boolean; bargeIn: boolean };
@@ -127,6 +131,25 @@ function heard(r: Reply, fraction: number | undefined): string {
   return parts.join(" ");
 }
 
+/**
+ * What the interviewer has said so far, as it is being said: the sentences heard to the end plus the words of the one
+ * playing that the voice has reached (`fraction`: 0 to 1 of that sentence). Between sentences, and once the reply is over
+ * or was cut, it is `captions.interviewer`. The room asks again as the voice moves, so the words follow it.
+ */
+export function interviewerText(s: LiveState, fraction: number): string {
+  const r = s.reply;
+  return r && r.playing ? heard(r, fraction) : s.captions.interviewer;
+}
+
+/** The interviewer's reply is being heard right now, so its words are not in the transcript yet. */
+export const replyInProgress = (s: LiveState): boolean => !!s.reply && s.reply.t0 !== null;
+
+/** The caption once the interviewer is cut: the words that were really heard, the same words `confirm` records. */
+function captionAfterCut(s: LiveState, fraction: number | undefined): string {
+  const r = s.reply;
+  return busy(s) && r && r.t0 !== null ? heard(r, fraction) : s.captions.interviewer;
+}
+
 /** Stop the interviewer: cut the audio and the stream, and keep whatever words were really heard. */
 function cutEffects(s: LiveState, at: number, fraction: number | undefined, bargeIn: boolean): LiveEffect[] {
   if (!busy(s)) return [];
@@ -161,7 +184,10 @@ export function reduce(s: LiveState, ev: LiveEvent): Step {
       if (ev.kind === "end-time" && busy(s)) return noEffects({ ...s, queued: "end-time" }); // let the interviewer finish the sentence first
       const effects = [...cutEffects(s, ev.at, ev.fraction, false), { type: "ask", event: ev.kind } as LiveEffect];
       const quietUntil = ev.kind === "think" ? ev.at + THINK_QUIET_MS : s.quietUntil;
-      return { state: { ...s, mode: "thinking", reply: null, quietUntil, activityAt: ev.at, nudged: false, me: { speaking: false, bargeIn: false }, silenceMs: 0, error: null }, effects };
+      return {
+        state: { ...s, mode: "thinking", reply: null, captions: { ...s.captions, interviewer: captionAfterCut(s, ev.fraction) }, quietUntil, activityAt: ev.at, nudged: false, me: { speaking: false, bargeIn: false }, silenceMs: 0, error: null },
+        effects,
+      };
     }
 
     case "reply.open":
@@ -179,7 +205,7 @@ export function reduce(s: LiveState, ev: LiveEvent): Step {
         ...s,
         mode: "speaking",
         reply: { ...r, playing: true, t0: r.t0 ?? ev.at },
-        captions: { interviewer: r.sentences[r.played], me: r.t0 === null ? "" : s.captions.me },
+        captions: { interviewer: r.sentences.slice(0, r.played + 1).join(" "), me: r.t0 === null ? "" : s.captions.me },
         me: { speaking: false, bargeIn: false },
       });
     }
@@ -202,7 +228,7 @@ export function reduce(s: LiveState, ev: LiveEvent): Step {
 
     case "reply.error": {
       const effects = busy(s) ? cutEffects(s, ev.at, undefined, false) : [];
-      const failed: LiveState = { ...s, mode: "listening", reply: null, queued: null, error: ev.message, activityAt: ev.at, nudged: false };
+      const failed: LiveState = { ...s, mode: "listening", reply: null, captions: { ...s.captions, interviewer: captionAfterCut(s, undefined) }, queued: null, error: ev.message, activityAt: ev.at, nudged: false };
       return { state: failed, effects };
     }
 
@@ -217,7 +243,7 @@ export function reduce(s: LiveState, ev: LiveEvent): Step {
           mode: "listening",
           reply: null,
           me: { speaking: true, bargeIn: s.me.bargeIn || bargeIn },
-          captions: { ...s.captions, me: fresh ? "" : s.captions.me },
+          captions: { interviewer: captionAfterCut(s, ev.fraction), me: fresh ? "" : s.captions.me },
           silenceMs: 0,
           activityAt: ev.at,
           nudged: false,
@@ -260,7 +286,7 @@ export function reduce(s: LiveState, ev: LiveEvent): Step {
     case "pause": {
       if (s.paused) return noEffects(s);
       return {
-        state: { ...s, mode: "idle", paused: true, reply: null, queued: null, me: { speaking: false, bargeIn: false }, silenceMs: 0 },
+        state: { ...s, mode: "idle", paused: true, reply: null, captions: { ...s.captions, interviewer: captionAfterCut(s, ev.fraction) }, queued: null, me: { speaking: false, bargeIn: false }, silenceMs: 0 },
         effects: cutEffects(s, ev.at, ev.fraction, false),
       };
     }

@@ -1,9 +1,10 @@
 "use client";
 
 import { ScrollText } from "lucide-react";
-import { ringFraction, type LiveState } from "@/lib/interviewLive";
+import { replyInProgress, ringFraction, type LiveState } from "@/lib/interviewLive";
 import { INTERVIEWER_NAMES, type Persona, type TurnMode } from "@/lib/interviewTypes";
 import type { MicStatus } from "./hooks/useMicStream";
+import { useSaid } from "./hooks/useSaid";
 import { Captions } from "./Captions";
 import { LiveEmotionChip } from "./LiveEmotionChip";
 import { MicControl } from "./MicControl";
@@ -24,6 +25,7 @@ export function InterviewerPanel({
   revealEmotion,
   large = false,
   outputLevel,
+  progress,
   mic,
   turnMode,
   holding,
@@ -53,6 +55,8 @@ export function InterviewerPanel({
   /** Bigger captions, for a round with no workspace. */
   large?: boolean;
   outputLevel: () => number;
+  /** How much of the sentence being said has been heard (0 to 1): the words are shown as far as the voice has got. */
+  progress: () => number;
   mic: { level: number; muted: boolean; status: MicStatus; error: string | null };
   turnMode: TurnMode;
   holding: boolean;
@@ -78,6 +82,7 @@ export function InterviewerPanel({
   onRetrySpeech: () => void;
 }) {
   const name = INTERVIEWER_NAMES[persona];
+  const said = useSaid(live, progress); // the interviewer's reply so far, word by word with the voice
   const status = live.mode === "thinking" ? "Thinking…" : live.mode === "speaking" ? "Speaking" : live.mode === "listening" ? (live.me.speaking ? "Listening to you" : "Your turn") : "Paused";
 
   // the level of my own voice follows the microphone; the interviewer's follows what is playing
@@ -104,7 +109,7 @@ export function InterviewerPanel({
 
       <Orb mode={live.mode} level={level} label={status} />
 
-      <Captions name={name} interviewer={live.captions.interviewer} me={live.captions.me} meOpen={live.me.speaking} ring={ringFraction(live)} shown={captionsShown} large={large} />
+      <Captions name={name} interviewer={said} me={live.captions.me} meOpen={live.me.speaking} ring={ringFraction(live)} shown={captionsShown} large={large} />
       {revealEmotion && <LiveEmotionChip text={live.captions.me} />}
 
       {live.error && (
@@ -130,7 +135,7 @@ export function InterviewerPanel({
         <QuickActions disabled={disabled} hintsUsed={hintsUsed} onHint={onHint} onRepeat={onRepeat} onThink={onThink} onType={onType} openTyping={openTyping} />
       </div>
 
-      <TranscriptDrawer open={drawerOpen} onClose={() => onDrawer(false)} lines={lines} name={name} />
+      <TranscriptDrawer open={drawerOpen} onClose={() => onDrawer(false)} lines={lines} live={{ interviewer: replyInProgress(live) ? said : null, me: live.me.speaking ? live.captions.me : "" }} name={name} />
     </aside>
   );
 }

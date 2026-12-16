@@ -36,7 +36,8 @@ Phase 0 output. Every "NEEDS CLARIFICATION" from the plan's Technical Context is
 |---|---|
 | Invents text on silence or noise ("Thank you.") | VAD gating, `condition_on_previous_text=False`, drop phrases with low average log-probability or high no-speech probability |
 | Drops fillers ("um", "uh") | An `initial_prompt` written in a disfluent style nudges it to keep them; the report labels filler counts as approximate and also measures hesitation from pauses |
-| Mishears technical terms | Per-round hints: the problem name, topic titles and a glossary go into `initial_prompt` and `hotwords` (**Spike S1** confirms the `hotwords` option exists in the installed version) |
+| Mishears technical terms | Per-round hints: the problem name, topic titles and a glossary go into `initial_prompt` only (**Spike S1** confirms `hotwords` exists, but passing the same hints a second time as `hotwords` made a clip's leftover tail decode as the hints read back and then loop, T143) |
+| Reads the hints back and loops on the tail of a clip ("O of n log n" 100 times) | Hints only in `initial_prompt`; `max_new_tokens` from the clip length; words past the end of the audio, runs of zero-length words and a group repeated 6 or more times are dropped (`voice-service/stt.py`, T143) |
 | Accent | `small.en` handles Indian English well enough in general; SC-002 measures it on a technical script |
 
 ## R4. The interviewer's voice (text-to-speech)

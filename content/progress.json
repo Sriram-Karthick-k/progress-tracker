@@ -2013,6 +2013,22 @@
       "notes": "",
       "attempts": 0,
       "touched": 1797181822000
+    },
+    "p-lc1046": {
+      "status": "DONE",
+      "confidence": 0,
+      "revisit": false,
+      "notes": "",
+      "attempts": 0,
+      "touched": 1797356686000
+    },
+    "p-lc66": {
+      "status": "DONE",
+      "confidence": 0,
+      "revisit": false,
+      "notes": "",
+      "attempts": 0,
+      "touched": 1797356330000
     }
   },
   "activity": {
@@ -2072,9 +2088,10 @@
     "2026-12-08": 2,
     "2026-12-09": 3,
     "2026-12-10": 4,
-    "2026-12-13": 2
+    "2026-12-13": 2,
+    "2026-12-15": 2
   },
-  "lastRoute": "/practice/6",
+  "lastRoute": "/notebook/cheat-sheets/sql",
   "scroll": {
     "/problems?pattern=Two+Pointers": 0,
     "/problems?pattern=Sliding%20Window": 0,
@@ -2133,10 +2150,37 @@
     "/topics/ds-algo": 3424,
     "/problems?q=680": 0,
     "/notebook": 200,
-    "/interview": 103,
-    "/practice/6": 0
+    "/interview": 0,
+    "/practice/6": 0,
+    "/notebook/practice/overview": 0,
+    "/interview/31/live": 0,
+    "/practice/8": 44,
+    "/notebook/cheat-sheets/sql": 0,
+    "/notebook/system-design/pattern/hld/cqrs": 0
   },
   "events": [
+    {
+      "id": "ev-1797356721950-y9ggi5",
+      "ts": 1797356686000,
+      "itemId": "p-lc1046",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1797356721950-gdbngd",
+      "ts": 1797356330000,
+      "itemId": "p-lc66",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
     {
       "id": "ev-1797260099965-ioy0jx",
       "ts": 1797181822000,
@@ -6514,33 +6558,11 @@
           "to": 5
         }
       }
-    },
-    {
-      "id": "ev-1787010451092-gw2mbw",
-      "ts": 1787010451092,
-      "itemId": "p-lc105",
-      "changes": {
-        "status": {
-          "from": "LEARNING",
-          "to": "DONE"
-        }
-      }
-    },
-    {
-      "id": "ev-1787010450959-3itlto",
-      "ts": 1787010450959,
-      "itemId": "p-lc105",
-      "changes": {
-        "status": {
-          "from": "ATTEMPTED",
-          "to": "LEARNING"
-        }
-      }
     }
   ],
   "leetcode": {
     "username": "user6175a",
-    "lastSync": 1797355388714,
+    "lastSync": 1797386631052,
     "lastAdded": 0
   }
 }

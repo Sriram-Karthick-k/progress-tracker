@@ -4,7 +4,9 @@ import {
   NUDGE_AFTER_MS,
   THINK_QUIET_MS,
   initialLive,
+  interviewerText,
   reduce,
+  replyInProgress,
   ringFraction,
   spokenPart,
   type LiveEffect,
@@ -58,7 +60,7 @@ test("a reply goes thinking, speaking, then listening once the last sentence has
     a.state,
   );
   assert.equal(b.state.mode, "speaking");
-  assert.equal(b.state.captions.interviewer, S2);
+  assert.equal(b.state.captions.interviewer, `${S1} ${S2}`); // the caption keeps the whole reply, not only the sentence now playing
   assert.deepEqual(b.effects, []);
   const c = run([{ type: "played", at: 6000 }], b.state);
   assert.equal(c.state.mode, "listening");
@@ -284,4 +286,63 @@ test("a round that was already under way starts by listening, asking the intervi
   assert.deepEqual(effects, []);
   assert.deepEqual(run([{ type: "tick", at: 500 + NUDGE_AFTER_MS - 1 }], state).effects, []);
   assert.deepEqual(run([{ type: "tick", at: 500 + NUDGE_AFTER_MS }], state).effects, [{ type: "ask", event: "nudge" }]);
+});
+
+// ---- the words follow the voice ----------------------------------------------------------------------------------
+
+type Confirm = Extract<LiveEffect, { type: "confirm" }>;
+const confirmOf = (fx: LiveEffect[]) => fx.find((e): e is Confirm => e.type === "confirm");
+
+test("the words follow the voice: the sentences heard, plus the part of the playing one the voice has reached", () => {
+  const a = run(speaking).state; // S1 is playing
+  assert.equal(interviewerText(a, 0), "");
+  assert.equal(interviewerText(a, 0.5), spokenPart(S1, 0.5));
+  assert.equal(interviewerText(a, 1), S1);
+  const b = run([{ type: "played", at: 3000 }], a).state; // between two sentences: S1 whole, S2 not started
+  assert.equal(interviewerText(b, 0), S1);
+  const c = run([{ type: "play.start", at: 3100 }], b).state;
+  assert.equal(interviewerText(c, 0), S1);
+  assert.equal(interviewerText(c, 0.5), `${S1} ${spokenPart(S2, 0.5)}`);
+  const d = run([{ type: "reply.done", at: 3200 }, { type: "played", at: 6000 }], c).state; // over: the whole reply stays
+  assert.equal(d.reply, null);
+  assert.equal(interviewerText(d, 0), `${S1} ${S2}`);
+});
+
+test("a reply is in progress from its first audible sentence until it ends or is cut", () => {
+  const waiting = run([{ type: "round.start", at: 0 }, { type: "reply.open", turn: 1 }, { type: "sentence", text: S1 }]).state;
+  assert.equal(replyInProgress(waiting), false, "words that cannot be heard yet are not shown");
+  const a = run([{ type: "play.start", at: 1500 }], waiting).state;
+  assert.equal(replyInProgress(a), true);
+  assert.equal(replyInProgress(run([{ type: "played", at: 3000 }, { type: "reply.done", at: 3100 }], a).state), false);
+  assert.equal(replyInProgress(run([{ type: "speech.start", at: 2000, fraction: 0.4 }], a).state), false);
+});
+
+test("whenever the interviewer is cut, the caption is the words that were heard, the same words that are recorded", () => {
+  const playing = run([...speaking, { type: "played", at: 3000 }, { type: "play.start", at: 3100 }]).state; // S2 is playing
+  const cuts: [string, LiveEvent][] = [
+    ["I interrupt", { type: "speech.start", at: 4000, fraction: 0.5 }],
+    ["a hint", { type: "request", kind: "hint", at: 4000, fraction: 0.5 }],
+    ["pause", { type: "pause", at: 4000, fraction: 0.5 }],
+  ];
+  for (const [what, ev] of cuts) {
+    const r = run([ev], playing);
+    assert.equal(confirmOf(r.effects)?.spoken, `${S1} ${spokenPart(S2, 0.5)}`, what);
+    assert.equal(r.state.captions.interviewer, confirmOf(r.effects)?.spoken, what);
+  }
+  const failed = run([{ type: "reply.error", message: "x", at: 4000 }], playing); // no audio position known: only sentences heard to the end
+  assert.equal(failed.state.captions.interviewer, S1);
+  assert.equal(confirmOf(failed.effects)?.spoken, S1);
+});
+
+test("cut before the first word, the caption is empty and nothing is recorded", () => {
+  const r = run([{ type: "speech.start", at: 1600, fraction: 0 }], run(speaking).state);
+  assert.equal(confirmOf(r.effects), undefined);
+  assert.equal(r.state.captions.interviewer, "");
+});
+
+test("a request while nobody is talking leaves the last words on screen", () => {
+  const done = run([...speaking, { type: "played", at: 3000 }, { type: "play.start", at: 3100 }, { type: "played", at: 6000 }, { type: "reply.done", at: 6000 }]).state;
+  assert.equal(done.captions.interviewer, `${S1} ${S2}`);
+  assert.equal(run([{ type: "request", kind: "repeat", at: 7000 }], done).state.captions.interviewer, `${S1} ${S2}`);
+  assert.equal(run([{ type: "speech.start", at: 7000 }], done).state.captions.interviewer, `${S1} ${S2}`);
 });

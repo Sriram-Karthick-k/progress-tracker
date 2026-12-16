@@ -1,7 +1,10 @@
 "use client";
 
-// What is being said right now: the interviewer's current sentence, and my words as they appear phrase by phrase.
-// My words lag by about one phrase (the speech is recognised after each pause), which the lobby explains once.
+// What is being said right now: the interviewer's reply so far, growing word by word with the voice (the panel works
+// the words out from the audio position), and my words as they appear phrase by phrase. My words lag by about one
+// phrase (the speech is recognised after each pause), which the lobby explains once.
+
+import { useEffect, useRef } from "react";
 
 /** A small ring that fills while I pause, up to my patience: the turn ends when it is full. */
 function StillListening({ fraction }: { fraction: number }) {
@@ -36,8 +39,15 @@ export function Captions({
   /** No workspace beside the captions (the final interview): the words get the room. */
   large?: boolean;
 }) {
+  // a long reply grows past the panel: keep the newest words in view
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = box.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [interviewer, me]);
+
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-1">
+    <div ref={box} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-1">
       <div>
         <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{name}</p>
         <p aria-live="polite" className={`mt-1 ${large ? "text-2xl" : "text-lg"} leading-snug text-white`}>
