@@ -47,7 +47,13 @@ export async function POST(req: NextRequest) {
 
   const sql = typeof body?.sql === "string" ? body.sql : "";
   if (sql.length > MAX_SQL) return NextResponse.json({ error: "That query is far too long." }, { status: 400 });
-  const out = await runTask({ db, schema: task.schema, solution: task.solution, orderMatters: task.orderMatters, sql });
+  let out: Awaited<ReturnType<typeof runTask>>;
+  try {
+    out = await runTask({ db, schema: task.schema, solution: task.solution, orderMatters: task.orderMatters, sql });
+  } catch (e) {
+    console.error("practice mysql: the check failed:", e); // a bug here must not look like "could not reach the app"
+    return NextResponse.json({ error: "The check itself failed, so your query was not judged. Run it again; if it keeps failing, this task needs a look." }, { status: 500 });
+  }
 
   // keep the attempt (a run while MySQL was down says nothing about the query, so it is not an attempt)
   if (out.engine === "ready" && sql.trim() && (out.verdict || out.error)) {

@@ -317,7 +317,8 @@ export function compareGrids(got: Grid, want: Grid, orderMatters: boolean): Verd
     else extra.push(r);
   }
   const sameSet = !missing.length && !extra.length;
-  const sameOrder = !orderMatters || got.rows.every((r, i) => canon(r) === canon(want.rows[i]));
+  // (a query that returns more rows than expected has no row to compare with at the end: that is a wrong set, not an order problem)
+  const sameOrder = !orderMatters || (got.rows.length === want.rows.length && got.rows.every((r, i) => canon(r) === canon(want.rows[i])));
   const ok = sameSet && sameOrder;
   const message = ok
     ? `All ${want.rows.length} row${want.rows.length === 1 ? "" : "s"} match.`

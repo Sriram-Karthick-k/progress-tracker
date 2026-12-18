@@ -2091,7 +2091,7 @@
     "2026-12-13": 2,
     "2026-12-15": 2
   },
-  "lastRoute": "/notebook/cheat-sheets/sql",
+  "lastRoute": "/practice/9",
   "scroll": {
     "/problems?pattern=Two+Pointers": 0,
     "/problems?pattern=Sliding%20Window": 0,
@@ -2156,7 +2156,8 @@
     "/interview/31/live": 0,
     "/practice/8": 44,
     "/notebook/cheat-sheets/sql": 0,
-    "/notebook/system-design/pattern/hld/cqrs": 0
+    "/notebook/system-design/pattern/hld/cqrs": 0,
+    "/practice/9": 105
   },
   "events": [
     {
@@ -6562,7 +6563,7 @@
   ],
   "leetcode": {
     "username": "user6175a",
-    "lastSync": 1797386631052,
+    "lastSync": 1797441810677,
     "lastAdded": 0
   }
 }
