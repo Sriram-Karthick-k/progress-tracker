@@ -18,7 +18,8 @@ export function NoteArticle({ note, editable }: { note: LoadedNote; editable: bo
 
   return (
     <div className="flex justify-center gap-10">
-      <article data-board={board || undefined} className={`min-w-0 flex-1 ${board ? BOARD_WIDTH : ARTICLE_WIDTH}`}>
+      {/* keyed by the note, so opening another one plays the entrance again (the sidebar around it stays put) */}
+      <article key={note.slug.join("/")} data-board={board || undefined} className={`enter min-w-0 flex-1 ${board ? BOARD_WIDTH : ARTICLE_WIDTH}`}>
         <header className="mb-8 border-b border-white/10 pb-6">
           <div className="mb-4 flex items-start justify-between gap-3">
             <nav aria-label="Breadcrumb" className="flex min-w-0 flex-wrap items-center gap-1.5 text-xs text-slate-400">

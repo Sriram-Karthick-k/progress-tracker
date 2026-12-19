@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Search, Flag } from "lucide-react";
+import { Search, SearchX, Flag, Bookmark } from "lucide-react";
 import { Card, PageHeader } from "@/components/ui";
+import { EmptyState } from "@/components/EmptyState";
 import { ItemRow } from "@/components/ItemRow";
 import { RevisitFlag } from "@/components/RevisitFlag";
 import { useProgress } from "@/components/ProgressProvider";
@@ -73,22 +74,23 @@ export function BookmarksClient({ notes }: { notes: NoteListing[] }) {
       </div>
 
       {shown.length === 0 ? (
-        <Card className="px-4 py-16 text-center text-sm text-slate-500">
-          {!ready ? (
-            "Loading…"
-          ) : flagged.length === 0 ? (
-            <>
-              No bookmarks yet. Hit the <Flag size={13} className="inline -translate-y-0.5 text-orange-400" /> flag on any
-              problem, topic or note to bookmark it here.
-            </>
-          ) : query ? (
-            `No matches for “${q}”.`
-          ) : (
-            "Nothing flagged in this group yet."
-          )}
-        </Card>
+        !ready ? (
+          <Card className="px-4 py-16 text-center text-sm text-slate-500">Loading…</Card>
+        ) : flagged.length === 0 ? (
+          <EmptyState icon={Bookmark} title="No bookmarks yet">
+            Hit the <Flag size={13} className="inline -translate-y-0.5 text-orange-400" /> flag on any problem, topic or note to bookmark it here.
+          </EmptyState>
+        ) : query ? (
+          <EmptyState icon={SearchX} title={`No matches for “${q}”`}>
+            Try a different word, or clear the search.
+          </EmptyState>
+        ) : (
+          <EmptyState icon={Bookmark} title="Nothing flagged in this group yet">
+            Switch to All to see everything you have flagged.
+          </EmptyState>
+        )
       ) : (
-        <div className="space-y-2">
+        <div className="stagger space-y-2">
           {shown.map((i) => (
             <ItemRow key={i.id} item={i} right={<RevisitFlag id={i.id} />} />
           ))}

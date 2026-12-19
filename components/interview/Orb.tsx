@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import type { LiveMode } from "@/lib/interviewLive";
+import { useMotionLevel } from "@/components/useMotionLevel";
 
 const LABEL: Record<LiveMode, string> = { idle: "Ready", listening: "Listening", thinking: "Thinking", speaking: "Speaking" };
 
@@ -25,7 +26,10 @@ const CORE: Record<LiveMode, string> = {
  * The state is also written out, for screen readers and for anyone who has turned animation off.
  */
 export function Orb({ mode, level, size = 148, label }: { mode: LiveMode; level: () => number; size?: number; /** Words under the orb; defaults to the mode. */ label?: string }) {
-  const reduced = useReducedMotion();
+  // still when the device asks for less motion, or when Appearance > Motion is Off (Calm keeps the orb: it shows who is talking)
+  const deviceReduces = useReducedMotion();
+  const motionLevel = useMotionLevel();
+  const reduced = deviceReduces || motionLevel === "off";
   const raw = useMotionValue(0);
   const smooth = useSpring(raw, { stiffness: 260, damping: 22 });
   const scale = useTransform(smooth, [0, 1], [1, 1.28]);

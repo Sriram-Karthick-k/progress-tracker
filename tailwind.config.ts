@@ -9,17 +9,21 @@ const config: Config = {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./lib/**/*.{ts,tsx}"],
   theme: {
     extend: {
+      // --font-sans is Inter with the system fonts behind it; the Appearance page can switch it to system-only
+      // (globals.css defines it, lib/appearanceCss.ts overrides it).
       fontFamily: {
-        sans: [
-          "ui-sans-serif",
-          "system-ui",
-          "-apple-system",
-          "Segoe UI",
-          "Roboto",
-          "Helvetica",
-          "Arial",
-          "sans-serif",
-        ],
+        sans: ["var(--font-sans)"],
+      },
+      // Every rounded-* corner scales with --radius-k (1 = Tailwind's own sizes), so Appearance > Corners changes the
+      // whole app at once. rounded-full is left alone.
+      borderRadius: {
+        sm: "calc(0.125rem * var(--radius-k, 1))",
+        DEFAULT: "calc(0.25rem * var(--radius-k, 1))",
+        md: "calc(0.375rem * var(--radius-k, 1))",
+        lg: "calc(0.5rem * var(--radius-k, 1))",
+        xl: "calc(0.75rem * var(--radius-k, 1))",
+        "2xl": "calc(1rem * var(--radius-k, 1))",
+        "3xl": "calc(1.5rem * var(--radius-k, 1))",
       },
       colors: {
         // slate / white / black are driven by CSS variables so the whole app

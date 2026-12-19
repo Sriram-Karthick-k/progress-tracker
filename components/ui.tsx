@@ -1,18 +1,21 @@
 import { ReactNode } from "react";
 
+/** `lift`: the card rises a little under the pointer (use it on cards that are links, not on every panel). */
 export function Card({
   children,
   className = "",
   id,
+  lift = false,
 }: {
   children: ReactNode;
   className?: string;
   id?: string;
+  lift?: boolean;
 }) {
   return (
     <div
       id={id}
-      className={`rounded-2xl border border-white/10 bg-gradient-to-b from-slate-900/70 to-slate-950/40 shadow-card ${className}`}
+      className={`rounded-2xl border border-white/10 bg-gradient-to-b from-slate-900/70 to-slate-950/40 shadow-card ${lift ? "lift" : ""} ${className}`}
     >
       {children}
     </div>

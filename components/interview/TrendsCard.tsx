@@ -7,6 +7,9 @@
 
 import { useState } from "react";
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, CartesianGrid } from "recharts";
+import { CountUp } from "@/components/CountUp";
+import { SegmentPill, Segments } from "@/components/Segments";
+import { useMotionLevel } from "@/components/useMotionLevel";
 import { TREND_KEYS, trendChange, trendSeries, type ProgressStats, type TrendKey, type TrendPoint } from "@/lib/interviewTrends";
 
 const v = (name: string, alpha?: number) => `rgb(var(--c-${name})${alpha === undefined ? "" : ` / ${alpha}`})`;
@@ -24,7 +27,7 @@ function Stat({ label, value, note, tone = "text-slate-400" }: { label: string; 
   return (
     <div className="min-w-0 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5">
       <p className="truncate text-[11px] font-semibold uppercase tracking-wider text-slate-500">{label}</p>
-      <p className="mt-1 text-2xl font-extrabold leading-none text-white">{value}</p>
+      <p className="mt-1 text-2xl font-extrabold leading-none tabular-nums text-white"><CountUp value={value} /></p>
       <p className={`mt-1 truncate text-[11px] ${tone}`}>{note ?? " "}</p>
     </div>
   );
@@ -32,6 +35,7 @@ function Stat({ label, value, note, tone = "text-slate-400" }: { label: string; 
 
 export function TrendsCard({ points, stats }: { points: TrendPoint[]; stats: ProgressStats }) {
   const [key, setKey] = useState<TrendKey>("score");
+  const motion = useMotionLevel(); // the line draws itself in, unless Appearance > Motion is Off
   const m = MEASURE[key];
   const series = trendSeries(points, key);
   const change = trendChange(series);
@@ -52,18 +56,21 @@ export function TrendsCard({ points, stats }: { points: TrendPoint[]; stats: Pro
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
         <div role="radiogroup" aria-label="Measure" className="inline-flex max-w-full overflow-x-auto rounded-lg border border-white/10 bg-white/[0.03] p-0.5">
-          {TREND_KEYS.map((k) => (
-            <button
-              key={k}
-              type="button"
-              role="radio"
-              aria-checked={key === k}
-              onClick={() => setKey(k)}
-              className={`whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold transition ${key === k ? "bg-indigo-500/25 text-white" : "text-slate-400 hover:text-slate-200"}`}
-            >
-              {MEASURE[k].tab}
-            </button>
-          ))}
+          <Segments>
+            {TREND_KEYS.map((k) => (
+              <button
+                key={k}
+                type="button"
+                role="radio"
+                aria-checked={key === k}
+                onClick={() => setKey(k)}
+                className={`relative whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${key === k ? "text-white" : "text-slate-400 hover:text-slate-200"}`}
+              >
+                {key === k && <SegmentPill className="rounded-md bg-indigo-500/25" />}
+                <span className="relative">{MEASURE[k].tab}</span>
+              </button>
+            ))}
+          </Segments>
         </div>
         {change && (
           <span className={`text-xs font-semibold ${tone}`}>
@@ -90,7 +97,7 @@ export function TrendsCard({ points, stats }: { points: TrendPoint[]; stats: Pro
                 formatter={(value: number) => [`${value}${m.unit}`, m.title]}
                 labelFormatter={(label, items) => `${label} · interview #${(items?.[0]?.payload as { n?: number } | undefined)?.n ?? ""}`}
               />
-              <Line type="monotone" dataKey="value" stroke={v("indigo-400")} strokeWidth={2.5} dot={{ r: 4, fill: v("indigo-400"), strokeWidth: 0 }} activeDot={{ r: 6 }} isAnimationActive={false} />
+              <Line type="monotone" dataKey="value" stroke={v("indigo-400")} strokeWidth={2.5} dot={{ r: 4, fill: v("indigo-400"), strokeWidth: 0 }} activeDot={{ r: 6 }} isAnimationActive={motion !== "off"} animationDuration={900} animationEasing="ease-out" />
             </LineChart>
           </ResponsiveContainer>
         </div>

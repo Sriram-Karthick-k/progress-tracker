@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Menu, Search, PanelLeft } from "lucide-react";
 import { Sidebar } from "@/components/Sidebar";
+import { currentMotion } from "@/lib/appearance";
 
 const isDesktop = () => typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches;
 
@@ -21,6 +22,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const collapsed = userCollapsed || stage;
 
   useEffect(() => setOpen(false), [path]);
+
+  // Each page eases in as you navigate. Done on the existing <main> (not by remounting it), so the layouts and
+  // client state below it, like the Notebook's open folders, are left alone. The Notebook and a live round bring
+  // their own frame and change "page" on every click, so they are skipped. Follows Appearance > Motion.
+  const main = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = main.current;
+    const motion = currentMotion();
+    if (!el || stage || motion === "off") return;
+    const calm = motion === "calm";
+    const a = el.animate(
+      calm ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }],
+      { duration: calm ? 160 : 320, easing: "cubic-bezier(0.22, 0.7, 0.2, 1)" }
+    );
+    return () => a.cancel();
+  }, [path, stage]);
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -88,7 +105,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </button>
         </header>
 
-        <main className="min-w-0 flex-1">{children}</main>
+        <main ref={main} className="min-w-0 flex-1">{children}</main>
       </div>
     </div>
   );

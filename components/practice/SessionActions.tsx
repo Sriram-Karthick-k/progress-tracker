@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Loader2, RotateCcw, Trash2, X } from "lucide-react";
 import { ActionMenu, type MenuItem } from "@/components/ActionMenu";
+import { celebrate } from "@/lib/celebrate";
 
 /** The confirmation before a session is deleted (the note, and a MySQL session's databases, are gone for good). */
 function DeleteDialog({ n, title, onClose }: { n: number; title: string; onClose: () => void }) {
@@ -83,12 +84,16 @@ export function SessionActions({ n, title, completed, variant }: { n: number; ti
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
-  async function toggle() {
+  // `origin`: the button that was pressed, where the confetti comes from (the "..." menu has none, so it rises from the middle)
+  async function toggle(origin?: Element | null) {
     setBusy(true);
     try {
       const r = await fetch("/api/practice", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ session: n, completed: !completed }) });
       if (!r.ok) window.alert((await r.json().catch(() => ({}))).error || "Could not save.");
-      else router.refresh();
+      else {
+        if (!completed) celebrate(origin);
+        router.refresh();
+      }
     } catch {
       window.alert("Could not reach the app.");
     } finally {
@@ -97,8 +102,8 @@ export function SessionActions({ n, title, completed, variant }: { n: number; ti
   }
 
   const complete: MenuItem = completed
-    ? { label: "Reopen session", icon: <RotateCcw size={15} />, onClick: toggle }
-    : { label: "Mark as completed", icon: <CheckCircle2 size={15} />, onClick: toggle };
+    ? { label: "Reopen session", icon: <RotateCcw size={15} />, onClick: () => toggle() }
+    : { label: "Mark as completed", icon: <CheckCircle2 size={15} />, onClick: () => toggle() };
   const remove: MenuItem = { label: "Delete session", icon: <Trash2 size={15} />, onClick: () => setConfirm(true), tone: "danger" };
 
   return (
@@ -106,7 +111,7 @@ export function SessionActions({ n, title, completed, variant }: { n: number; ti
       {variant === "page" ? (
         <div className="flex items-center gap-1.5">
           <button
-            onClick={toggle}
+            onClick={(e) => toggle(e.currentTarget)}
             disabled={busy}
             className={`inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-lg border px-3.5 text-sm font-semibold transition disabled:opacity-60 sm:flex-none ${
               completed ? "border-white/10 text-slate-300 hover:border-white/25 hover:text-white" : "border-emerald-500/40 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/15"

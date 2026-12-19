@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Boxes, CalendarDays, Code2, Database, MessagesSquare, Network } from "lucide-react";
+import { ArrowRight, Boxes, CalendarDays, CheckCircle2, Code2, Database, Inbox, MessagesSquare, Network } from "lucide-react";
+import { EmptyState } from "@/components/EmptyState";
 import { Card } from "@/components/ui";
 import { Ring } from "@/components/Ring";
 import { useProgress } from "@/components/ProgressProvider";
@@ -119,7 +120,7 @@ export function PracticeHub({ sessions, next }: { sessions: Session[]; next: num
       </div>
 
       {/* ---- English: an open conversation, not a session of tasks ---- */}
-      <Link href="/practice/english" className="group mb-6 flex items-center gap-3.5 rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition hover:border-indigo-400/40 hover:bg-white/[0.05]">
+      <Link href="/practice/english" className="lift group mb-6 flex items-center gap-3.5 rounded-2xl border border-white/10 bg-white/[0.03] p-4 hover:border-indigo-400/40 hover:bg-white/[0.05]">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-fuchsia-500/15 text-fuchsia-300">
           <MessagesSquare size={19} aria-hidden />
         </span>
@@ -131,10 +132,10 @@ export function PracticeHub({ sessions, next }: { sessions: Session[]; next: num
       </Link>
 
       {/* ---- continue + overall ---- */}
-      <div className="mb-8 grid gap-4 lg:grid-cols-3">
+      <div className="stagger mb-8 grid gap-4 lg:grid-cols-3">
         {target ? (
           <Link href={`/practice/${target.s.n}${target.s.kind === "dsa" && upNext >= 0 ? `#${target.s.items[upNext].q.toLowerCase()}` : ""}`} className="group min-w-0 lg:col-span-2">
-            <Card className="relative h-full overflow-hidden p-5 transition group-hover:border-indigo-400/40 sm:p-6">
+            <Card lift className="relative h-full overflow-hidden p-5 group-hover:border-indigo-400/40 sm:p-6">
               <div className={`pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-gradient-to-br opacity-20 blur-3xl ${KIND[target.s.kind].bar}`} />
               <div className="relative flex items-center gap-4 sm:gap-5">
                 <Ring pct={target.sum.totalPoints ? (target.sum.points / target.sum.totalPoints) * 100 : 0} size={80}>
@@ -168,9 +169,9 @@ export function PracticeHub({ sessions, next }: { sessions: Session[]; next: num
             </Card>
           </Link>
         ) : (
-          <Card className="grid place-items-center p-6 text-center text-sm text-slate-500 lg:col-span-2">
-            {sessions.length ? "Nothing left to continue. Start a new session from the top right." : "No sessions yet. Start one from the top right."}
-          </Card>
+          <EmptyState icon={sessions.length ? CheckCircle2 : Inbox} title={sessions.length ? "Nothing left to continue" : "No sessions yet"} className="lg:col-span-2">
+            {sessions.length ? "Start a new session from the top right." : "Start one from the top right."}
+          </EmptyState>
         )}
 
         <Card className="min-w-0 p-5 sm:p-6">
@@ -222,9 +223,11 @@ export function PracticeHub({ sessions, next }: { sessions: Session[]; next: num
       </div>
 
       {shown.length === 0 ? (
-        <Card className="px-6 py-14 text-center text-sm text-slate-500">{sessions.length ? "No sessions of this kind yet." : "No sessions yet."}</Card>
+        <EmptyState icon={Inbox} title={sessions.length ? "No sessions of this kind yet" : "No sessions yet"}>
+          {sessions.length ? "Pick another kind above, or start one from the top right." : "Start one from the top right."}
+        </EmptyState>
       ) : (
-        <Card className="divide-y divide-white/5 overflow-hidden">
+        <Card className="stagger divide-y divide-white/5 overflow-hidden">
           {[...shown].reverse().map(({ s, sum }) => {
             const k = KIND[s.kind];
             const Icon = k.icon;

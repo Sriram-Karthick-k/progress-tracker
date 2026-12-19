@@ -2,7 +2,7 @@
 
 | # | Problem | Level | Points | Start date | Start time | Status |
 |---|---|---|---|---|---|---|
-| Q1 | [338 Counting Bits](https://leetcode.com/problems/counting-bits/) | Easy | 3 | | | Not started |
+| Q1 | [338 Counting Bits](https://leetcode.com/problems/counting-bits/) | Easy | 3 | | | Solved |
 | Q2 | [661 Image Smoother](https://leetcode.com/problems/image-smoother/) | Easy | 3 | | | Not started |
 | Q3 | [139 Word Break](https://leetcode.com/problems/word-break/) | Medium | 4 | | | Not started |
 | Q4 | [1642 Furthest Building You Can Reach](https://leetcode.com/problems/furthest-building-you-can-reach/) | Medium | 5 | | | Not started |

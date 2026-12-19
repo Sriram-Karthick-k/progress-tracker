@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { History, Search, CheckCircle2, Star, Flag, RefreshCw } from "lucide-react";
+import { History, Search, SearchX, CheckCircle2, Star, Flag, RefreshCw } from "lucide-react";
+import { EmptyState } from "@/components/EmptyState";
 import { Card, PageHeader } from "@/components/ui";
 import { useProgress } from "@/components/ProgressProvider";
 import { getFeed, groupByDay, FeedEntry } from "@/lib/activityFeed";
@@ -114,7 +115,9 @@ export default function ActivityPage() {
           </div>
 
           {filtered.length === 0 ? (
-            <Card className="p-10 text-center text-sm text-slate-500">No activity matches these filters.</Card>
+            <EmptyState icon={SearchX} title="No activity matches these filters">
+              Change the filters above, or clear the search.
+            </EmptyState>
           ) : (
             <div className="space-y-6">
               {groups.map((g) => (

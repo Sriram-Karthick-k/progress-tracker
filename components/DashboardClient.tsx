@@ -12,6 +12,7 @@ import { RESOURCE_DOMAINS, allTopics, topicProgressId } from "@/lib/learn";
 import { weightedPct, statusCounts, STATUS_META, STATUSES, DIFF_COLOR } from "@/lib/status";
 import { Card, SectionTitle, PageHeader } from "@/components/ui";
 import { ProgressBar } from "@/components/ProgressBar";
+import { CountUp } from "@/components/CountUp";
 import { StatusDonut } from "@/components/Charts";
 import { Heatmap } from "@/components/Heatmap";
 import { kindClass } from "@/components/ItemRow";
@@ -168,20 +169,20 @@ export function DashboardClient({ notes }: { notes: NoteListing[] }) {
         <ArrowRight size={16} className="shrink-0 text-indigo-300 transition group-hover:translate-x-0.5" />
       </Link>
 
-      <div className="mb-5 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+      <div className="stagger mb-5 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         {stats.map((s) => (
           <Link key={s.label} href={s.href} className="group min-w-0">
-            <Card className="h-full p-4 transition group-hover:border-white/25 sm:p-5">
+            <Card lift className="h-full p-4 group-hover:border-white/25 sm:p-5">
               <div className="flex items-center justify-between gap-2">
                 <div className="truncate text-[11px] font-bold uppercase tracking-wider text-slate-400 sm:text-xs">{s.label}</div>
                 <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg ${s.tint}`}>
                   <s.Icon size={15} />
                 </span>
               </div>
-              <div className="mt-2 text-2xl font-extrabold tabular-nums text-white sm:text-3xl">{s.value}</div>
+              <div className="mt-2 text-2xl font-extrabold tabular-nums text-white sm:text-3xl"><CountUp value={s.value} /></div>
               {s.pct !== undefined && (
                 <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-white/10">
-                  <div className={`h-full rounded-full ${s.bar} transition-all`} style={{ width: `${s.pct}%` }} />
+                  <div className={`bar-grow h-full rounded-full ${s.bar} transition-all`} style={{ width: `${s.pct}%` }} />
                 </div>
               )}
               <div className="mt-2 truncate text-xs text-slate-500">{s.sub}</div>

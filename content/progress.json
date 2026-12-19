@@ -2085,6 +2085,14 @@
       "notes": "",
       "attempts": 0,
       "touched": 1797607157000
+    },
+    "p-lc338": {
+      "status": "DONE",
+      "confidence": 0,
+      "revisit": false,
+      "notes": "",
+      "attempts": 0,
+      "touched": 1797700086000
     }
   },
   "activity": {
@@ -2146,9 +2154,10 @@
     "2026-12-10": 4,
     "2026-12-13": 2,
     "2026-12-15": 2,
-    "2026-12-18": 7
+    "2026-12-18": 7,
+    "2026-12-19": 1
   },
-  "lastRoute": "/practice",
+  "lastRoute": "/practice/15",
   "scroll": {
     "/problems?pattern=Two+Pointers": 0,
     "/problems?pattern=Sliding%20Window": 0,
@@ -2219,9 +2228,21 @@
     "/resources/lld": 3814,
     "/resources/hld": 2312,
     "/practice/english": 0,
-    "/practice/13": 0
+    "/practice/13": 0,
+    "/practice/15": 0
   },
   "events": [
+    {
+      "id": "ev-1797700123432-u12y5e",
+      "ts": 1797700086000,
+      "itemId": "p-lc338",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
     {
       "id": "ev-1797610200250-qv59js",
       "ts": 1797608682000,
@@ -6610,22 +6631,11 @@
           "to": 3
         }
       }
-    },
-    {
-      "id": "ev-1787013377446-20dolj",
-      "ts": 1787013377446,
-      "itemId": "p-lc114",
-      "changes": {
-        "status": {
-          "from": "LEARNING",
-          "to": "DONE"
-        }
-      }
     }
   ],
   "leetcode": {
     "username": "user6175a",
-    "lastSync": 1797699310889,
+    "lastSync": 1797702823426,
     "lastAdded": 0
   }
 }

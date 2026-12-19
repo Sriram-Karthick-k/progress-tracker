@@ -44,7 +44,7 @@ export function CategoryBlock({
         </span>
       </button>
       {open && (
-        <div className="border-t border-white/5">
+        <div className="enter border-t border-white/5">
           {topics.map((t) => (
             <TopicCard key={t.id} topic={t} />
           ))}

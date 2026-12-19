@@ -71,7 +71,9 @@ export function InterviewHub() {
     onClick: (e: React.MouseEvent) => !engineReady && e.preventDefault(),
     title: engineReady ? undefined : "Waiting for the voice engine",
   });
+  // a tile that cannot be opened yet does not rise under the pointer
   const gated = engineReady ? "" : "cursor-not-allowed opacity-50";
+  const rise = engineReady ? "lift" : "";
 
   return (
     <div className="px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
@@ -81,7 +83,7 @@ export function InterviewHub() {
         actions={wide !== false && !needsAttention ? <EnginePill engine={voice.info} onSetup={() => void voice.setup()} onRestart={() => void voice.restart()} /> : undefined}
       />
 
-      <div className="mx-auto max-w-6xl space-y-6">
+      <div className="stagger mx-auto max-w-6xl space-y-6">
         {wide === false && <p className="rounded-lg border border-white/10 bg-white/[0.03] p-3 text-sm text-slate-400">Voice rounds run on the PC, where the microphone and the speech engine are. Open this page there to start one.</p>}
 
         {needsAttention && (
@@ -124,7 +126,7 @@ export function InterviewHub() {
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start">
           <section aria-label="Start an interview" className="min-w-0 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
             <h2 className={label}>Start an interview</h2>
-            <Link {...gate("auto")} className={`group mt-3 flex items-start gap-3 rounded-xl border border-indigo-400/30 bg-indigo-500/10 p-4 transition ${engineReady ? "hover:border-indigo-300/50 hover:bg-indigo-500/15" : gated}`}>
+            <Link {...gate("auto")} className={`${rise} group mt-3 flex items-start gap-3 rounded-xl border border-indigo-400/30 bg-indigo-500/10 p-4 transition ${engineReady ? "hover:border-indigo-300/50 hover:bg-indigo-500/15" : gated}`}>
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-indigo-500/20 text-indigo-200">
                 <Sparkles size={20} aria-hidden />
               </span>
@@ -135,11 +137,11 @@ export function InterviewHub() {
               <ArrowRight size={16} className="mt-1 shrink-0 text-slate-400 transition group-hover:text-white" aria-hidden />
             </Link>
 
-            <div className="mt-3 grid grid-cols-2 gap-3">
+            <div className="stagger mt-3 grid grid-cols-2 gap-3">
               {FIXED.map(({ preset, note, Icon }) => {
                 const rounds = PRESET_ROUNDS[preset];
                 return (
-                  <Link key={preset} {...gate(preset)} className={`group flex min-w-0 flex-col rounded-xl border border-white/10 bg-white/[0.03] p-3 transition ${engineReady ? "hover:border-white/25 hover:bg-white/[0.06]" : gated}`}>
+                  <Link key={preset} {...gate(preset)} className={`${rise} group flex min-w-0 flex-col rounded-xl border border-white/10 bg-white/[0.03] p-3 transition ${engineReady ? "hover:border-white/25 hover:bg-white/[0.06]" : gated}`}>
                     <span className="flex items-center gap-2">
                       <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-indigo-500/15 text-indigo-200">
                         <Icon size={16} aria-hidden />

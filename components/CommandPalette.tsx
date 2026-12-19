@@ -34,6 +34,7 @@ function buildIndex(): Hit[] {
     { title: "Practice", href: "/practice" },
     { title: "Interview (voice rounds)", href: "/interview" },
     { title: "Resources", href: "/resources" },
+    { title: "Appearance (theme, accent, sizes, motion)", href: "/appearance" },
   ].forEach((p) => hits.push({ group: "Pages", title: p.title, sub: "go to page", href: p.href }));
 
   ROADMAPS.forEach((r) =>

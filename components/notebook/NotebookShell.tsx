@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { BookText, LayoutGrid, PanelLeft, X } from "lucide-react";
+import { Segments, SegmentPill } from "@/components/Segments";
 import { NotebookTree } from "@/components/notebook/NotebookTree";
 import { LiveNotes } from "@/components/notebook/LiveNotes";
 import { SearchJump } from "@/components/notebook/SearchJump";
@@ -13,11 +14,13 @@ import type { NoteNode } from "@/lib/notes";
 
 const isDesktop = () => typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches;
 
-// One segment of the Notes | Menu switch at the top of the desktop sidebar.
+// One segment of the Notes | Menu switch at the top of the desktop sidebar. The lighter patch behind the chosen one
+// is a <SegmentPill> that slides across.
 const seg = (on: boolean) =>
-  `flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium transition ${
-    on ? "bg-white/[0.08] text-white shadow-sm" : "text-slate-400 hover:text-slate-200"
+  `relative flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium transition-colors ${
+    on ? "text-white" : "text-slate-400 hover:text-slate-200"
   }`;
+const PILL = "rounded-lg bg-white/[0.08] shadow-sm";
 
 export function NotebookShell({ tree, active, children }: { tree: NoteNode[]; active: string; children: ReactNode }) {
   const [open, setOpen] = useState(false); // mobile drawer
@@ -60,12 +63,16 @@ export function NotebookShell({ tree, active, children }: { tree: NoteNode[]; ac
         <SidebarBrand onHide={() => setCollapsedPersist(true)} />
         <SidebarSearch />
         <div role="tablist" aria-label="Sidebar" className="mb-2 grid grid-cols-2 gap-1 rounded-xl border border-white/10 bg-white/[0.03] p-1">
-          <button role="tab" aria-selected={view === "tree"} onClick={() => setView("tree")} className={seg(view === "tree")}>
-            <BookText size={14} className="shrink-0" /> Notes
-          </button>
-          <button role="tab" aria-selected={view === "menu"} onClick={() => setView("menu")} className={seg(view === "menu")}>
-            <LayoutGrid size={14} className="shrink-0" /> Menu
-          </button>
+          <Segments>
+            <button role="tab" aria-selected={view === "tree"} onClick={() => setView("tree")} className={seg(view === "tree")}>
+              {view === "tree" && <SegmentPill className={PILL} />}
+              <BookText size={14} className="relative shrink-0" /> <span className="relative">Notes</span>
+            </button>
+            <button role="tab" aria-selected={view === "menu"} onClick={() => setView("menu")} className={seg(view === "menu")}>
+              {view === "menu" && <SegmentPill className={PILL} />}
+              <LayoutGrid size={14} className="relative shrink-0" /> <span className="relative">Menu</span>
+            </button>
+          </Segments>
         </div>
         {view === "tree" ? (
           <NotebookTree tree={tree} active={active} />

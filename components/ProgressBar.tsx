@@ -21,7 +21,7 @@ export function ProgressBar({
             <div
               key={s}
               style={{ width: `${w}%`, backgroundColor: STATUS_META[s].color }}
-              className="h-full transition-all"
+              className="bar-grow h-full transition-all"
             />
           );
         })}

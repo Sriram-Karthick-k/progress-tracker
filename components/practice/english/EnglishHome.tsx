@@ -9,6 +9,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, BookOpenText, Loader2, MessagesSquare, Play } from "lucide-react";
+import { EmptyState } from "@/components/EmptyState";
 import { Card, PageHeader, SectionTitle } from "@/components/ui";
 import { EngineLine } from "@/components/interview/EngineLine";
 import { useMediaQuery } from "@/components/interview/hooks/useMediaQuery";
@@ -146,7 +147,9 @@ export function EnglishHome({ sessions, words }: { sessions: EnglishSummary[]; w
         <section aria-label="Conversations">
           <SectionTitle>Conversations</SectionTitle>
           {done.length === 0 ? (
-            <Card className="px-6 py-10 text-center text-sm text-slate-400">No conversations yet. The first one is a few minutes of talking, nothing more.</Card>
+            <EmptyState icon={MessagesSquare} title="No conversations yet">
+              The first one is a few minutes of talking, nothing more.
+            </EmptyState>
           ) : (
             <Card className="divide-y divide-white/5 overflow-hidden">
               {done.map((s) => (

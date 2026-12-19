@@ -1,7 +1,9 @@
 "use client";
 
+import { useId } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { LayoutGroup, motion } from "framer-motion";
 import {
   LayoutDashboard,
   ListChecks,
@@ -74,6 +76,10 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const path = usePathname();
   const { get, ready } = useProgress();
 
+  // the highlight behind the current page is one element that slides between links (layoutId), not a style per link.
+  // Each SidebarNav is its own group: the Notebook's sidebar renders this too, and two highlights must not chase each other.
+  const group = useId();
+
   const link = (
     href: string,
     label: string,
@@ -85,16 +91,25 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
       key={href}
       href={href}
       onClick={onNavigate}
-      className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 text-sm font-medium transition ${
-        active
-          ? "border-white/10 bg-white/[0.06] text-white"
-          : "border-transparent text-slate-400 hover:bg-white/[0.03] hover:text-slate-200"
+      aria-current={active ? "page" : undefined}
+      className={`relative flex items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-sm font-medium transition-colors ${
+        active ? "text-white" : "text-slate-400 hover:bg-white/[0.03] hover:text-slate-200"
       }`}
     >
-      <Icon size={18} className="shrink-0" />
-      <span className="flex-1">{label}</span>
+      {active && (
+        <motion.span
+          layoutId="nav-active"
+          aria-hidden
+          transition={{ type: "spring", stiffness: 520, damping: 40 }}
+          className="absolute inset-0 rounded-xl border border-white/10 bg-white/[0.06]"
+        >
+          <span className="absolute inset-y-2.5 left-0 w-[3px] rounded-full bg-indigo-400" />
+        </motion.span>
+      )}
+      <Icon size={18} className="relative shrink-0" />
+      <span className="relative flex-1">{label}</span>
       {pct !== null && ready && (
-        <span className={`tabular-nums text-xs ${active ? "text-indigo-300" : "text-slate-600"}`}>
+        <span className={`relative tabular-nums text-xs ${active ? "text-indigo-300" : "text-slate-600"}`}>
           {pct}%
         </span>
       )}
@@ -104,7 +119,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const lcPct = weightedPct(PROBLEMS.map((p) => get(p.id).status));
 
   return (
-    <>
+    <LayoutGroup id={group}>
       {link("/", "Dashboard", LayoutDashboard, null, path === "/")}
       {link("/plan", "Weekly Plan", CalendarCheck, null, path === "/plan")}
       {link("/activity", "Activity Log", History, null, path === "/activity")}
@@ -115,7 +130,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
       {link("/resources", "Resources", Library, null, path === "/resources" || path.startsWith("/resources/"))}
       {link("/roadmap", "Roadmaps", GitBranch, null, path === "/roadmap" || path.startsWith("/roadmap/"))}
       {link("/notes", "Bookmarks", Bookmark, null, path === "/notes")}
-    </>
+    </LayoutGroup>
   );
 }
 

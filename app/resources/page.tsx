@@ -16,7 +16,7 @@ export default function ResourcesOverview() {
         title="Resources"
         subtitle="Free articles, videos, books and docs for every subject. Open a card to see its topics and links."
       />
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="stagger grid grid-cols-1 gap-4 lg:grid-cols-2">
         {RESOURCE_DOMAINS.map((d) => {
           const topics = allTopics(d);
           const statuses = topics.map((t) => get(topicProgressId(d.key, t.id)).status);
@@ -25,7 +25,7 @@ export default function ResourcesOverview() {
           const Icon = domainIcon(d.icon);
           return (
             <Link key={d.key} href={`/resources/${d.key}`} className="group min-w-0">
-              <Card className="h-full p-5 transition group-hover:border-white/25">
+              <Card lift className="h-full p-5 group-hover:border-white/25">
                 <div className="flex items-start gap-4">
                   <div className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-gradient-to-br text-onaccent shadow-card ${d.accent}`}>
                     <Icon size={22} />

@@ -118,7 +118,12 @@
   --c-orange-800: 154 52 18;
   --c-orange-900: 124 45 18;
   --c-orange-950: 67 20 7;
-  --shadow-card: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+  /* a faint lit top edge on every card, then the drop shadow */
+  --shadow-card: 0 10px 30px -10px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgb(255 255 255 / 0.05);
+  /* what a card lifts to on hover (.lift) */
+  --shadow-lift: 0 22px 44px -18px rgba(0, 0, 0, 0.65), 0 0 0 1px rgb(var(--c-indigo-400) / 0.22), inset 0 1px 0 rgb(255 255 255 / 0.07);
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --ease-out: cubic-bezier(0.22, 0.7, 0.2, 1);
 }
 
 [data-theme="light"] {
@@ -523,7 +528,8 @@
    pill read at about 1.5:1). Swap them for the dark end of each ramp; 500 stays, so tinted backgrounds and filled buttons
    look the same. Placed after the theme blocks so it wins over them. */
 [data-mode="light"] {
-  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px -12px rgba(15, 23, 42, 0.18);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px -12px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgb(255 255 255 / 0.7);
+  --shadow-lift: 0 18px 40px -16px rgba(15, 23, 42, 0.28), 0 0 0 1px rgb(var(--c-indigo-400) / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.8);
   --c-emerald-100: 6 78 59;
   --c-emerald-200: 6 95 70;
   --c-emerald-300: 4 120 87;
@@ -579,7 +585,7 @@ body {
 /* ------------------------- rendered markdown notes ------------------------- */
 .md-body {
   color: rgb(var(--c-slate-300));
-  font-size: 16px;
+  font-size: var(--read-px, 16px); /* Appearance > Reading size */
   line-height: 1.8;
 }
 .md-body > :first-child { margin-top: 0; }
@@ -594,10 +600,11 @@ body {
   letter-spacing: -0.01em;
   scroll-margin-top: 1.5rem;
 }
-.md-body h1 { font-size: 1.85rem; margin: 0 0 1rem; }
-.md-body h2 { font-size: 1.45rem; margin: 3rem 0 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid rgb(var(--c-white) / 0.1); }
-.md-body h3 { font-size: 1.15rem; margin: 2rem 0 0.6rem; }
-.md-body h4 { font-size: 1rem; margin: 1.5rem 0 0.4rem; }
+/* heading sizes are em so they follow the reading size (the same pixels as before at the default 16px) */
+.md-body h1 { font-size: 1.85em; margin: 0 0 1rem; }
+.md-body h2 { font-size: 1.45em; margin: 3rem 0 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid rgb(var(--c-white) / 0.1); }
+.md-body h3 { font-size: 1.15em; margin: 2rem 0 0.6rem; }
+.md-body h4 { font-size: 1em; margin: 1.5rem 0 0.4rem; }
 .md-body h2 code,
 .md-body h3 code { font-size: 0.85em; }
 /* hover-revealed "#" link to the section */
@@ -997,3 +1004,79 @@ article[data-board] .md-body h2::before {
   background-color: rgb(99 102 241 / 0.95);
   color: #ffffff;
 }
+
+/* ------------------------- polish: motion and depth -------------------------
+   Everything that moves follows Appearance > Motion, which lands on <html> as data-motion
+   (components/AppearanceProvider.tsx; a device set to "reduce motion" turns Full into Calm):
+   full = entrances, hover lift, press; calm = soft fades only; off = nothing animates. */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+@keyframes bar-grow {
+  from { transform: scaleX(0); }
+}
+@keyframes pop-in {
+  0% { transform: scale(0.82); opacity: 0.4; }
+  60% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+/* children arrive one after another: put .stagger on a list or a grid */
+.stagger > * { animation: rise 0.5s var(--ease-out) backwards; }
+.stagger > :nth-child(2) { animation-delay: 45ms; }
+.stagger > :nth-child(3) { animation-delay: 90ms; }
+.stagger > :nth-child(4) { animation-delay: 135ms; }
+.stagger > :nth-child(5) { animation-delay: 180ms; }
+.stagger > :nth-child(6) { animation-delay: 225ms; }
+.stagger > :nth-child(7) { animation-delay: 270ms; }
+.stagger > :nth-child(8) { animation-delay: 315ms; }
+.stagger > :nth-child(9) { animation-delay: 360ms; }
+.stagger > :nth-child(10) { animation-delay: 405ms; }
+.stagger > :nth-child(11) { animation-delay: 450ms; }
+.stagger > :nth-child(n + 12) { animation-delay: 495ms; }
+
+/* one block easing in, for a whole article or panel that appears as a unit */
+.enter { animation: rise 0.4s var(--ease-out) backwards; }
+
+/* a progress bar fills in from the left */
+.bar-grow { transform-origin: left center; animation: bar-grow 0.9s var(--ease-out) 0.12s backwards; }
+
+/* a label that changes (a status flipping) pops once */
+.pop-in { animation: pop-in 0.32s var(--ease-out); }
+
+/* a card that rises a little under the pointer (only where there is a pointer; a phone has nothing to hover) */
+.lift { transition: transform 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out), border-color 0.2s, background-color 0.2s; }
+@media (hover: hover) {
+  html[data-motion="full"] .lift:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
+}
+
+/* buttons give a little under the finger or click. `scale` is its own property, so it never fights a
+   translate used to position the button. */
+:where(button, summary, [role="button"]) { transition: scale 0.14s var(--ease-out); }
+html:not([data-motion="off"]) :where(button, summary, [role="button"]):not(:disabled):not(.excalidraw *):active { scale: 0.97; }
+
+/* keyboard focus and text selection take the accent. The focus ring sits in Tailwind's base layer on purpose: an element
+   that sets its own focus style (outline-none on the search box, a ring, a border) must win over this default, and
+   only a layer placed before the utilities guarantees that. */
+@layer base {
+  :where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid rgb(var(--c-indigo-400) / 0.85);
+    outline-offset: 2px;
+  }
+}
+::selection { background: rgb(var(--c-indigo-500) / 0.35); }
+
+html[data-motion="calm"] .stagger > * { animation: fade-in 0.25s ease-out backwards; animation-delay: 0ms !important; }
+html[data-motion="calm"] .enter { animation: fade-in 0.2s ease-out backwards; }
+html[data-motion="calm"] .bar-grow { animation-duration: 0.4s; animation-delay: 0ms; }
+html[data-motion="calm"] .pop-in { animation: fade-in 0.2s ease-out; }
+html[data-motion="off"] .stagger > *,
+html[data-motion="off"] .enter,
+html[data-motion="off"] .bar-grow,
+html[data-motion="off"] .pop-in { animation: none; }
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after { transition-duration: 0.01ms !important; transition-delay: 0ms !important; scroll-behavior: auto !important; }

@@ -57,7 +57,7 @@ export function ResourceDomainView({ domain }: { domain: ResourceDomain }) {
             <h2 className="text-sm font-bold uppercase tracking-wider text-slate-400">{section.title}</h2>
             {section.desc && <p className="mt-0.5 text-sm text-slate-500">{section.desc}</p>}
           </div>
-          <div className="space-y-3">
+          <div className="stagger space-y-3">
             {section.topics.map((topic) => {
               const pid = topicProgressId(domain.key, topic.id);
               return (

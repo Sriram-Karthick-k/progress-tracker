@@ -7,6 +7,7 @@ import { roadmapByKey, roadmapProgressIds } from "@/lib/roadmap";
 import { weightedPct } from "@/lib/status";
 import { useProgress } from "@/components/ProgressProvider";
 import { domainIcon } from "@/components/learn/domainIcons";
+import { CountUp } from "@/components/CountUp";
 
 // React Flow measures the DOM, so render it client-only.
 const RoadmapGraph = dynamic(
@@ -59,7 +60,7 @@ export function RoadmapView({ roadmapKey }: { roadmapKey: string }) {
         </div>
 
         <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2">
-          <span className="text-2xl font-extrabold tabular-nums text-white">{pct}%</span>
+          <span className="text-2xl font-extrabold tabular-nums text-white"><CountUp value={`${pct}%`} /></span>
           <span className="text-xs text-slate-500">complete</span>
         </div>
 

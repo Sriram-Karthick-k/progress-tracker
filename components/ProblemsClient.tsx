@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { Search, SearchX, SlidersHorizontal, X } from "lucide-react";
+import { EmptyState } from "@/components/EmptyState";
 import { ProblemRow } from "./ProblemRow";
 import { STATUSES, STATUS_META } from "@/lib/status";
 import { PROBLEMS, PATTERN_ORDER } from "@/lib/seed-data";
@@ -178,9 +179,9 @@ export function ProblemsClient() {
           <span className="hidden sm:inline">Confidence · Status · Flag</span>
         </div>
         {filtered.length === 0 ? (
-          <div className="px-4 py-16 text-center text-sm text-slate-500">
-            No problems match these filters.
-          </div>
+          <EmptyState bare icon={SearchX} title="No problems match these filters">
+            Loosen a filter or clear the search to see more.
+          </EmptyState>
         ) : (
           filtered.map((p) => <ProblemRow key={p.id} p={p} sessions={membership[p.lcNumber]} blind={isBlind(p)} />)
         )}

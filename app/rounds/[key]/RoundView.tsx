@@ -51,7 +51,7 @@ export function RoundView({ roundKey }: { roundKey: string }) {
         </div>
       </div>
 
-      <div className="space-y-3">
+      <div className="stagger space-y-3">
         {groups.map((g) => (
           <CategoryBlock key={g.category} category={g.category} cue={g.cue} topics={g.topics} />
         ))}
