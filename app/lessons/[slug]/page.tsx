@@ -1,0 +1,70 @@
+import { notFound } from "next/navigation";
+import { AlertTriangle } from "lucide-react";
+import { Card } from "@/components/ui";
+import { DeleteButton } from "@/components/lesson/DeleteButton";
+import { LessonCrumbs, folderHref } from "@/components/lesson/LessonCrumbs";
+import { LessonView } from "@/components/lesson/LessonView";
+import { getLesson } from "@/lib/lessons";
+
+export const dynamic = "force-dynamic";
+const EDITABLE = process.env.NEXT_PUBLIC_NOTES_READONLY !== "1";
+
+export default function LessonPage({ params }: { params: { slug: string } }) {
+  const entry = getLesson(params.slug);
+  if (!entry) notFound();
+  const { lesson, errors } = entry;
+
+  return (
+    <div className="px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+      <LessonCrumbs folder={entry.folder} />
+      {lesson ? (
+        <div className="mx-auto max-w-4xl">
+          <div className="mb-5">
+            <div className="flex items-start justify-between gap-3">
+              <h1 className="min-w-0 text-2xl font-bold tracking-tight text-white">{lesson.title}</h1>
+              {EDITABLE && <DeleteButton variant="text" target={{ kind: "lesson", slug: params.slug, title: lesson.title }} leaveTo={folderHref(entry.folder)} className="shrink-0" />}
+            </div>
+            <p className="mt-1 text-sm text-slate-400">{lesson.summary}</p>
+            {lesson.chips && (
+              <div className="mt-3 flex flex-wrap gap-2">
+                {lesson.chips.map((c) => (
+                  <span key={c} className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs font-medium text-slate-300">
+                    {c}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+          <LessonView slug={params.slug} lesson={lesson} />
+          {lesson.recap && (
+            <Card className="mt-5 p-5">
+              <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Summary</h2>
+              <ul className="mt-3 space-y-2.5 text-[15px] leading-relaxed text-slate-200">
+                {lesson.recap.map((point, i) => (
+                  <li key={i} className="flex gap-3">
+                    <span className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-400" aria-hidden />
+                    <span className="min-w-0">{point}</span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
+        </div>
+      ) : (
+        <Card className="border-rose-400/30 p-5">
+          <div className="flex items-start gap-3">
+            <AlertTriangle size={18} className="mt-0.5 shrink-0 text-rose-300" aria-hidden />
+            <div className="min-w-0">
+              <h1 className="font-bold text-white">This lesson has problems</h1>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-400">
+                {errors.map((e, i) => (
+                  <li key={i}>{e}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </Card>
+      )}
+    </div>
+  );
+}

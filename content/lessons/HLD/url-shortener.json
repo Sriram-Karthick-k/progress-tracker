@@ -1,0 +1,207 @@
+{
+  "version": 1,
+  "id": "url-shortener",
+  "title": "Design a URL Shortener",
+  "summary": "High level design of a Bitly style service: the API, the numbers, and every part of the system, one by one.",
+  "chips": ["System design","HLD","Cache","Sharding"],
+  "recap": ["Two calls: create a short link from a long one (a write), and redirect from a short code to the long link (a read). Redirects must be fast and no link may be lost.","Assume 100M new links a month: about 40 writes and 4000 redirects a second (100 clicks per link), 6B links in 5 years, about 3 TB.","A code of 6 letters and digits (base 62) gives 57 billion combinations, enough for 6 billion links. An ID service hands each server blocks of unique numbers, so codes never collide.","Stateless app servers behind a load balancer: add servers as traffic grows.","A cache in front of the database serves popular codes. With a 90 percent hit rate the database sees about 400 reads a second.","Shard the database by a hash of the code so reads and writes spread evenly.","Click events go through a queue to a worker, so analytics never slows a redirect.","A permanent redirect saves traffic but hides clicks; a temporary one reaches us every time, so we can count them."],
+  "steps": [
+    {
+      "say": "We are designing a URL shortener, like Bitly. A user gives it a long link and gets back a short one. Opening the short link takes you to the long one.",
+      "ops": [
+        {"id":"user","kind":"component","label":"User","icon":"client","col":0,"row":1.5},
+        {"id":"app","kind":"component","label":"Shortener","icon":"server","col":3,"row":1.5,"sub":"app server","tone":"accent"},
+        {"id":"u-app","kind":"link","from":"user","to":"app"},
+        {"id":"p","kind":"packet","at":"user","label":"long URL"},
+        {"id":"t1","kind":"text","text":"Make a short link from a long one","tone":"accent"},
+        {"id":"t2","kind":"text","text":"Open the short link, land on the long one"}
+      ]
+    },
+    {
+      "say": "Creating is one call. The long link goes in.",
+      "ops": [
+        {"id":"p","at":"app"}
+      ]
+    },
+    {
+      "say": "A short code comes back, and that code is the short link.",
+      "ops": [
+        {"id":"p","at":"user","label":"short code","tone":"good"}
+      ]
+    },
+    {
+      "say": "Opening a short link is the second call. The code goes back to the service.",
+      "ops": [
+        {"id":"p","at":"app","label":"short code","tone":"accent"}
+      ]
+    },
+    {
+      "say": "The service answers with a redirect to the long link, and the browser follows it. Every click is one redirect, so this is the call that must be fast.",
+      "ops": [
+        {"id":"p","at":"user","label":"redirect","tone":"good"}
+      ]
+    },
+    {
+      "say": "So the goals are clear. Redirects must be fast. No link may ever be lost, because a lost link is a broken page. And codes should be short and hard to guess.",
+      "ops": [
+        {"id":"p","gone":true},
+        {"id":"t1","text":"Redirects in a few milliseconds","tone":"good"},
+        {"id":"t2","text":"Never lose a link","tone":"good"},
+        {"id":"t3","kind":"text","text":"Short codes that are hard to guess","tone":"good"}
+      ]
+    },
+    {
+      "say": "Now the numbers. Assume 100 million new links a month. That is about 40 writes a second. People click far more than they create, say 100 clicks per link, so about 4000 redirects a second.",
+      "ops": [
+        {"id":"t1","gone":true},
+        {"id":"t2","gone":true},
+        {"id":"t3","gone":true},
+        {"id":"c-new","kind":"chip","label":"new","value":"100M/month"},
+        {"id":"c-write","kind":"chip","label":"writes","value":"40/s","tone":"accent"},
+        {"id":"c-read","kind":"chip","label":"reads","value":"4000/s","tone":"warn"}
+      ]
+    },
+    {
+      "say": "Over 5 years that is 6 billion links. At about 500 bytes each, 3 terabytes. A code of 6 letters and digits has 57 billion combinations, so 6 characters are enough.",
+      "ops": [
+        {"id":"c-links","kind":"chip","label":"links","value":"6B"},
+        {"id":"c-store","kind":"chip","label":"storage","value":"3 TB","tone":"accent"},
+        {"id":"c-code","kind":"chip","label":"code","value":"6 chars","tone":"good"}
+      ]
+    },
+    {
+      "say": "One server cannot take 4000 requests a second. Put several identical servers behind a load balancer. They keep no state, so any of them can answer any request, and we add more when traffic grows.",
+      "ops": [
+        {"id":"c-new","gone":true},
+        {"id":"c-write","gone":true},
+        {"id":"c-read","gone":true},
+        {"id":"c-links","gone":true},
+        {"id":"c-store","gone":true},
+        {"id":"c-code","gone":true},
+        {"id":"u-app","gone":true},
+        {"id":"lb","kind":"component","label":"Load balancer","icon":"balancer","col":1.5,"row":1.5},
+        {"id":"u-lb","kind":"link","from":"user","to":"lb"},
+        {"id":"lb-app","kind":"link","from":"lb","to":"app"},
+        {"id":"app","count":3,"sub":"stateless"}
+      ]
+    },
+    {
+      "say": "Each link is a pair of a code and a long link, and we only ever look one up by its code. No joins, no queries, so a key value store or a sharded database fits well.",
+      "ops": [
+        {"id":"db","kind":"component","label":"Database","icon":"database","col":6,"row":1.5,"sub":"code to link","tone":"good"},
+        {"id":"app-db","kind":"link","from":"app","to":"db"}
+      ]
+    },
+    {
+      "say": "Where does the code come from? From a number. A small ID service hands each server a block of numbers, so servers never wait on each other and numbers never repeat. The server writes the number in base sixty two, and the codes never collide.",
+      "ops": [
+        {"id":"idgen","kind":"component","label":"ID service","icon":"server","col":3,"row":3,"sub":"number blocks"},
+        {"id":"app-id","kind":"link","from":"app","to":"idgen","dashed":true,"label":"blocks of ids"},
+        {"id":"t1","kind":"text","text":"1000000000 in base 62 is 15ftgG","tone":"accent"}
+      ]
+    },
+    {
+      "say": "Follow a create. The request starts at the user.",
+      "ops": [
+        {"id":"t1","gone":true},
+        {"id":"w","kind":"packet","at":"user","label":"long URL"}
+      ]
+    },
+    {
+      "say": "It reaches a server through the load balancer. The server takes the next number from its block, turns it into a code, and stores the pair in the database.",
+      "ops": [
+        {"id":"w","at":"db","label":"save","tone":"good"}
+      ]
+    },
+    {
+      "say": "The short link goes back to the user.",
+      "ops": [
+        {"id":"w","at":"user","label":"15ftgG","tone":"good"}
+      ]
+    },
+    {
+      "say": "Now a click. The short code travels to a server the same way.",
+      "ops": [
+        {"id":"w","gone":true},
+        {"id":"r","kind":"packet","at":"user","label":"GET 15ftgG"}
+      ]
+    },
+    {
+      "say": "The server looks the code up in the database and finds the long link.",
+      "ops": [
+        {"id":"r","at":"db","label":"lookup"}
+      ]
+    },
+    {
+      "say": "Then it answers with a redirect.",
+      "ops": [
+        {"id":"r","at":"user","label":"redirect","tone":"good"}
+      ]
+    },
+    {
+      "say": "But every click lands on the database. Most clicks hit a small set of popular links, so put a cache in front. If 90 percent of reads are hits, the database sees only about 400 reads a second.",
+      "ops": [
+        {"id":"r","gone":true},
+        {"id":"app-db","gone":true},
+        {"id":"cache","kind":"component","label":"Cache","icon":"cache","col":4.5,"row":1.5,"sub":"Redis","tone":"warn"},
+        {"id":"app-cache","kind":"link","from":"app","to":"cache"},
+        {"id":"cache-db","kind":"link","from":"cache","to":"db"},
+        {"id":"h","kind":"packet","at":"user","label":"GET 15ftgG"},
+        {"id":"c-hit","kind":"chip","label":"hit rate","value":"90%","tone":"good"},
+        {"id":"c-db","kind":"chip","label":"db reads","value":"~400/s","tone":"accent"}
+      ]
+    },
+    {
+      "say": "A popular code is found in the cache and answered at once. The database is never touched.",
+      "ops": [
+        {"id":"h","at":"cache","label":"hit","tone":"good"}
+      ]
+    },
+    {
+      "say": "A rare code misses, so the request goes on to the database, and the answer is put in the cache for next time.",
+      "ops": [
+        {"id":"h","at":"db","label":"miss","tone":"warn"}
+      ]
+    },
+    {
+      "say": "Counting clicks must not slow a redirect. So the server drops a small event on a queue and moves on. A worker reads the queue later and records the click in an analytics database.",
+      "ops": [
+        {"id":"h","gone":true},
+        {"id":"c-hit","gone":true},
+        {"id":"c-db","gone":true},
+        {"id":"queue","kind":"component","label":"Click queue","icon":"queue","col":3,"row":0},
+        {"id":"worker","kind":"component","label":"Worker","icon":"worker","col":4.5,"row":0},
+        {"id":"adb","kind":"component","label":"Analytics DB","icon":"database","col":6,"row":0,"sub":"clicks"},
+        {"id":"app-q","kind":"link","from":"app","to":"queue","dashed":true,"label":"click events"},
+        {"id":"q-w","kind":"link","from":"queue","to":"worker","dashed":true},
+        {"id":"w-adb","kind":"link","from":"worker","to":"adb","dashed":true}
+      ]
+    },
+    {
+      "say": "3 terabytes will not live on one machine for long. Hash the code to choose one of several shards. Codes spread evenly, so every shard gets the same share of reads and writes.",
+      "ops": [
+        {"id":"db","count":3,"sub":"sharded by code"}
+      ]
+    },
+    {
+      "say": "Two choices to mention. A permanent redirect is cached by the browser, so it saves us traffic but hides clicks. A temporary redirect sends every click to us, so we can count them. Expire unused links, and rate limit creates.",
+      "ops": [
+        {"id":"t1","kind":"text","text":"Permanent redirect: fewer hits, no click counts","tone":"warn"},
+        {"id":"t2","kind":"text","text":"Temporary redirect: every click reaches us","tone":"good"},
+        {"id":"t3","kind":"text","text":"Expire unused links, rate limit creates"}
+      ]
+    },
+    {
+      "say": "That is the design. A load balancer spreads traffic over stateless servers. An ID service makes unique codes. A cache absorbs most reads, a sharded database keeps the links, and a queue keeps analytics off the fast path.",
+      "ops": [
+        {"id":"t1","gone":true},
+        {"id":"t2","gone":true},
+        {"id":"t3","gone":true},
+        {"id":"f-write","kind":"chip","label":"writes","value":"40/s","tone":"accent"},
+        {"id":"f-read","kind":"chip","label":"reads","value":"4000/s","tone":"warn"},
+        {"id":"f-db","kind":"chip","label":"db reads","value":"~400/s","tone":"good"},
+        {"id":"f-store","kind":"chip","label":"storage","value":"3 TB","tone":"accent"}
+      ]
+    }
+  ]
+}

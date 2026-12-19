@@ -1,0 +1,193 @@
+{
+  "version": 1,
+  "id": "container-with-most-water",
+  "title": "Container With Most Water",
+  "summary": "Find the two walls that hold the most water, in one pass with two pointers.",
+  "chips": ["Two pointers","Array","Time O(n)","Space O(1)"],
+  "recap": ["Two walls hold water up to the shorter one, across the gap between them: area = min(left, right) × distance.","Start with a pointer at each end, the widest container there is, and note its area.","The shorter wall limits the height, so moving the taller wall inward can only make the container smaller. Always move the shorter wall.","Repeat until the pointers meet, keeping the best area seen. For these walls the best is 49.","One pass and no extra memory: O(n) time, O(1) space."],
+  "steps": [
+    {
+      "say": "Each number is the height of a wall. Pick any two walls and they hold water up to the shorter one, across the gap between them. We want the pair that holds the most.",
+      "ops": [
+        {"id":"h0","kind":"box","value":1,"caption":"0"},
+        {"id":"h1","kind":"box","value":8,"caption":"1"},
+        {"id":"h2","kind":"box","value":6,"caption":"2"},
+        {"id":"h3","kind":"box","value":2,"caption":"3"},
+        {"id":"h4","kind":"box","value":5,"caption":"4"},
+        {"id":"h5","kind":"box","value":4,"caption":"5"},
+        {"id":"h6","kind":"box","value":8,"caption":"6"},
+        {"id":"h7","kind":"box","value":3,"caption":"7"},
+        {"id":"h8","kind":"box","value":7,"caption":"8"}
+      ]
+    },
+    {
+      "say": "Checking every pair works, but it takes quadratic time. There is a faster way. Start with the widest container: the first wall and the last wall.",
+      "ops": [
+        {"id":"pl","kind":"pointer","at":"h0","label":"L","tone":"good"},
+        {"id":"pr","kind":"pointer","at":"h8","label":"R","tone":"accent"},
+        {"id":"cl","kind":"chip","label":"L","value":"0"},
+        {"id":"cr","kind":"chip","label":"R","value":"8"},
+        {"id":"h0","tone":"good"},
+        {"id":"h8","tone":"accent"}
+      ]
+    },
+    {
+      "say": "The left wall is 1 and the right wall is 7. Water only rises to the shorter wall, so the level is 1. The gap is 8, so the area is 8. That is our best so far.",
+      "ops": [
+        {"id":"water","kind":"band","from":"h0","to":"h8","level":1,"label":"area 8"},
+        {"id":"calc","kind":"text","text":"Level is the shorter wall: `min(1, 7) × 8 = 8`"},
+        {"id":"carea","kind":"chip","label":"area","value":"8"},
+        {"id":"cbest","kind":"chip","label":"best","value":"8","tone":"accent"}
+      ]
+    },
+    {
+      "say": "Now the key idea. Moving the right pointer inward cannot help: the level is still capped by the short left wall, and the gap only shrinks. The only move that can improve things is to move the shorter wall.",
+      "ops": [
+        {"id":"h0","tone":"warn"},
+        {"id":"move","kind":"text","text":"Only the shorter wall is worth moving: here, the left one","tone":"warn"}
+      ]
+    },
+    {
+      "say": "So the left pointer steps in. Now the walls are 8 and 7. The level is 7, the gap is 7, and the area is 49. A new best. The right wall is the shorter one now, so the right pointer moves next.",
+      "ops": [
+        {"id":"h0","tone":"dim"},
+        {"id":"h1","tone":"good"},
+        {"id":"pl","at":"h1"},
+        {"id":"pr","at":"h8"},
+        {"id":"water","from":"h1","to":"h8","level":7,"label":"area 49","tone":"good"},
+        {"id":"calc","text":"Level is the shorter wall: `min(8, 7) × 7 = 49`"},
+        {"id":"move","text":"The right wall is shorter, so move R"},
+        {"id":"cl","value":"1"},
+        {"id":"cr","value":"8"},
+        {"id":"carea","value":"49","tone":"good"},
+        {"id":"cbest","value":"49"}
+      ]
+    },
+    {
+      "say": "The right pointer steps in. The walls are 8 and 3. The level drops to 3, the gap is 6, and the area is 18. Not better than 49. The right wall is still the shorter one, so it moves again.",
+      "ops": [
+        {"id":"h7","tone":"accent"},
+        {"id":"h8","tone":"dim"},
+        {"id":"pl","at":"h1"},
+        {"id":"pr","at":"h7"},
+        {"id":"water","from":"h1","to":"h7","level":3,"label":"area 18","tone":"neutral"},
+        {"id":"calc","text":"Level is the shorter wall: `min(8, 3) × 6 = 18`"},
+        {"id":"move","text":"The right wall is shorter, so move R"},
+        {"id":"cl","value":"1"},
+        {"id":"cr","value":"7"},
+        {"id":"carea","value":"18","tone":"neutral"},
+        {"id":"cbest","value":"49"}
+      ]
+    },
+    {
+      "say": "The right pointer steps in. Two walls of the same height, 8 and 8. The level is 8, the gap is 5, and the area is 40. Not better than 49. With equal walls either side can move, so we move the right one.",
+      "ops": [
+        {"id":"h6","tone":"accent"},
+        {"id":"h7","tone":"dim"},
+        {"id":"pl","at":"h1"},
+        {"id":"pr","at":"h6"},
+        {"id":"water","from":"h1","to":"h6","level":8,"label":"area 40","tone":"neutral"},
+        {"id":"calc","text":"Level is the shorter wall: `min(8, 8) × 5 = 40`"},
+        {"id":"move","text":"Equal walls: either can move, we move R"},
+        {"id":"cl","value":"1"},
+        {"id":"cr","value":"6"},
+        {"id":"carea","value":"40","tone":"neutral"},
+        {"id":"cbest","value":"49"}
+      ]
+    },
+    {
+      "say": "Walls 8 and 4. Level 4, gap 4, area 16. Not better than 49.",
+      "ops": [
+        {"id":"h5","tone":"accent"},
+        {"id":"h6","tone":"dim"},
+        {"id":"pl","at":"h1"},
+        {"id":"pr","at":"h5"},
+        {"id":"water","from":"h1","to":"h5","level":4,"label":"area 16","tone":"neutral"},
+        {"id":"calc","text":"Level is the shorter wall: `min(8, 4) × 4 = 16`"},
+        {"id":"move","text":"The right wall is shorter, so move R"},
+        {"id":"cl","value":"1"},
+        {"id":"cr","value":"5"},
+        {"id":"carea","value":"16","tone":"neutral"},
+        {"id":"cbest","value":"49"}
+      ]
+    },
+    {
+      "say": "Walls 8 and 5. Level 5, gap 3, area 15. Not better than 49.",
+      "ops": [
+        {"id":"h4","tone":"accent"},
+        {"id":"h5","tone":"dim"},
+        {"id":"pl","at":"h1"},
+        {"id":"pr","at":"h4"},
+        {"id":"water","from":"h1","to":"h4","level":5,"label":"area 15","tone":"neutral"},
+        {"id":"calc","text":"Level is the shorter wall: `min(8, 5) × 3 = 15`"},
+        {"id":"move","text":"The right wall is shorter, so move R"},
+        {"id":"cl","value":"1"},
+        {"id":"cr","value":"4"},
+        {"id":"carea","value":"15","tone":"neutral"},
+        {"id":"cbest","value":"49"}
+      ]
+    },
+    {
+      "say": "Walls 8 and 2. Level 2, gap 2, area 4. Not better than 49.",
+      "ops": [
+        {"id":"h3","tone":"accent"},
+        {"id":"h4","tone":"dim"},
+        {"id":"pl","at":"h1"},
+        {"id":"pr","at":"h3"},
+        {"id":"water","from":"h1","to":"h3","level":2,"label":"area 4","tone":"neutral"},
+        {"id":"calc","text":"Level is the shorter wall: `min(8, 2) × 2 = 4`"},
+        {"id":"move","text":"The right wall is shorter, so move R"},
+        {"id":"cl","value":"1"},
+        {"id":"cr","value":"3"},
+        {"id":"carea","value":"4","tone":"neutral"},
+        {"id":"cbest","value":"49"}
+      ]
+    },
+    {
+      "say": "Walls 8 and 6. Level 6, gap 1, area 6. Not better than 49. The pointers are about to meet.",
+      "ops": [
+        {"id":"h2","tone":"accent"},
+        {"id":"h3","tone":"dim"},
+        {"id":"pl","at":"h1"},
+        {"id":"pr","at":"h2"},
+        {"id":"water","from":"h1","to":"h2","level":6,"label":"area 6","tone":"neutral"},
+        {"id":"calc","text":"Level is the shorter wall: `min(8, 6) × 1 = 6`"},
+        {"id":"move","text":"The right wall is shorter, so move R"},
+        {"id":"cl","value":"1"},
+        {"id":"cr","value":"2"},
+        {"id":"carea","value":"6","tone":"neutral"},
+        {"id":"cbest","value":"49"}
+      ]
+    },
+    {
+      "say": "The pointers meet, so we are done. The best container is the wall of height 8 at position 1 and the wall of height 7 at position 8. It holds 49.",
+      "ops": [
+        {"id":"pl","gone":true},
+        {"id":"pr","gone":true},
+        {"id":"water","gone":true},
+        {"id":"move","gone":true},
+        {"id":"best","kind":"band","from":"h1","to":"h8","level":7,"label":"best 49","tone":"good"},
+        {"id":"h0","tone":"neutral"},
+        {"id":"h2","tone":"neutral"},
+        {"id":"h3","tone":"neutral"},
+        {"id":"h4","tone":"neutral"},
+        {"id":"h5","tone":"neutral"},
+        {"id":"h6","tone":"neutral"},
+        {"id":"h7","tone":"neutral"},
+        {"id":"h8","tone":"good"},
+        {"id":"calc","text":"The best pair: `min(8, 7) × 7 = 49`","tone":"good"},
+        {"id":"cl","value":"1"},
+        {"id":"cr","value":"8"},
+        {"id":"carea","value":"49","tone":"good"}
+      ]
+    },
+    {
+      "say": "Every step moves one pointer inward, so there are fewer than n steps. That is O of n time, and it needs no extra memory, so O of 1 space.",
+      "ops": [
+        {"id":"cost","kind":"text","text":"One pass, two pointers, no extra memory","tone":"accent"},
+        {"id":"ctime","kind":"chip","label":"time","value":"O(n)","tone":"accent"},
+        {"id":"cspace","kind":"chip","label":"space","value":"O(1)","tone":"accent"}
+      ]
+    }
+  ]
+}

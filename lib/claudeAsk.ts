@@ -4,10 +4,10 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { findClaude, runClaude, textOf } from "./claudeRun";
+import { findClaude, killTree, runClaude, textOf } from "./claudeRun";
 import type { Validation } from "./interviewValidate";
 
-export type AskOptions = { system?: string; effort?: "low" | "medium"; maxMinutes?: number };
+export type AskOptions = { system?: string; effort?: "low" | "medium"; maxMinutes?: number; /** Aborting stops the run and rejects with "Stopped." */ signal?: AbortSignal };
 
 const SYSTEM = "You are a careful assistant. Follow the user's instructions exactly and reply with the single JSON object they ask for, nothing else.";
 
@@ -44,6 +44,15 @@ export function claudeAsk(prompt: string, opts: AskOptions = {}): Promise<string
       onError: (message) => end(() => reject(new Error(message))),
       onTimeout: () => end(() => reject(new Error("Claude took too long to answer."))),
     });
+    if (opts.signal) {
+      const stop = () => end(() => {
+        if (run.child) killTree(run.child);
+        if (run.timer) clearTimeout(run.timer);
+        reject(new Error("Stopped."));
+      });
+      if (opts.signal.aborted) stop();
+      else opts.signal.addEventListener("abort", stop, { once: true });
+    }
     if (!run.send?.(prompt)) end(() => reject(new Error("Claude could not be given the question.")));
   });
 }

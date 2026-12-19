@@ -11,6 +11,7 @@ import {
   Library,
   CalendarCheck,
   BookText,
+  Clapperboard,
   Bookmark,
   History,
   Dumbbell,
@@ -124,6 +125,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
       {link("/plan", "Weekly Plan", CalendarCheck, null, path === "/plan")}
       {link("/activity", "Activity Log", History, null, path === "/activity")}
       {link("/notebook", "Notebook", BookText, null, path === "/notebook" || path.startsWith("/notebook/"))}
+      {link("/lessons", "Video lessons", Clapperboard, null, path === "/lessons" || path.startsWith("/lessons/"))}
       {link("/practice", "Practice", Dumbbell, null, path === "/practice" || path.startsWith("/practice/"))}
       {link("/interview", "Interview", Mic, null, path === "/interview" || path.startsWith("/interview/"))}
       {link("/problems", "Problems", ListChecks, lcPct, path === "/problems")}

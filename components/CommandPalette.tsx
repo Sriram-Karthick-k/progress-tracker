@@ -13,12 +13,14 @@ type Hit = {
   group: string; title: string; sub: string; href: string; external?: boolean; body?: string;
   match?: string; text?: string; hash?: string; note?: boolean;
 };
+type LiveIndex = { hits: Hit[]; blind: number[] };
 type NoteSearchSection = { h: string; id: string; t: string };
 type NoteSearchEntry = { title: string; slug: string[]; sections: NoteSearchSection[] };
 
-// Static search index, built once per session. Indexes everything: pages,
-// roadmaps, topic hubs, every topic, every external resource link, patterns,
-// and problems. Notebook notes (including the locked cheat-sheets) are searched separately.
+// Static search index, built once per session. Indexes everything that is fixed at build time: pages,
+// roadmaps, topic hubs, every topic, every external resource link, patterns, and problems. What lives on disk and
+// changes while the app runs is searched separately: the notebook (/api/notes/search), and videos, interviews, practice,
+// English talks and weekly plans (/api/search/index).
 function buildIndex(): Hit[] {
   const hits: Hit[] = [];
 
@@ -33,7 +35,9 @@ function buildIndex(): Hit[] {
     { title: "LeetCode Problems", href: "/problems" },
     { title: "Practice", href: "/practice" },
     { title: "Interview (voice rounds)", href: "/interview" },
+    { title: "Video lessons (animated, with voice)", href: "/lessons" },
     { title: "Resources", href: "/resources" },
+    { title: "Topics (every subject, with resources)", href: "/topics" },
     { title: "Appearance (theme, accent, sizes, motion)", href: "/appearance" },
   ].forEach((p) => hits.push({ group: "Pages", title: p.title, sub: "go to page", href: p.href }));
 
@@ -102,15 +106,21 @@ export function CommandPalette() {
   const inputRef = useRef<HTMLInputElement>(null);
   const staticIndex = useMemo(buildIndex, []);
   const [notes, setNotes] = useState<NoteSearchEntry[]>([]);
+  const [live, setLive] = useState<LiveIndex | null>(null);
 
-  // Notes are edited live on disk, so they can't be baked into buildIndex()
-  // at module load — fetch the always-fresh index once per session.
-  useEffect(() => {
+  // Notes, videos, interviews, practice and plans are edited live on disk, so they can't be baked into buildIndex()
+  // at module load: fetch them when the palette is first used, and again each time it opens so new things are found.
+  const load = useCallback(() => {
     fetch("/api/notes/search")
       .then((r) => (r.ok ? r.json() : []))
       .then(setNotes)
       .catch(() => {});
+    fetch("/api/search/index")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: LiveIndex | null) => d && Array.isArray(d.hits) && setLive(d))
+      .catch(() => {});
   }, []);
+  useEffect(load, [load]);
 
   const index = useMemo<Hit[]>(() => {
     // One hit for the note itself (matched on its title/path and intro text) plus one per section,
@@ -132,8 +142,16 @@ export function CommandPalette() {
       }
       return hits;
     });
-    return [...staticIndex, ...noteHits];
-  }, [staticIndex, notes]);
+    // A problem of a DSA practice session that is not finished is blind: its pattern must not show. Until the list of blind
+    // ones is known, no problem shows its pattern.
+    const blind = new Set(live?.blind ?? []);
+    const base = staticIndex.map((h) => {
+      if (h.group !== "Problems") return h;
+      const n = Number(h.title.match(/^(\d+)\./)?.[1]);
+      return !live || blind.has(n) ? { ...h, sub: h.sub.split(" · ")[0] } : h;
+    });
+    return [...base, ...(live?.hits ?? []), ...noteHits];
+  }, [staticIndex, notes, live]);
 
   const close = useCallback(() => {
     setOpen(false);
@@ -163,8 +181,10 @@ export function CommandPalette() {
   }, [close]);
 
   useEffect(() => {
-    if (open) setTimeout(() => inputRef.current?.focus(), 10);
-  }, [open]);
+    if (!open) return;
+    load();
+    setTimeout(() => inputRef.current?.focus(), 10);
+  }, [open, load]);
 
   const results = useMemo(() => {
     const query = q.trim().toLowerCase();
@@ -244,7 +264,7 @@ export function CommandPalette() {
               setSel(0);
             }}
             onKeyDown={onInputKey}
-            placeholder="Search everything — topics, resources, problems, patterns, roadmaps, SQL…"
+            placeholder="Search everything — videos, interviews, practice, notes, topics, problems…"
             className="w-full bg-transparent py-3.5 text-[15px] text-slate-100 outline-none placeholder:text-slate-600"
           />
           <kbd className="shrink-0 rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-[10px] text-slate-500">

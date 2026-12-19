@@ -2157,7 +2157,7 @@
     "2026-12-18": 7,
     "2026-12-19": 1
   },
-  "lastRoute": "/practice/15",
+  "lastRoute": "/resources",
   "scroll": {
     "/problems?pattern=Two+Pointers": 0,
     "/problems?pattern=Sliding%20Window": 0,
@@ -2229,7 +2229,12 @@
     "/resources/hld": 2312,
     "/practice/english": 0,
     "/practice/13": 0,
-    "/practice/15": 0
+    "/practice/15": 0,
+    "/lessons/container-with-most-water": 0,
+    "/lessons?folder=DSA": 0,
+    "/lessons?folder=HLD": 0,
+    "/lessons": 0,
+    "/resources": 0
   },
   "events": [
     {
@@ -6635,7 +6640,7 @@
   ],
   "leetcode": {
     "username": "user6175a",
-    "lastSync": 1797702823426,
+    "lastSync": 1797711851428,
     "lastAdded": 0
   }
 }

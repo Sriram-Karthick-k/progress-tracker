@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start -p 7373",
     "verify": "tsx scripts/verify-data.ts",
+    "lessons:check": "tsx scripts/lessons/check.ts",
     "test:interview": "tsx --test tests/interview/*.test.ts"
   },
   "dependencies": {
@@ -28,6 +29,7 @@
     "@iconify-json/logos": "^1.2.17",
     "@iconify-json/mdi": "^1.2.3",
     "@lezer/highlight": "^1.2.5",
+    "@remotion/player": "4.0.550",
     "@xyflow/react": "^12.11.2",
     "chokidar": "^3.6.0",
     "framer-motion": "^12.42.2",
@@ -39,6 +41,7 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "recharts": "^2.12.7",
+    "remotion": "4.0.550",
     "shiki": "^4.3.1"
   },
   "devDependencies": {
