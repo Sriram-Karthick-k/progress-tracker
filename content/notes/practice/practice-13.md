@@ -2,13 +2,15 @@
 
 | # | Task | Level | Points | Start date | Start time | Status |
 |---|---|---|---|---|---|---|
-| Q1 | Prolific authors | Easy | 3 | | | Not started |
-| Q2 | Overdue library loans | Easy | 3 | | | Not started |
-| Q3 | Cheapest price tiers | Medium | 4 | | | Not started |
-| Q4 | Active two months in a row | Medium | 5 | | | Not started |
-| Q5 | Double-booked rooms | Medium | 6 | | | Not started |
+| Q1 | Prolific authors | Easy | 3 | | | Solved |
+| Q2 | Overdue library loans | Easy | 3 | | | Solved |
+| Q3 | Cheapest price tiers | Medium | 4 | | | Solved |
+| Q4 | Active two months in a row | Medium | 5 | | | Solved |
+| Q5 | Double-booked rooms | Medium | 6 | | | Solved |
 
 **Practice day: 2026-12-18.** Time box: 1 hour 15 minutes in total, 21 points.
+
+**Completed: 2026-12-19.**
 
 ## Q1. Prolific authors
 
