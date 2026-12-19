@@ -2,7 +2,8 @@
 // (lib/practice.ts) and the helper script (scripts/practice-tools.mjs) share exactly one parser.
 //
 // What a practice note must look like is written down in content/notes/practice/overview.md.
-// One folder, one numbering, two kinds of session. The table decides the kind:
+// One folder, one numbering, four kinds of session. A table with a Problem column is DSA; otherwise the word after
+// "Practice N:" in the title (MySQL, LLD or HLD) decides, and MySQL is the default:
 //
 //   DSA    # <N>. Practice <N>: DSA, <description>
 //          | # | Problem | Level | Points | Start date | Start time | Status |     a LeetCode problem per row
@@ -16,6 +17,11 @@
 //          | # | Task | Level | Points | Start date | Start time | Status |        a query task per row
 //          then one "## Q1. <title> (Easy, 3 points)" section per task: the statement, an optional
 //          "Order: matters", a ```sql schema fence, and the reference query hidden in <!-- solution ... -->.
+//
+//   LLD / HLD   # <N>. Practice <N>: LLD, <description>      (or HLD)
+//          the same table as MySQL (a Task column), then one "## Q1. <title>" section per design problem: the
+//          statement, and what a strong answer covers hidden in <!-- rubric ... -->. The answer is written in
+//          the app (a class sketch for LLD, a whiteboard and notes for HLD) and Claude can review it.
 
 export const PRACTICE_STATUSES = ["Not started", "In progress", "Solved", "Failed", "Skipped"] as const;
 export type PracticeStatus = (typeof PRACTICE_STATUSES)[number];
@@ -44,6 +50,12 @@ export type SqlTask = Row & {
   orderMatters: boolean;
 };
 
+/** An LLD or HLD problem: a question to answer with a design, which no program can mark. */
+export type DesignTask = Row & {
+  statement: string; // markdown: the scenario and what the design must cover
+  rubric: string; // what a strong answer covers, for the review only (server only: emptied by publicSession)
+};
+
 type Meta = {
   n: number;
   title: string;
@@ -56,8 +68,17 @@ type Meta = {
 
 export type DsaSession = Meta & { kind: "dsa"; items: DsaProblem[] };
 export type SqlSession = Meta & { kind: "mysql"; items: SqlTask[] };
-export type Session = DsaSession | SqlSession;
-export type PracticeItem = DsaProblem | SqlTask;
+export type LldSession = Meta & { kind: "lld"; items: DesignTask[] };
+export type HldSession = Meta & { kind: "hld"; items: DesignTask[] };
+export type DesignSession = LldSession | HldSession;
+export type Session = DsaSession | SqlSession | DesignSession;
+export type PracticeItem = DsaProblem | SqlTask | DesignTask;
+export type SessionKind = Session["kind"];
+/** How many items one session may have, per kind. */
+export const SESSION_MAX: Record<SessionKind, number> = { dsa: 25, mysql: 12, lld: 6, hld: 4 };
+/** Minutes of the default time box per item, per kind. */
+export const MINUTES_PER_ITEM: Record<SessionKind, number> = { dsa: 30, mysql: 15, lld: 30, hld: 45 };
+export const isDesign = (s: { kind: SessionKind }): s is DesignSession => s.kind === "lld" || s.kind === "hld";
 
 /** Splits a table row into raw cells (keeping their spacing), honouring \| inside a cell. */
 function rawCells(line: string): string[] {
@@ -228,6 +249,16 @@ function parseSection(body: string): Pick<SqlTask, "statement" | "schema" | "sol
   return { statement, schema, solution, orderMatters };
 }
 
+/** One "## Q<k>. ..." section of an LLD or HLD note: the statement, and the rubric hidden in <!-- rubric ... -->. */
+function parseDesign(body: string): Pick<DesignTask, "statement" | "rubric"> {
+  let rubric = "";
+  const rest = body.replace(/<!--\s*rubric\b([\s\S]*?)-->/i, (_, text: string) => {
+    rubric = text.trim();
+    return "";
+  });
+  return { statement: rest.replace(/\n{3,}/g, "\n\n").trim(), rubric };
+}
+
 /** The sections of a note by their "## Q<k>" heading (a code fence may contain "##", so fenced lines are skipped). */
 function sectionsOf(lines: string[]): Map<string, string> {
   const sections = new Map<string, string>();
@@ -259,7 +290,8 @@ export function parseSession(file: string, markdown: string): Session | null {
   const pt = tables(lines).find((t) => subjectCol(t) >= 0 && col(t, "level") >= 0);
   if (!pt) return null;
 
-  const kind: "dsa" | "mysql" = col(pt, "problem") >= 0 ? "dsa" : "mysql";
+  const named = (tm[2] ?? "").trim().match(/^(lld|hld)\b/i)?.[1].toLowerCase() as "lld" | "hld" | undefined;
+  const kind: SessionKind = col(pt, "problem") >= 0 ? "dsa" : (named ?? "mysql");
   const cSubject = subjectCol(pt);
   const cQ = col(pt, "#", "q");
   const cLevel = col(pt, "level");
@@ -309,6 +341,13 @@ export function parseSession(file: string, markdown: string): Session | null {
   }
 
   const sections = sectionsOf(lines);
+  if (kind === "lld" || kind === "hld") {
+    const designs: DesignTask[] = pt.rows.map((r, i) => {
+      const { subject, ...row } = common(r, i);
+      return { ...row, title: subject, ...parseDesign(sections.get(row.q.toUpperCase()) ?? "") };
+    });
+    return designs.length ? { kind, ...meta(designs), items: designs } : null;
+  }
   const items: SqlTask[] = pt.rows.map((r, i) => {
     const { subject, ...row } = common(r, i);
     return { ...row, title: subject, ...parseSection(sections.get(row.q.toUpperCase()) ?? "") };
@@ -316,9 +355,11 @@ export function parseSession(file: string, markdown: string): Session | null {
   return items.length ? { kind, ...meta(items), items } : null;
 }
 
-/** A session safe to send to the browser: a MySQL task keeps its statement but not the schema or the reference query. */
+/** A session safe to send to the browser: a MySQL task keeps its statement but not the schema or the reference query, a design task not its rubric. */
 export function publicSession(s: Session): Session {
-  return s.kind === "mysql" ? { ...s, items: s.items.map((t) => ({ ...t, schema: "", solution: "" })) } : s;
+  if (s.kind === "mysql") return { ...s, items: s.items.map((t) => ({ ...t, schema: "", solution: "" })) };
+  if (s.kind === "lld" || s.kind === "hld") return { ...s, items: s.items.map((t) => ({ ...t, rubric: "" })) };
+  return s;
 }
 
 /** Rewrites the Status / Start date / Start time cells of one row; returns the new markdown, or null if the row or column is missing. */

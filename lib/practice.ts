@@ -1,16 +1,17 @@
 // Server-only: reads the practice sessions from content/notes/practice/practice-<N>.md. A session is a
-// note, DSA (a table of LeetCode problems, blind) or MySQL (a table of query tasks with their tables
-// and a reference answer), and the whole folder is locked in the Notebook (lib/noteLock.ts): the
+// note, DSA (a table of LeetCode problems, blind), MySQL (a table of query tasks with their tables
+// and a reference answer) or LLD / HLD (design problems answered in the app and reviewed by Claude), and the whole folder is locked in the Notebook (lib/noteLock.ts): the
 // Practice page is how a status changes. The pages and the Problems list read the notes live, so a
 // session an LLM writes there shows up with no rebuild. The rules for writing one are in
 // content/notes/practice/overview.md (the `practice` skill points to it).
 
 import fs from "node:fs";
 import path from "node:path";
-import { parseSession, setCompleted, setRowCells, type DsaSession, type PracticeStatus, type Session, type SqlSession } from "./practiceParse";
+import { parseSession, setCompleted, setRowCells, type DesignSession, type DsaSession, type PracticeStatus, type Session, type SqlSession } from "./practiceParse";
 import { PROBLEMS, type ProblemDef } from "./problems";
 
-export const PRACTICE_DIR = path.join(process.cwd(), "content", "notes", "practice");
+// PRACTICE_NOTES_DIR points the app at another folder of session notes (the tests and checks of this app use it, so they never touch yours)
+export const PRACTICE_DIR = process.env.PRACTICE_NOTES_DIR || path.join(process.cwd(), "content", "notes", "practice");
 
 export function getSessions(): Session[] {
   if (!fs.existsSync(PRACTICE_DIR)) return [];
@@ -31,6 +32,9 @@ export function getSessions(): Session[] {
 
 export const dsaSessions = (sessions: Session[]) => sessions.filter((s): s is DsaSession => s.kind === "dsa");
 export const sqlSessions = (sessions: Session[]) => sessions.filter((s): s is SqlSession => s.kind === "mysql");
+export const designSessions = (sessions: Session[]) => sessions.filter((s): s is DesignSession => s.kind === "lld" || s.kind === "hld");
+/** The sessions whose answers are kept in data/practice/answers-<n>.json and that Claude can review: every kind but DSA. */
+export const answeredSessions = (sessions: Session[]) => sessions.filter((s): s is SqlSession | DesignSession => s.kind !== "dsa");
 
 /** The number for the next session: past every practice-<n>.md file, including notes that are plain lists. */
 export function nextSessionNumber(): number {

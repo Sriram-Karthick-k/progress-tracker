@@ -8,3 +8,5 @@
 | Q4 | [778 Swim in Rising Water](https://leetcode.com/problems/swim-in-rising-water/) | Hard | 8 | | | Not started |
 
 **Practice day: 2026-12-13.** Time box: 2 hours in total, 20 points. Java, submitted on LeetCode.
+
+**Completed: 2026-12-18.**

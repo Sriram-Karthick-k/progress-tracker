@@ -4,15 +4,16 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, BookOpen, Check, Code2, Copy, Database, Loader2, Minus, Plus, Sparkles, Square, X } from "lucide-react";
+import { ArrowRight, BookOpen, Boxes, Check, Code2, Copy, Database, Loader2, Minus, Network, Plus, Sparkles, Square, X } from "lucide-react";
 import type { JobView } from "@/lib/claudeJob";
-import { CEILING_LABEL, MAX_BOX_MINUTES, MIN_BOX_MINUTES, dueAt, formatTimeBox, isLongBox, type Ceiling } from "@/lib/practiceParse";
+import { CEILING_LABEL, MAX_BOX_MINUTES, MIN_BOX_MINUTES, MINUTES_PER_ITEM, SESSION_MAX, dueAt, formatTimeBox, isLongBox, type Ceiling, type SessionKind } from "@/lib/practiceParse";
 
-export type Track = "dsa" | "mysql";
+export type Track = SessionKind;
 
-export const TRACK_LABEL: Record<Track, string> = { dsa: "DSA", mysql: "MySQL" };
-const MAX: Record<Track, number> = { dsa: 25, mysql: 12 };
-const PER_ITEM_MIN: Record<Track, number> = { dsa: 30, mysql: 15 };
+export const TRACK_LABEL: Record<Track, string> = { dsa: "DSA", mysql: "MySQL", lld: "LLD", hld: "HLD" };
+const MAX = SESSION_MAX;
+const PER_ITEM_MIN = MINUTES_PER_ITEM;
+const ITEM_WORD: Record<Track, string> = { dsa: "problem", mysql: "task", lld: "design", hld: "design" };
 
 type Unit = "minutes" | "hours" | "days" | "weeks";
 const UNIT_MIN: Record<Unit, number> = { minutes: 1, hours: 60, days: 1440, weeks: 10080 };
@@ -26,7 +27,7 @@ const PRESETS = [
 type PresetKey = (typeof PRESETS)[number]["key"];
 
 const LEVELS: { key: Ceiling; hint: (track: Track) => string }[] = [
-  { key: "easy", hint: (t) => `Every ${t === "dsa" ? "problem" : "task"} is Easy, 3 points each` },
+  { key: "easy", hint: (t) => `Every ${ITEM_WORD[t]} is Easy, 3 points each` },
   { key: "medium", hint: () => "Rises from Easy to Medium, no Hard" },
   { key: "hard", hint: () => "Rises from Easy and can reach Hard" },
 ];
@@ -45,9 +46,13 @@ function boxControls(box: number | null): { preset: PresetKey; n: number; unit: 
 /** The words that start a session in Claude Code (the skill does the rest). */
 export function promptFor(track: Track, next: number, count: number, box: number | null = null, level: Ceiling = "hard") {
   const time = (box ? ` With a time box of ${formatTimeBox(box)}.` : "") + (level === "hard" ? "" : ` Difficulty: ${level === "easy" ? CEILING_LABEL.easy : "up to Medium"}.`);
-  return track === "dsa"
-    ? `Create practice ${next}: DSA, a blind set of ${count} problems.${time} Use the practice skill.`
-    : `Create practice ${next}: MySQL, ${count} tasks.${time} Use the practice skill.`;
+  const goal = {
+    dsa: `Create practice ${next}: DSA, a blind set of ${count} problems.`,
+    mysql: `Create practice ${next}: MySQL, ${count} tasks.`,
+    lld: `Create practice ${next}: LLD, ${count} design problems.`,
+    hld: `Create practice ${next}: HLD, ${count} design problems.`,
+  }[track];
+  return `${goal}${time} Use the practice skill.`;
 }
 
 const clock = (ms: number) => {
@@ -65,7 +70,7 @@ function Progress({ job, now, onStop }: { job: JobView; now: number; onStop: () 
   return (
     <div>
       <div className="flex items-center gap-2 text-sm font-semibold text-white">
-        <Loader2 size={15} className="animate-spin text-indigo-300" /> Creating practice {job.number} · {TRACK_LABEL[job.track]} · {job.count} {job.track === "dsa" ? "problems" : "tasks"}{job.difficulty ? ` · ${CEILING_LABEL[job.difficulty]}` : ""}{job.timeBoxMinutes ? ` · ${formatTimeBox(job.timeBoxMinutes)}` : ""}
+        <Loader2 size={15} className="animate-spin text-indigo-300" /> Creating practice {job.number} · {TRACK_LABEL[job.track]} · {job.count} {job.track === "dsa" ? "problems" : job.track === "mysql" ? "tasks" : "designs"}{job.difficulty ? ` · ${CEILING_LABEL[job.difficulty]}` : ""}{job.timeBoxMinutes ? ` · ${formatTimeBox(job.timeBoxMinutes)}` : ""}
         <span className="ml-auto text-xs font-normal tabular-nums text-slate-400">{clock(now - job.startedAt)}</span>
       </div>
       <ul className="mt-4 space-y-2 text-sm">
@@ -153,7 +158,7 @@ export function NewSessionButton({ next, preset: given, compact, onCreated }: { 
   const boxBad = preset === "custom" && !(customMinutes >= MIN_BOX_MINUTES && customMinutes <= MAX_BOX_MINUTES);
   const prompt = promptFor(track, next, count, boxBad ? null : box, level);
   const hint = (() => {
-    if (preset === "auto") return autoMinutes ? `${formatTimeBox(autoMinutes)} in total, ${PER_ITEM_MIN[track]} minutes per ${track === "dsa" ? "problem" : "task"}` : "Untimed: more than 10 problems have no clock";
+    if (preset === "auto") return autoMinutes ? `${formatTimeBox(autoMinutes)} in total, ${PER_ITEM_MIN[track]} minutes per ${ITEM_WORD[track]}` : "Untimed: more than 10 problems have no clock";
     if (boxBad) return "Pick between 5 minutes and 60 days.";
     if (!isLongBox(box)) return `${formatTimeBox(box!)} on the clock for all ${count}`;
     const days = Math.round(box! / 1440);
@@ -190,7 +195,10 @@ export function NewSessionButton({ next, preset: given, compact, onCreated }: { 
   const tile = (t: Track, Icon: typeof Code2, desc: string, tone: string) => (
     <button
       key={t}
-      onClick={() => setTrack(t)}
+      onClick={() => {
+        setTrack(t);
+        setCount((c) => Math.min(c, MAX[t])); // an HLD session holds fewer than a DSA one
+      }}
       className={`flex flex-col items-start gap-2 rounded-xl border p-4 text-left transition ${
         track === t ? "border-indigo-400/60 bg-indigo-500/[0.08] ring-1 ring-indigo-400/30" : "border-white/10 bg-white/[0.02] hover:border-white/25"
       }`}
@@ -248,12 +256,14 @@ export function NewSessionButton({ next, preset: given, compact, onCreated }: { 
             <div className="mt-5 grid grid-cols-2 gap-3">
               {tile("dsa", Code2, "A blind set of LeetCode problems. You solve them on LeetCode.", "bg-indigo-500/15 text-indigo-300")}
               {tile("mysql", Database, "Query tasks with their own tables. You run them here on a real MySQL.", "bg-amber-500/15 text-amber-300")}
+              {tile("lld", Boxes, "Class design problems. You sketch the classes here and Claude reviews your approach.", "bg-emerald-500/15 text-emerald-300")}
+              {tile("hld", Network, "System design problems. You draw the architecture here and Claude reviews your approach.", "bg-sky-500/15 text-sky-300")}
             </div>
 
             <div className="mt-5 divide-y divide-white/10 rounded-xl border border-white/10 bg-white/[0.02]">
             <div className="flex items-center justify-between gap-4 px-4 py-3">
               <div>
-                <div className="text-sm font-semibold text-white">{track === "dsa" ? "Problems" : "Tasks"}</div>
+                <div className="text-sm font-semibold text-white">{track === "dsa" ? "Problems" : track === "mysql" ? "Tasks" : "Designs"}</div>
                 <div className="text-xs text-slate-500">up to {max} in one session</div>
               </div>
               <div className="flex items-center gap-1">

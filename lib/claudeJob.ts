@@ -22,9 +22,9 @@ import path from "node:path";
 import { findClaude, killTree, runClaude, textOf } from "./claudeRun";
 import { ensureEngineReady } from "./mysqlEngine";
 import { PRACTICE_DIR, nextSessionNumber } from "./practice";
-import { CEILINGS, CEILING_LABEL, MAX_BOX_MINUTES, MIN_BOX_MINUTES, formatTimeBox, parseSession, withinCeiling, type Ceiling } from "./practiceParse";
+import { CEILINGS, CEILING_LABEL, MAX_BOX_MINUTES, MIN_BOX_MINUTES, SESSION_MAX, formatTimeBox, parseSession, withinCeiling, type Ceiling, type SessionKind } from "./practiceParse";
 
-export type JobTrack = "dsa" | "mysql";
+export type JobTrack = SessionKind;
 export type JobState = "running" | "done" | "failed" | "stopped";
 export type JobView = {
   id: string;
@@ -47,7 +47,14 @@ const MAX_MINUTES = 20;
 const ENGINE_WAIT_MS = 8 * 60_000;
 /** Everything Claude printed in the last run, for working out why a session failed. Local, git-ignored, never shown in the page. */
 const LOG_FILE = path.join(process.cwd(), "data", "practice-job.log");
-const LIMITS: Record<JobTrack, number> = { dsa: 25, mysql: 12 };
+const LIMITS: Record<JobTrack, number> = SESSION_MAX;
+const GOAL: Record<JobTrack, (n: number, count: number) => string> = {
+  dsa: (n, count) => `Create practice ${n}: DSA, a blind set of ${count} problems.`,
+  mysql: (n, count) => `Create practice ${n}: MySQL, ${count} tasks.`,
+  lld: (n, count) => `Create practice ${n}: LLD, ${count} design problems.`,
+  hld: (n, count) => `Create practice ${n}: HLD, ${count} design problems.`,
+};
+const NOUN: Record<JobTrack, string> = { dsa: "problems", mysql: "tasks", lld: "design problems", hld: "design problems" };
 
 type Job = JobView & {
   child: ChildProcess | null;
@@ -71,7 +78,7 @@ export function jobView(): JobView | null {
 }
 
 function promptFor(track: JobTrack, n: number, count: number, box: number | null, level: Ceiling | null) {
-  const goal = track === "dsa" ? `Create practice ${n}: DSA, a blind set of ${count} problems.` : `Create practice ${n}: MySQL, ${count} tasks.`;
+  const goal = GOAL[track](n, count);
   return [
     goal,
     box ? `The user chose the time box: ${formatTimeBox(box)} in total. Use exactly that on the facts line, as the overview says for a custom time box.` : "",
@@ -136,7 +143,7 @@ function handleEvent(j: Job, ev: Record<string, any>) {
       const m = output.match(/^(NOT READY|READY): (\d+) passed, (\d+) warnings?, (\d+) failed/m);
       if (m) {
         j.lastCheck = m[1] as "READY" | "NOT READY";
-        j.failures = j.track === "mysql" && m[1] === "NOT READY" ? checkFailures(output) : [];
+        j.failures = j.track !== "dsa" && m[1] === "NOT READY" ? checkFailures(output) : []; // a DSA set is blind: its check lines could give a problem away
         push(j, m[1] === "READY" ? `Check passed (${m[2]} checks)` : `Check found ${m[4]} problem${m[4] === "1" ? "" : "s"}, fixing`);
       }
     }
@@ -199,7 +206,7 @@ async function prepareMysql(job: Job): Promise<string | null> {
 export function startJob(track: JobTrack, count: number, timeBoxMinutes: number | null = null, difficulty: Ceiling | null = null): { ok: true; job: JobView } | { ok: false; error: string } {
   if (g.job?.state === "running") return { ok: false, error: "A session is already being created." };
   if (!(track in LIMITS)) return { ok: false, error: "Unknown kind." };
-  if (!Number.isInteger(count) || count < 1 || count > LIMITS[track]) return { ok: false, error: `Ask for 1 to ${LIMITS[track]} ${track === "dsa" ? "problems" : "tasks"} per session.` };
+  if (!Number.isInteger(count) || count < 1 || count > LIMITS[track]) return { ok: false, error: `Ask for 1 to ${LIMITS[track]} ${NOUN[track]} per session.` };
   if (timeBoxMinutes !== null && (!Number.isInteger(timeBoxMinutes) || timeBoxMinutes < MIN_BOX_MINUTES || timeBoxMinutes > MAX_BOX_MINUTES)) return { ok: false, error: "The time box must be 5 minutes to 60 days." };
   if (difficulty !== null && !CEILINGS.includes(difficulty)) return { ok: false, error: "The difficulty must be Easy only, Up to Medium or Up to Hard." };
   const claude = findClaude();

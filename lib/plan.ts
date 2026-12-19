@@ -194,8 +194,8 @@ function noteInventory(): NoteInfo[] {
   return out.sort((a, b) => a.rel.localeCompare(b.rel));
 }
 
-function practiceStates(catalog: Record<string, CatalogEntry>): Record<string, { track: "dsa" | "mysql"; state: PracticeState; title: string; points: number; box: number | null }> {
-  const out: Record<string, { track: "dsa" | "mysql"; state: PracticeState; title: string; points: number; box: number | null }> = {};
+function practiceStates(catalog: Record<string, CatalogEntry>): Record<string, { track: "dsa" | "mysql" | "lld" | "hld"; state: PracticeState; title: string; points: number; box: number | null }> {
+  const out: Record<string, { track: "dsa" | "mysql" | "lld" | "hld"; state: PracticeState; title: string; points: number; box: number | null }> = {};
   for (const s of getSessions()) {
     let finished = 0;
     let started = false;

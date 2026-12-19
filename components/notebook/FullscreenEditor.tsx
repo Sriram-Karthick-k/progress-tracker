@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { Eye, Pencil, Save, X, Trash2 } from "lucide-react";
 import { noteApi, previewNote, readNote } from "@/components/notebook/noteClient";
 import { useLiveNotes } from "@/components/notebook/liveClient";
+import { CodeEditor } from "@/components/CodeEditor";
 
 // dynamic + ssr:false: NotebookContent pulls in Excalidraw/Mermaid, and a
 // static import here would drag that into the root layout's shared bundle
@@ -182,16 +183,9 @@ export function FullscreenEditor({
       {/* desktop: editor + LIVE preview side by side; the eye/Ctrl+Shift+V toggle
           switches to full-width preview. mobile: one pane, toggled. */}
       <div className={`grid min-h-0 flex-1 grid-rows-1 ${preview ? "grid-cols-1" : "grid-cols-1 lg:grid-cols-2"}`}>
-        <textarea
-          autoFocus
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          spellCheck={false}
-          placeholder="# Write your notes in markdown…"
-          className={`h-full w-full resize-none bg-[#0b1120] px-5 py-5 font-mono text-[14px] leading-relaxed text-[#e2e8f0] outline-none sm:px-8 ${
-            preview ? "hidden" : "block"
-          }`}
-        />
+        <div className={`h-full min-h-0 min-w-0 bg-slate-950 ${preview ? "hidden" : "block"}`}>
+          <CodeEditor autoFocus value={value} onChange={setValue} language="markdown" ariaLabel="Note" placeholder="# Write your notes in markdown…" />
+        </div>
         <div className={`h-full overflow-auto border-white/10 lg:border-l ${preview ? "block" : "hidden lg:block"}`}>
           <div className="mx-auto max-w-3xl px-5 py-6 sm:px-8">
             {showPreview && <NotebookContent html={html} />}

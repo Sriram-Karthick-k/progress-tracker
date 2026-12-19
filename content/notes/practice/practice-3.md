@@ -24,3 +24,5 @@
 | Q20 | [4 Median of Two Sorted Arrays](https://leetcode.com/problems/median-of-two-sorted-arrays/) | Hard | 8 | | | Not started |
 
 **Practice day: 2026-12-02.** Time box: none, 101 points. Java, submitted on LeetCode.
+
+**Completed: 2026-12-18.**

@@ -23,12 +23,15 @@ export function WhiteboardWorkspace({
   problem,
   readOnly,
   onChange,
+  hideQuestion,
 }: {
   initial: { content: string; text: string };
   /** The question in the interviewer's own words, to look at again. */
   problem: string;
   readOnly: boolean;
   onChange: (scene: string, notes: string) => void;
+  /** The page already shows the question (a practice task), so its own "Question as asked" is left out. */
+  hideQuestion?: boolean;
 }) {
   const [notes, setNotes] = useState(initial.text);
   const [showQuestion, setShowQuestion] = useState(false);
@@ -42,12 +45,14 @@ export function WhiteboardWorkspace({
           {showNotes ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
           Notes
         </button>
-        <button type="button" onClick={() => setShowQuestion((s) => !s)} aria-expanded={showQuestion} className="flex items-center gap-1 text-xs font-semibold text-slate-400 transition hover:text-white">
-          {showQuestion ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-          Question as asked
-        </button>
+        {!hideQuestion && (
+          <button type="button" onClick={() => setShowQuestion((s) => !s)} aria-expanded={showQuestion} className="flex items-center gap-1 text-xs font-semibold text-slate-400 transition hover:text-white">
+            {showQuestion ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+            Question as asked
+          </button>
+        )}
       </div>
-      {showQuestion && <p className="max-h-40 overflow-y-auto border-b border-white/10 bg-white/[0.02] px-4 py-3 text-sm leading-relaxed text-slate-300">{problem || "The interviewer has not asked the question yet."}</p>}
+      {!hideQuestion && showQuestion && <p className="max-h-40 overflow-y-auto border-b border-white/10 bg-white/[0.02] px-4 py-3 text-sm leading-relaxed text-slate-300">{problem || "The interviewer has not asked the question yet."}</p>}
       {showNotes && (
         <textarea
           value={notes}

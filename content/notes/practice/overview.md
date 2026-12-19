@@ -1,16 +1,16 @@
 # 0. Practice: the rules for creating a session
 
-This note is the rules and nothing else, and it is locked. A practice session is a note in this folder, `practice-<N>.md`, written by an LLM. There are two kinds, and they share one numbering: **DSA** (a blind set of LeetCode problems, solved on LeetCode) and **MySQL** (query tasks with their own tables, run in the app against a real MySQL). The app turns the note into a Practice page. A DSA session also adds its problems to the Problems list. No code change and no rebuild.
+This note is the rules and nothing else, and it is locked. A practice session is a note in this folder, `practice-<N>.md`, written by an LLM. There are four kinds, and they share one numbering: **DSA** (a blind set of LeetCode problems, solved on LeetCode), **MySQL** (query tasks with their own tables, run in the app against a real MySQL), **LLD** (class design problems, answered with a class sketch in the app) and **HLD** (system design problems, answered with a whiteboard and notes in the app). On the MySQL, LLD and HLD pages the user can ask Claude to check their approach; for that the note holds the reference query or the rubric, hidden. The app turns the note into a Practice page. A DSA session also adds its problems to the Problems list. No code change and no rebuild.
 
 ## 1. When the user asks
 
-"Create practice 5: DSA, a blind set of 5 problems", "MySQL, 4 tasks", "a blind 25", "10 graph problems", "5 SQL tasks", "25 problems with a time box of 1 week" (section 8), "5 problems, easy only", "up to Medium" (section 9). The number is how many problems or tasks. A request that names no kind is DSA. If they name a category, follow it; otherwise mix categories.
+"Create practice 5: DSA, a blind set of 5 problems", "MySQL, 4 tasks", "a blind 25", "10 graph problems", "5 SQL tasks", "LLD, 3 design problems", "HLD, 2 design problems", "25 problems with a time box of 1 week" (section 8), "5 problems, easy only", "up to Medium" (section 9). The number is how many problems or tasks. A request that names no kind is DSA. If they name a category, follow it; otherwise mix categories.
 
 ## 2. Steps
 
 1. Get the facts. In the project: `node scripts/practice-tools.mjs pool`. In any other chat: ask the user to paste the output of `node scripts/practice-tools.mjs export`. It gives the next practice number, what they have solved, and what past sessions used.
-2. DSA: pick the problems with section 3, and confirm each one: `node scripts/practice-tools.mjs show <number>` (real, free, the level) and `node scripts/practice-tools.mjs solved <numbers>` (not solved yet). MySQL: design the tasks with section 5.
-3. Write `content/notes/practice/practice-<N>.md` in the format of section 4 (DSA) or section 6 (MySQL). Write the file on disk; do not use the Notebook editor, this folder is locked.
+2. DSA: pick the problems with section 3, and confirm each one: `node scripts/practice-tools.mjs show <number>` (real, free, the level) and `node scripts/practice-tools.mjs solved <numbers>` (not solved yet). MySQL: design the tasks with section 5. LLD or HLD: design the problems with section 10.
+3. Write `content/notes/practice/practice-<N>.md` in the format of section 4 (DSA), section 6 (MySQL) or section 11 (LLD, HLD). Write the file on disk; do not use the Notebook editor, this folder is locked.
 4. Run `node scripts/practice-tools.mjs check <N>` and fix everything until it prints READY. For MySQL this runs every task on the MySQL container (it is started if needed).
 5. Reply as in section 7.
 
@@ -91,7 +91,7 @@ SELECT c.name FROM customers c LEFT JOIN orders o ON o.customer_id = c.id WHERE 
 
 ## 7. The reply
 
-Short: the practice number, the kind, the number of problems or tasks and the time box, then one line per item with its number or title and its level. Nothing else about them: no pattern, no hint, no "this is a classic". Tell the user to open the Practice page.
+Short: the practice number, the kind, the number of problems or tasks and the time box, then one line per item with its number or title and its level. Nothing else about them: no pattern, no hint, no "this is a classic", and for LLD and HLD no design, no pattern and no rubric. Tell the user to open the Practice page.
 
 ## 8. A time box the user chose
 
@@ -109,9 +109,60 @@ A time box of a day or more is a deadline counted from the practice day, not a s
 
 Everything else stays: the blind rule, the variety rule, real problems only, the points adding up on the facts line. Run the check as `node scripts/practice-tools.mjs check <N> --difficulty easy` (or `medium`), which fails while any row is harder than that, next to `--time-box` when the user chose one too.
 
-## 10. Never
+## 10. LLD and HLD: designing the problems
+
+An LLD or HLD session is a set of design problems. A program cannot mark a design, so the user says when a problem is Solved, and Claude reviews their approach on request: it reads the user's work next to the `<!-- rubric ... -->` comment you write, which is why the rubric must be good.
+
+- Size: LLD 1 to 6 problems, 30 minutes each; HLD 1 to 4 problems, 45 minutes each. Easy to hard, with the same points as the other kinds: Easy 3, Medium 4 to 6 rising, Hard 8 (or the difficulty the user chose, section 9).
+- Not rehearsed: every problem is a different, specific, realistic system from any industry, not the first example anyone would think of for the topic, and none repeated from a past LLD or HLD session (the `pool` command lists them, and `check` fails a title that names the same thing in other words). Draw the systems from different domains in one session. Do not use a fixed list of systems: vary them from one session to the next.
+- LLD, what to ask: a small system whose classes, interfaces and rules can be designed in about 30 minutes. Easy is one cluster of entities with no concurrency; Medium needs a pattern to absorb a stated change, or concurrency; Hard has several rules that interact, concurrency, and a change to absorb. Say what the design must handle and what it must produce (the classes and interfaces with their responsibilities, a class sketch, the key method signatures or code of the core flow). Never name a design pattern in the title or the statement.
+- HLD, what to ask: a system whose architecture can be designed in about 45 minutes. Give the scale in words or numbers (users, requests, data size) or say the candidate must estimate them, and say what must be produced (requirements and numbers, the API, the data model, the architecture on the whiteboard, the main trade-offs). Never name the technology the answer needs (no "use a queue", "shard it", "add a cache").
+- The statement is markdown: a short scenario, then a bullet list of requirements, then "What to produce". Name no technique.
+- The rubric is for the review only and the user never sees it. It lists what a strong answer covers, as short items: for LLD the entities and responsibilities, the relationships, the interfaces, the patterns that fit and why, concurrency and error handling, how it absorbs the stated change, and the common mistakes; for HLD the requirements and numbers, the API, the data model and storage choice, the components and the flow of a request, how it scales and fails (caching, queues, sharding, replication, consistency), the bottlenecks, the trade-offs, and two or three follow-up questions an interviewer would ask. Patterns and technologies may be named here.
+
+## 11. LLD and HLD: the note
+
+````markdown
+# 14. Practice 14: LLD, two design problems, easy to medium
+
+| # | Task | Level | Points | Start date | Start time | Status |
+|---|---|---|---|---|---|---|
+| Q1 | Parking garage with reserved bays | Easy | 3 | | | Not started |
+| Q2 | Ticket queue for a support desk | Medium | 5 | | | Not started |
+
+**Practice day: 2026-12-18.** Time box: 1 hour in total, 8 points.
+
+## Q1. Parking garage with reserved bays
+
+A garage has several floors, and each floor has bays of different sizes. Some bays are reserved for monthly pass holders.
+
+- A car is assigned the nearest free bay it fits, and the driver gets a ticket.
+- On exit the fee is worked out from the time spent.
+- Reserved bays are only given to pass holders.
+
+What to produce: the classes and interfaces with their responsibilities, a class sketch, and the code of the entry and exit flow.
+
+<!-- rubric
+Entities: Garage, Floor, Bay, Vehicle, Ticket, PassHolder. Bay size and vehicle size compare through one rule, not an if-chain.
+A fee policy behind an interface so pricing can change. Reserved bays are a property of the bay, checked on assignment.
+Mistakes: one class that does everything; a vehicle subclass per type with no behaviour of its own; no ticket entity.
+Follow-ups: two cars arrive at once for the last bay; a new vehicle type; hourly and daily pricing.
+-->
+
+## Q2. Ticket queue for a support desk
+
+...
+````
+
+- Title: `# <N>. Practice <N>: LLD, <short description>` (or `HLD`), the same N as the file name.
+- The table has a `Task` column, as in a MySQL note. Rows are Q1, Q2, ... in order, and every Status starts as `Not started`.
+- Facts line: `Practice day:` is today. `Time box: <time> in total, <P> points.` with 30 minutes per LLD problem and 45 per HLD problem (or the user's own time box, section 8), and P the sum of the Points column.
+- One `## Q<k>. <title>` section per row, in order. Each holds the statement in markdown and the `<!-- rubric ... -->` comment. Nothing else: no solution, no diagram, no code, no `sql schema`.
+- Run `node scripts/practice-tools.mjs check <N>`: it checks the title, the time box, the points, the statements, the rubrics and that no problem repeats a past one. It never needs MySQL for these two kinds.
+
+## 12. Never
 
 - Edit `lib/problems.ts`, `content/progress.json`, another practice note, or any code.
 - Change a Status, a Start date or a Start time in a practice note: the Practice page and the LeetCode sync do that.
 - Reuse a problem or a task from a past session, or a DSA problem the user has solved.
-- Put solutions, code or the type of a problem in a DSA note or in the reply. (A MySQL note holds its reference query, hidden in the comment, and nothing else about technique.)
+- Put solutions, code or the type of a problem in a DSA note or in the reply. (A MySQL note holds its reference query, hidden in the comment, and nothing else about technique; an LLD or HLD note holds its rubric, hidden in the comment, and no design.)

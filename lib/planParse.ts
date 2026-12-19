@@ -181,7 +181,7 @@ export type PlanContext = {
   /** Dates of this week the user does not study. */
   daysOff: string[];
   catalog: Record<string, CatalogEntry>;
-  practice: Record<string, { track: "dsa" | "mysql"; state: PracticeState }>;
+  practice: Record<string, { track: "dsa" | "mysql" | "lld" | "hld"; state: PracticeState }>;
   /** Links of the user's notes ("/notebook/..."), the only ones a task may point at. */
   notes: string[];
   /** The plan already on disk for this week, when re-planning: days before today must stay as they are. */

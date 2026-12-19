@@ -22,7 +22,7 @@ export async function GET() {
   return NextResponse.json({ extras: practiceExtras(sessions), membership: practiceMembership(sessions), blind: blindProblems(sessions) });
 }
 
-// DELETE /api/practice -> { session } removes that session's note (and a MySQL session's databases and saved answers)
+// DELETE /api/practice -> { session } removes that session's note (and a MySQL session's databases, and the saved answers of any kind but DSA)
 export async function DELETE(req: NextRequest) {
   if (!isLocalRequest(req)) return NextResponse.json({ error: LOCAL_ONLY_MESSAGE }, { status: 403 });
   if (!EDITABLE) return NextResponse.json({ error: "Editing is disabled on this build." }, { status: 403 });
@@ -31,8 +31,8 @@ export async function DELETE(req: NextRequest) {
   if (!Number.isInteger(n)) return NextResponse.json({ error: "bad request" }, { status: 400 });
   const r = deleteSession(n);
   if (!r.ok) return NextResponse.json({ error: r.error }, { status: r.code });
-  if (r.session.kind === "mysql") {
-    await dropSessionDatabases(n).catch(() => {});
+  if (r.session.kind === "mysql") await dropSessionDatabases(n).catch(() => {});
+  if (r.session.kind !== "dsa") {
     try {
       deleteAnswers(n); // a new session may later reuse this number: it must not inherit these answers
     } catch {

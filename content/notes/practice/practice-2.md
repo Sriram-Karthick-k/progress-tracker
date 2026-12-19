@@ -9,3 +9,5 @@
 | Q5 | [295 Find Median from Data Stream](https://leetcode.com/problems/find-median-from-data-stream/) | Hard | 8 | | | Not started |
 
 **Practice day: 2026-11-27.** Status values: Not started, In progress, Solved, Failed, Skipped. Time box: 2 hours 30 minutes in total, 26 points. Java, submitted on LeetCode, then the code is pasted for review.
+
+**Completed: 2026-12-18.**

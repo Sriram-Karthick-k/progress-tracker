@@ -101,7 +101,7 @@ test("a file with the wrong shape reads as far as it can; a file that is not JSO
     const a = readAnswers(6, dir);
     assert.equal(a.tasks.Q1.draft, "");
     assert.deepEqual(a.tasks.Q1.attempts, [{ at: "", action: "run", sql: "SELECT 1", ok: null, message: "", error: null, ms: 0 }]);
-    assert.deepEqual(a.tasks.Q2, { draft: "", updatedAt: "", attempts: [] });
+    assert.deepEqual(a.tasks.Q2, { draft: "", scene: "", updatedAt: "", attempts: [], reviews: [] });
 
     fs.writeFileSync(fileOf(dir, 8), "{ not json");
     assert.deepEqual(readAnswers(8, dir), { session: 8, tasks: {} });

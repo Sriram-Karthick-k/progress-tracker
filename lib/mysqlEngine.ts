@@ -343,6 +343,9 @@ async function loadSchema(db: string, schema: string): Promise<string | null> {
   return null;
 }
 
+/** The first `max` rows of a grid, with `truncated` telling whether there were more. */
+export const capGrid = (g: Grid, max = 200): Grid => ({ ...g, rows: g.rows.slice(0, max), truncated: g.rows.length > max });
+
 export async function expectedFor(db: string, schema: string, solution: string): Promise<{ grid: Grid } | { error: string }> {
   const key = hash(db + "\u0000" + schema + "\u0000" + solution);
   const hit = g.expected.get(key);
@@ -363,7 +366,7 @@ export async function runTask(o: { db: string; schema: string; solution: string;
   if (lerr) return fail(lerr);
   const exp = await expectedFor(o.db, o.schema, o.solution);
   if ("error" in exp) return fail(exp.error);
-  const expected: Grid = { ...exp.grid, rows: exp.grid.rows.slice(0, 200), truncated: exp.grid.rows.length > 200 };
+  const expected = capGrid(exp.grid);
   if (o.sql === null) return { result: null, expected, verdict: null, error: null, ms: Date.now() - t0, engine: "ready" };
 
   const chk = checkSingleSelect(o.sql);
@@ -374,7 +377,7 @@ export async function runTask(o: { db: string; schema: string; solution: string;
   if (r.code !== 0) return { result: null, expected, verdict: null, error: mysqlError(r), ms, engine: "ready" };
   const got = parseBatch(r.stdout, 500);
   const verdict = compareGrids(got, exp.grid, o.orderMatters);
-  return { result: { ...got, rows: got.rows.slice(0, 200), truncated: got.rows.length > 200 }, expected, verdict, error: null, ms, engine: "ready" };
+  return { result: capGrid(got), expected, verdict, error: null, ms, engine: "ready" };
 }
 
 /** Drops the throwaway databases of a deleted session. Best effort: it never starts Docker just for this. */

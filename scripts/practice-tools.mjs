@@ -14,6 +14,7 @@
 //       (--difficulty: the user chose a ceiling; no row may be harder: easy = Easy only, medium = up to Medium)
 //       validates content/notes/practice/practice-<N>.md. DSA: every problem against LeetCode.
 //       MySQL: every task is run on the MySQL container (needs Docker; it is started if it is not running)
+//       LLD / HLD: the statements, the hidden rubrics, and that no problem repeats one of a past session
 //
 // Plain Node, no dependencies. DSA needs internet for `show`, `solved`, `export` and `check` (LeetCode's public data).
 
@@ -25,10 +26,10 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 process.removeAllListeners("warning");
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const PRACTICE_DIR = path.join(ROOT, "content", "notes", "practice");
+const PRACTICE_DIR = process.env.PRACTICE_NOTES_DIR || path.join(ROOT, "content", "notes", "practice");
 const imp = (rel) => import(pathToFileURL(path.join(ROOT, rel)).href);
 const { PROBLEMS, PATTERN_ORDER } = await imp("lib/problems.ts");
-const { parseSession, formatTimeBox } = await imp("lib/practiceParse.ts");
+const { parseSession, formatTimeBox, SESSION_MAX, MINUTES_PER_ITEM } = await imp("lib/practiceParse.ts");
 
 /* ------------------------------- shared helpers ------------------------------- */
 
@@ -152,6 +153,13 @@ function pool() {
   if (!mysql.length) console.log("  none yet");
   for (const { c } of mysql) console.log(`  Practice ${c.n}: ${c.items.map((t) => `${t.title} [${t.level}]`).join(" | ")}`);
 
+  for (const kind of ["lld", "hld"]) {
+    const past = loadSessions().filter((x) => x.c.kind === kind);
+    console.log(`\nPAST ${kind.toUpperCase()} SESSIONS (do not repeat these systems, not even in other words; choose a different, realistic system from another domain):`);
+    if (!past.length) console.log("  none yet");
+    for (const { c } of past) console.log(`  Practice ${c.n}: ${c.items.map((t) => `${t.title} [${t.level}]`).join(" | ")}`);
+  }
+
   console.log("\nPATTERN OVERVIEW (open = not Done yet):");
   console.log("  " + "pattern".padEnd(30) + "total  open  revisit");
   for (const pat of PATTERN_ORDER) {
@@ -210,25 +218,26 @@ async function check(arg) {
     console.log(`${kind.toUpperCase().padEnd(4)}  ${msg}`);
   };
   const ok = (cond, passMsg, failMsg, kind = "fail") => (cond ? say("pass", passMsg) : say(kind, failMsg), cond);
-  const label = c.kind === "dsa" ? "DSA" : "MySQL";
+  const label = { dsa: "DSA", mysql: "MySQL", lld: "LLD", hld: "HLD" }[c.kind];
+  const noun = c.kind === "dsa" ? "problems" : c.kind === "mysql" ? "tasks" : "design problems";
 
   // ---- what both kinds share: title, labels, facts line, time box, points, levels, statuses ----
   ok(c.n === n, `title says Practice ${n}`, `the title says Practice ${c.n}, but the file is practice-${n}.md`);
   const h1 = md.split("\n").find((l) => /^#\s/.test(l)) ?? "";
-  ok(new RegExp(`^#\\s+${n}\\.\\s+Practice\\s+${n}\\s*:\\s*${label},\\s*\\S`).test(h1), `title format is '# N. Practice N: ${label}, description'`, `title should look like "# ${n}. Practice ${n}: ${label}, five ${c.kind === "dsa" ? "problems" : "tasks"}, easy to hard" (found: ${h1})`);
+  ok(new RegExp(`^#\\s+${n}\\.\\s+Practice\\s+${n}\\s*:\\s*${label},\\s*\\S`).test(h1), `title format is '# N. Practice N: ${label}, description'`, `title should look like "# ${n}. Practice ${n}: ${label}, five ${noun}, easy to hard" (found: ${h1})`);
 
   const k = c.items.length;
-  const max = c.kind === "dsa" ? 25 : 12;
-  ok(k >= 1 && k <= max, `${k} ${c.kind === "dsa" ? "problems" : "tasks"}`, `a ${label} session has 1 to ${max} items, found ${k}; split bigger requests into several sessions`);
+  const max = SESSION_MAX[c.kind];
+  ok(k >= 1 && k <= max, `${k} ${noun}`, `${/^[LH]LD$/.test(label) ? "an" : "a"} ${label} session has 1 to ${max} items, found ${k}; split bigger requests into several sessions`);
   ok(c.items.every((p, i) => p.q === `Q${i + 1}`), "rows are labelled Q1..Q" + k + " in order", "row labels must be Q1, Q2, ... in order");
   ok(!!c.day, `Practice day: ${c.day}`, 'missing "**Practice day: YYYY-MM-DD.**" line', "warn");
-  const perItem = c.kind === "dsa" ? 30 : 15;
+  const perItem = MINUTES_PER_ITEM[c.kind];
   const asked = flag("time-box", null); // the user chose the time box (minutes): it is used exactly, whatever the default rule says
   if (asked !== null) {
     const want = Number(asked);
     ok(Number.isInteger(want) && want >= 5 && want <= 86400, `custom time box ${asked} minutes`, `--time-box must be a whole number of minutes from 5 to 86400, got "${asked}"`);
     ok(c.timeBoxMinutes === want, `the Time box line says ${formatTimeBox(want)}, as asked`, `the user asked for a time box of ${formatTimeBox(want)}, but the Time box line says ${c.timeBoxMinutes ? formatTimeBox(c.timeBoxMinutes) : "no duration"}. Write "Time box: ${formatTimeBox(want)} in total, <points> points."`);
-  } else if (c.kind === "mysql" || k <= 10) ok(c.timeBoxMinutes === perItem * k, `time box ${c.timeBoxMinutes} min (${perItem} per ${c.kind === "dsa" ? "problem" : "task"})`, `time box should be ${perItem * k} minutes (${perItem} per ${c.kind === "dsa" ? "problem" : "task"}), found ${c.timeBoxMinutes}`, "warn");
+  } else if (c.kind !== "dsa" || k <= 10) ok(c.timeBoxMinutes === perItem * k, `time box ${c.timeBoxMinutes} min (${perItem} per ${noun.replace(/s$/, "")})`, `time box should be ${perItem * k} minutes (${perItem} per ${noun.replace(/s$/, "")}), found ${c.timeBoxMinutes}`, "warn");
   else ok(/Time box:\s*none/i.test(md), "untimed set (more than 10 problems): Time box: none", `a set of more than 10 problems is untimed: write "Time box: none, <points> points."`, "warn");
   const said = md.match(/Time box:[^\n]*?(\d+)\s*points/i)?.[1];
   ok(said && Number(said) === c.totalPoints, `points add up to ${c.totalPoints}`, `the Time box line says ${said ?? "no"} points but the Points column adds up to ${c.totalPoints}`);
@@ -247,7 +256,8 @@ async function check(arg) {
   ok(c.items.every((p) => p.status === "Not started"), "all statuses are Not started", "a new session should start with every Status = Not started", "warn");
 
   if (c.kind === "dsa") await checkDsa(n, c, md, ok, say, k);
-  else await checkMysql(n, c, md, ok, say);
+  else if (c.kind === "mysql") await checkMysql(n, c, md, ok, say);
+  else checkDesign(n, c, md, ok, say);
 
   console.log(`\n${out.fail ? "NOT READY" : "READY"}: ${out.pass} passed, ${out.warn} warnings, ${out.fail} failed.`);
   if (out.fail) process.exit(1);
@@ -295,6 +305,41 @@ async function checkDsa(n, c, md, ok, say, k) {
       say("warn", `${p.q}: could not reach LeetCode (${e.message}); this problem was not verified`);
     }
     await sleep(300);
+  }
+}
+
+// Words that name a design pattern or a technology: a design problem says what to build, not how (the rubric may name them).
+const DESIGN_HINTS = /\b(strategy pattern|observer pattern|factory pattern|factory method|abstract factory|singleton|decorator pattern|builder pattern|state pattern|command pattern|chain of responsibility|design pattern|use a queue|use a cache|add a cache|message queue|kafka|redis|sharding|shard it|consistent hashing|cqrs|saga|microservices?)\b/i;
+const FILLER = new Set(["design", "a", "an", "the", "system", "service", "application", "app", "platform", "for", "of", "with", "and", "to", "like", "in", "on", "our", "my", "that", "using", "backend", "framework", "library"]);
+const significant = (t) => new Set(t.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter((w) => w && !FILLER.has(w)));
+/** Two titles that name the same thing in other words: "Parking garage with reserved bays" and "Garage parking with bays". */
+function sameThing(a, b) {
+  const x = significant(a);
+  const y = significant(b);
+  if (!x.size || !y.size) return false;
+  const shared = [...x].filter((w) => y.has(w)).length;
+  return shared / (x.size + y.size - shared) >= 0.6;
+}
+
+function checkDesign(n, c, md, ok, say) {
+  const hld = c.kind === "hld";
+  for (const t of c.items) {
+    ok(t.statement.length >= 150, `${t.q}: has a statement`, `${t.q}: the "## ${t.q}." section needs the problem written out: a short scenario, the requirements as a list, and what to produce`);
+    ok(/^\s*[-*]\s+\S/m.test(t.statement), `${t.q}: lists its requirements`, `${t.q}: list the requirements as bullets, so the candidate knows what the design must handle`, "warn");
+    ok(/what to produce/i.test(t.statement), `${t.q}: says what to produce`, `${t.q}: end the statement with "What to produce: ..." (${hld ? "requirements and numbers, the API, the data model, the architecture, the trade-offs" : "the classes and interfaces with their responsibilities, a class sketch, the code of the core flow"})`, "warn");
+    ok(t.rubric.length >= 250, `${t.q}: has a rubric (${t.rubric.length} characters)`, `${t.q}: add the hidden rubric as <!-- rubric ... --> after the statement: what a strong answer covers, the common mistakes and two or three follow-up questions (at least 250 characters)`);
+    ok(!DESIGN_HINTS.test(t.title + "\n" + t.statement), `${t.q}: names no pattern or technology`, `${t.q}: the title or statement names "${(t.title + " " + t.statement).match(DESIGN_HINTS)?.[0]}". Say what to build, not how; the rubric may name it`, "warn");
+    ok(!/```/.test(t.statement), `${t.q}: the statement holds no code`, `${t.q}: the statement must not hold a code block or a diagram: that would be the answer`);
+    ok(!t.rubric.includes("```sql"), `${t.q}: no SQL fence`, `${t.q}: a design problem has no sql schema or solution`);
+  }
+  ok(new Set(c.items.map((t) => t.title.toLowerCase())).size === c.items.length, "problem titles are all different", "two problems have the same title");
+  // different systems inside the session, and none the same as a past session of this kind
+  const own = c.items.flatMap((a, i) => c.items.slice(i + 1).filter((b) => sameThing(a.title, b.title)).map((b) => `${a.q} and ${b.q}`));
+  ok(!own.length, "no two problems are the same system", `${own.join(", ")} name the same system in other words: pick different systems`);
+  const past = loadSessions().filter((x) => x.c.kind === c.kind && x.c.n !== n).flatMap((x) => x.c.items.map((t) => ({ n: x.c.n, title: t.title })));
+  for (const t of c.items) {
+    const hit = past.find((p) => sameThing(t.title, p.title));
+    ok(!hit, `${t.q}: not a repeat of a past session`, `${t.q}: "${t.title}" is the same system as "${hit?.title}" in Practice ${hit?.n}. Pick a different one`);
   }
 }
 

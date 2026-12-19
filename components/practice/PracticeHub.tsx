@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, Code2, Database } from "lucide-react";
+import { ArrowRight, Boxes, CalendarDays, Code2, Database, Network } from "lucide-react";
 import { Card } from "@/components/ui";
 import { Ring } from "@/components/Ring";
 import { useProgress } from "@/components/ProgressProvider";
@@ -23,7 +23,10 @@ const STATE_STYLE = {
 const KIND: Record<Track, { icon: typeof Code2; tile: string; bar: string; text: string }> = {
   dsa: { icon: Code2, tile: "bg-indigo-500/15 text-indigo-300", bar: "from-indigo-500 to-violet-400", text: "text-indigo-300" },
   mysql: { icon: Database, tile: "bg-amber-500/15 text-amber-300", bar: "from-amber-500 to-orange-400", text: "text-amber-300" },
+  lld: { icon: Boxes, tile: "bg-emerald-500/15 text-emerald-300", bar: "from-emerald-500 to-teal-400", text: "text-emerald-300" },
+  hld: { icon: Network, tile: "bg-sky-500/15 text-sky-300", bar: "from-sky-500 to-cyan-400", text: "text-sky-300" },
 };
+const TRACKS = ["dsa", "mysql", "lld", "hld"] as const;
 
 const DUE_TONE = { ok: "text-slate-400", soon: "text-amber-300", over: "text-rose-400" } as const;
 
@@ -110,7 +113,7 @@ export function PracticeHub({ sessions, next }: { sessions: Session[]; next: num
       <div className="mb-6 flex items-start justify-between gap-4">
         <div className="min-w-0">
           <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">Practice</h1>
-          <p className="mt-1 text-sm text-slate-400">Timed sessions, easy to hard. DSA on LeetCode, MySQL right here.</p>
+          <p className="mt-1 text-sm text-slate-400">Timed sessions, easy to hard. DSA on LeetCode; MySQL, LLD and HLD right here, with Claude to check your approach.</p>
         </div>
         <NewSessionButton next={next} />
       </div>
@@ -202,8 +205,7 @@ export function PracticeHub({ sessions, next }: { sessions: Session[]; next: num
         <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">Sessions</h2>
         <div className="flex items-center gap-2">
           {chip("all", "All", sessions.length)}
-          {chip("dsa", "DSA", count("dsa"))}
-          {chip("mysql", "MySQL", count("mysql"))}
+          {TRACKS.filter((k) => count(k) > 0).map((k) => chip(k, TRACK_LABEL[k], count(k)))}
         </div>
       </div>
 

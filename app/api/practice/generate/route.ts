@@ -6,7 +6,7 @@ import type { Ceiling } from "@/lib/practiceParse";
 // Creating a practice session by running the user's `claude` CLI (lib/claudeJob.ts).
 //
 // GET     -> { available, job }  is the CLI there, and the current or last job
-// POST    -> { track: "dsa" | "mysql", count, timeBoxMinutes?, difficulty?: "easy" | "medium" | "hard" }  starts a job (one at a time)
+// POST    -> { track: "dsa" | "mysql" | "lld" | "hld", count, timeBoxMinutes?, difficulty?: "easy" | "medium" | "hard" }  starts a job (one at a time)
 // DELETE  -> stops the running job
 
 export const dynamic = "force-dynamic";

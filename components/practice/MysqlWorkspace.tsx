@@ -4,10 +4,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Database, Flag, Loader2, Play, RotateCcw, Send, SkipForward, Trophy } from "lucide-react";
 import { Card } from "@/components/ui";
+import { CodeEditor } from "@/components/CodeEditor";
 import { isLongBox, type PracticeStatus, type SqlSession, type SqlTask } from "@/lib/practiceParse";
+import type { Review } from "@/lib/practiceAnswers";
 import { DeadlinePanel } from "./DeadlinePanel";
 import type { EngineState, Grid as GridData, RunOutcome, TablePreview } from "@/lib/mysqlEngine";
 import { SessionHeader } from "./SessionHeader";
+import { ReviewPanel } from "./ReviewPanel";
 import { PracticeTimer } from "./PracticeTimer";
 import { LEVEL_COLOR, STATUS_STYLE, effectiveStatus, summarize } from "./shared";
 
@@ -69,41 +72,16 @@ function DiffRows({ title, tone, rows, columns }: { title: string; tone: "rose" 
 /* ---------------------------------- the editor ---------------------------------- */
 
 function Editor({ value, onChange, onRun }: { value: string; onChange: (v: string) => void; onRun: () => void }) {
-  const gutter = useRef<HTMLPreElement>(null);
-  const lines = Math.max(value.split("\n").length, 10);
   return (
-    <div className="flex h-72 overflow-hidden rounded-xl border border-white/10 bg-slate-950 font-mono text-[13px] leading-6 focus-within:border-indigo-400/60">
-      <pre ref={gutter} aria-hidden className="m-0 select-none overflow-hidden border-r border-white/5 px-3 py-3 text-right text-slate-600">
-        {Array.from({ length: lines }, (_, i) => i + 1).join("\n")}
-      </pre>
-      <textarea
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        onScroll={(e) => gutter.current && (gutter.current.scrollTop = e.currentTarget.scrollTop)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
-            e.preventDefault();
-            onRun();
-          } else if (e.key === "Tab" && !e.shiftKey) {
-            e.preventDefault();
-            const t = e.currentTarget;
-            const { selectionStart: a, selectionEnd: b } = t;
-            onChange(value.slice(0, a) + "  " + value.slice(b));
-            requestAnimationFrame(() => t.setSelectionRange(a + 2, a + 2));
-          }
-        }}
-        spellCheck={false}
-        aria-label="SQL query"
-        placeholder="Write one SELECT query. Ctrl+Enter runs it."
-        className="min-w-0 flex-1 resize-none bg-transparent px-3 py-3 text-slate-100 outline-none placeholder:text-slate-600"
-      />
+    <div className="h-72 overflow-hidden rounded-xl border border-white/10 bg-slate-950 focus-within:border-indigo-400/60">
+      <CodeEditor value={value} onChange={onChange} onRun={onRun} language="sql" ariaLabel="SQL query" placeholder="Write one SELECT query. Ctrl+Enter runs it." />
     </div>
   );
 }
 
 /* --------------------------------- the workspace --------------------------------- */
 
-export function MysqlWorkspace({ session, statements, drafts, prev, next }: { session: SqlSession; statements: Record<string, string>; drafts: Record<string, string>; prev: number | null; next: number | null }) {
+export function MysqlWorkspace({ session, statements, drafts, reviews, prev, next }: { session: SqlSession; statements: Record<string, string>; drafts: Record<string, string>; reviews: Record<string, Review[]>; prev: number | null; next: number | null }) {
   const router = useRouter();
   const [cur, setCur] = useState(() => (session.items.find((t) => t.status === "Not started" || t.status === "In progress") ?? session.items[0]).q);
   const task: SqlTask = session.items.find((t) => t.q === cur) ?? session.items[0];
@@ -116,8 +94,10 @@ export function MysqlWorkspace({ session, statements, drafts, prev, next }: { se
   const [sql, setSql] = useState("");
   const [busy, setBusy] = useState<"run" | "submit" | null>(null);
   const [out, setOut] = useState<Outcome | null>(null);
-  const [tab, setTab] = useState<Tab>("yours");
+  const [tab, setTab] = useState<Tab>("expected"); // the expected output is there to read before anything is run
   const [error, setError] = useState("");
+  const [expectedBy, setExpectedBy] = useState<Record<string, GridData | null>>({}); // the reference output of each task, from the preview
+  const [reviewsBy, setReviewsBy] = useState<Record<string, Review[]>>(reviews);
 
   /* ----- the engine ----- */
   const poll = useCallback(async () => {
@@ -223,7 +203,7 @@ export function MysqlWorkspace({ session, statements, drafts, prev, next }: { se
     setSql(text.current[cur] ?? "");
     setOut(null);
     setError("");
-    setTab("yours");
+    setTab("expected");
     return () => void saveNow(); // leaving a task saves it
   }, [cur, saveNow]);
   // after the old browser copies arrive, fill an editor that is still empty
@@ -244,7 +224,11 @@ export function MysqlWorkspace({ session, statements, drafts, prev, next }: { se
     let alive = true;
     fetch("/api/practice/mysql", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "preview", session: session.n, q: cur }) })
       .then((r) => r.json())
-      .then((d) => alive && setTables((t) => ({ ...t, [cur]: d.tables ?? d.error ?? "Could not load the tables." })))
+      .then((d) => {
+        if (!alive) return;
+        setTables((t) => ({ ...t, [cur]: d.tables ?? d.error ?? "Could not load the tables." }));
+        if (d.expected) setExpectedBy((e) => ({ ...e, [cur]: d.expected }));
+      })
       .catch(() => alive && setTables((t) => ({ ...t, [cur]: "Could not load the tables." })));
     return () => {
       alive = false;
@@ -284,6 +268,8 @@ export function MysqlWorkspace({ session, statements, drafts, prev, next }: { se
   const act = "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition disabled:opacity-50";
   const preview = tables[cur];
   const verdict = out?.verdict ?? null;
+  const expected = out?.expected ?? expectedBy[cur] ?? null; // after a run its own copy, before that the one the preview brought
+  const expectedEmpty = !ready ? "Start MySQL to see the expected output." : preview === undefined ? "Loading the expected output…" : "The expected output has no rows.";
   const tabBtn = (t: Tab, label: string) => (
     <button key={t} onClick={() => setTab(t)} className={`rounded-md px-3 py-1 text-xs font-semibold transition ${tab === t ? "bg-white/[0.1] text-white" : "text-slate-500 hover:text-white"}`}>
       {label}
@@ -466,42 +452,52 @@ export function MysqlWorkspace({ session, statements, drafts, prev, next }: { se
             <Editor value={sql} onChange={edit} onRun={() => go("run")} />
           </Card>
 
-          {(out || busy) && (
-            <Card className="overflow-hidden">
-              {verdict && (
-                <div className={`flex items-center gap-2 border-b px-4 py-2.5 text-sm font-semibold ${verdict.ok ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300" : "border-rose-500/30 bg-rose-500/10 text-rose-300"}`}>
-                  {verdict.ok ? <Check size={15} /> : <RotateCcw size={15} />}
-                  <span>{verdict.ok ? "Correct" : "Not yet"}</span>
-                  <span className="font-normal text-slate-300">· {verdict.message}</span>
-                  {out?.status === "Solved" && <span className="ml-auto text-xs text-emerald-300">Solved +{task.points}</span>}
-                </div>
-              )}
-              {out?.error && <div className="border-b border-rose-500/30 bg-rose-500/10 px-4 py-2.5 font-mono text-[12.5px] text-rose-200">{out.error}</div>}
-              {verdict?.namesDiffer && verdict.ok && <div className="border-b border-white/10 px-4 py-1.5 text-xs text-amber-300">The column names differ from the expected ones. The values match, so it passes.</div>}
-              <div className="flex items-center gap-1 border-b border-white/10 px-2 py-1.5">
-                {tabBtn("yours", "Your output")}
-                {tabBtn("expected", "Expected")}
-                {tabBtn("diff", "Difference")}
-                {out && <span className="ml-auto pr-2 text-xs text-slate-500">{out.ms} ms</span>}
+          <Card className="overflow-hidden">
+            {verdict && (
+              <div className={`flex items-center gap-2 border-b px-4 py-2.5 text-sm font-semibold ${verdict.ok ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300" : "border-rose-500/30 bg-rose-500/10 text-rose-300"}`}>
+                {verdict.ok ? <Check size={15} /> : <RotateCcw size={15} />}
+                <span>{verdict.ok ? "Correct" : "Not yet"}</span>
+                <span className="font-normal text-slate-300">· {verdict.message}</span>
+                {out?.status === "Solved" && <span className="ml-auto text-xs text-emerald-300">Solved +{task.points}</span>}
               </div>
-              {tab === "yours" && <Grid grid={out?.result ?? null} empty={out?.error ? "The query did not run." : busy ? "Running…" : "The query returned no rows."} />}
-              {tab === "expected" && <Grid grid={out?.expected ?? null} empty="The expected output has no rows." />}
-              {tab === "diff" && (
-                <div className="p-4">
-                  {verdict && !verdict.missing.length && !verdict.extra.length ? (
-                    <div className="text-sm text-slate-400">{verdict.ok ? "No difference." : verdict.message}</div>
-                  ) : verdict ? (
-                    <>
-                      <DiffRows title="Rows you are missing" tone="rose" rows={verdict.missing} columns={out?.expected?.columns ?? []} />
-                      <DiffRows title="Rows that should not be there" tone="emerald" rows={verdict.extra} columns={out?.result?.columns ?? []} />
-                    </>
-                  ) : (
-                    <div className="text-sm text-slate-500">Run a query to compare it.</div>
-                  )}
-                </div>
-              )}
-            </Card>
-          )}
+            )}
+            {out?.error && <div className="border-b border-rose-500/30 bg-rose-500/10 px-4 py-2.5 font-mono text-[12.5px] text-rose-200">{out.error}</div>}
+            {verdict?.namesDiffer && verdict.ok && <div className="border-b border-white/10 px-4 py-1.5 text-xs text-amber-300">The column names differ from the expected ones. The values match, so it passes.</div>}
+            <div className="flex items-center gap-1 border-b border-white/10 px-2 py-1.5">
+              {tabBtn("yours", "Your output")}
+              {tabBtn("expected", expected ? `Expected · ${expected.rows.length}${expected.truncated ? "+" : ""} row${expected.rows.length === 1 ? "" : "s"}` : "Expected")}
+              {tabBtn("diff", "Difference")}
+              {out && <span className="ml-auto pr-2 text-xs text-slate-500">{out.ms} ms</span>}
+            </div>
+            {tab === "yours" && <Grid grid={out?.result ?? null} empty={out?.error ? "The query did not run." : busy ? "Running…" : out ? "The query returned no rows." : "Run your query to see its output here."} />}
+            {tab === "expected" && <Grid grid={expected} empty={expectedEmpty} />}
+            {tab === "diff" && (
+              <div className="p-4">
+                {verdict && !verdict.missing.length && !verdict.extra.length ? (
+                  <div className="text-sm text-slate-400">{verdict.ok ? "No difference." : verdict.message}</div>
+                ) : verdict ? (
+                  <>
+                    <DiffRows title="Rows you are missing" tone="rose" rows={verdict.missing} columns={out?.expected?.columns ?? []} />
+                    <DiffRows title="Rows that should not be there" tone="emerald" rows={verdict.extra} columns={out?.result?.columns ?? []} />
+                  </>
+                ) : (
+                  <div className="text-sm text-slate-500">Run a query to compare it.</div>
+                )}
+              </div>
+            )}
+          </Card>
+
+          <ReviewPanel
+            key={cur}
+            session={session.n}
+            q={cur}
+            reviews={reviewsBy[cur] ?? []}
+            onReviews={(q, rs) => setReviewsBy((m) => ({ ...m, [q]: rs }))}
+            flush={() => saveNow()}
+            empty={!sql.trim()}
+            emptyHint="Write a query first: there is nothing to check yet."
+            placeholder="Optional question, e.g. “Is a LEFT JOIN the right choice here?” or “Why is one row missing?”"
+          />
         </section>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { LOCAL_ONLY_MESSAGE, isLocalRequest } from "@/lib/localOnly";
-import { engineStatus, previewTables, runTask, startEngine, taskDb } from "@/lib/mysqlEngine";
+import { capGrid, engineStatus, expectedFor, previewTables, runTask, startEngine, taskDb } from "@/lib/mysqlEngine";
 import { getSessions, sqlSessions, updateRow } from "@/lib/practice";
 import { MAX_SQL_CHARS, recordAttempt } from "@/lib/practiceAnswers";
 
@@ -9,7 +9,7 @@ import { MAX_SQL_CHARS, recordAttempt } from "@/lib/practiceAnswers";
 // GET  /api/practice/mysql  -> { state, detail }: is Docker there, is the container running
 // POST /api/practice/mysql  -> { action, session, q, sql? }
 //        start    create or start the container (returns at once; poll GET until state is "ready")
-//        preview  the tables of a task with their first rows
+//        preview  the tables of a task with their first rows, and the expected output (so it can be read before any run)
 //        run      run your query and compare it with the expected output (the status in the note is not touched)
 //        submit   the same, then record it: correct -> Solved, wrong -> In progress
 //      Every run and submit that reached MySQL is also added to data/practice/answers-<n>.json (lib/practiceAnswers.ts).
@@ -42,7 +42,10 @@ export async function POST(req: NextRequest) {
 
   if (action === "preview") {
     const r = await previewTables(db, task.schema);
-    return "error" in r ? NextResponse.json({ error: r.error }, { status: 200 }) : NextResponse.json(r);
+    if ("error" in r) return NextResponse.json({ error: r.error }, { status: 200 });
+    // the expected rows are the reference query's output: the query itself never leaves the server
+    const exp = await expectedFor(db, task.schema, task.solution);
+    return NextResponse.json({ ...r, expected: "grid" in exp ? capGrid(exp.grid) : null });
   }
 
   const sql = typeof body?.sql === "string" ? body.sql : "";
