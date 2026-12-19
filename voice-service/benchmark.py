@@ -139,6 +139,7 @@ def main() -> int:
             "tts": voice_name,
             "kokoroModel": previous.get("kokoroModel", "kokoro-v1.0.int8.onnx"),
             "piperVoice": previous.get("piperVoice", "en_US-lessac-medium"),
+            **({"sttCpp": previous["sttCpp"]} if previous.get("sttCpp") else {}),  # the GPU engine is set up by hand: keep it
             "benchmark": {"sttRtf": round(took / STT_PHRASE_S, 2), "ttsRtf": round(measured["rtf"], 2)},
             "measuredOn": f"{date.today().isoformat()}, {cpu_name()}, {os.cpu_count()} cores, {THREADS} threads, int8",
             "note": "Written by voice-service/setup.ps1 (benchmark.py) on this PC.",

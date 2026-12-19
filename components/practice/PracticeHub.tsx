@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Boxes, CalendarDays, Code2, Database, Network } from "lucide-react";
+import { ArrowRight, Boxes, CalendarDays, Code2, Database, MessagesSquare, Network } from "lucide-react";
 import { Card } from "@/components/ui";
 import { Ring } from "@/components/Ring";
 import { useProgress } from "@/components/ProgressProvider";
@@ -117,6 +117,18 @@ export function PracticeHub({ sessions, next }: { sessions: Session[]; next: num
         </div>
         <NewSessionButton next={next} />
       </div>
+
+      {/* ---- English: an open conversation, not a session of tasks ---- */}
+      <Link href="/practice/english" className="group mb-6 flex items-center gap-3.5 rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition hover:border-indigo-400/40 hover:bg-white/[0.05]">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-fuchsia-500/15 text-fuchsia-300">
+          <MessagesSquare size={19} aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-bold text-white">English</span>
+          <span className="block text-xs text-slate-400">Talk out loud with a partner who teaches you new words as you go. As often as you like; nothing is scored.</span>
+        </span>
+        <ArrowRight size={16} className="shrink-0 text-slate-500 transition group-hover:text-white" aria-hidden />
+      </Link>
 
       {/* ---- continue + overall ---- */}
       <div className="mb-8 grid gap-4 lg:grid-cols-3">

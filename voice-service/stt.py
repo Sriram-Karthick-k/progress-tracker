@@ -131,6 +131,55 @@ def clean_words(words: list[dict], audio_ms: int) -> list[dict]:
     return collapse_repeats(drop_invented(words, audio_ms))
 
 
+def usable(audio: np.ndarray) -> bool:
+    """False for a clip too short to hold a word and for digital silence: neither is sent to a model."""
+    return len(audio) >= MIN_AUDIO_SEC * 16000 and float(np.sqrt(np.mean(audio * audio))) >= MIN_RMS
+
+
+def prompt_for(hints: Sequence[str]) -> str:
+    """The initial prompt: the disfluent sentence and then the words to expect (see the comment on TOKENS_PER_SEC)."""
+    hint_words = [h.strip() for h in hints if h and h.strip()]
+    return DISFLUENT_PROMPT + (" " + ", ".join(hint_words) + "." if hint_words else "")
+
+
+def phrase_result(segs: Sequence, audio_ms: int, t_offset_ms: int, decode_ms: int) -> PhraseResult | None:
+    """The result for one phrase from the segments the model was sure about (already through filter_segments).
+
+    Every speech engine hands over the same shape: segments with `text`, `avg_logprob`, `no_speech_prob` and `words`
+    (`word`, `start` and `end` in seconds, `probability`). What comes out of here is the same for all of them.
+    """
+    text = " ".join(s.text.strip() for s in segs).strip()
+    heard = []
+    for s in segs:
+        for w in getattr(s, "words", None) or []:
+            token = w.word.strip()
+            if token:
+                heard.append(
+                    {
+                        "raw": w.word,
+                        "w": token,
+                        "s": int(w.start * 1000),
+                        "e": int(w.end * 1000),
+                        "p": round(max(0.0, min(1.0, float(w.probability))), 3),
+                    }
+                )
+    kept = clean_words(heard, audio_ms)
+    if len(kept) < len(heard):
+        text = "".join(w["raw"] for w in kept).strip()  # words were made up past the end of the speech: the text is what was left
+    if not text:
+        return None
+    words = [{"w": w["w"], "s": w["s"] + t_offset_ms, "e": w["e"] + t_offset_ms, "p": w["p"]} for w in kept]
+    if words and sum(w["p"] for w in words) / len(words) < MEAN_WORD_P_MIN:
+        return None
+    return PhraseResult(
+        text=text,
+        words=words,
+        decode_ms=decode_ms,
+        avg_logprob=float(np.mean([s.avg_logprob for s in segs])),
+        no_speech_prob=float(np.mean([s.no_speech_prob for s in segs])),
+    )
+
+
 def cuda_available() -> bool:
     """True when CTranslate2 can see an NVIDIA GPU. AMD and Intel graphics cards are not supported by CTranslate2."""
     try:
@@ -203,10 +252,9 @@ class Transcriber:
         """Text and word timings for one phrase of 16 kHz float32 audio, or None when nothing trustworthy was said."""
         if self._model is None:
             raise RuntimeError("The speech model is not loaded yet.")
-        if len(audio) < MIN_AUDIO_SEC * 16000 or float(np.sqrt(np.mean(audio * audio))) < MIN_RMS:
+        if not usable(audio):
             return None
-        hint_words = [h.strip() for h in hints if h and h.strip()]
-        prompt = DISFLUENT_PROMPT + (" " + ", ".join(hint_words) + "." if hint_words else "")
+        prompt = prompt_for(hints)
         audio_ms = int(len(audio) * 1000 / 16000)
         t0 = time.perf_counter()
         segments, _info = self._model.transcribe(
@@ -222,36 +270,7 @@ class Transcriber:
         )
         segs = filter_segments(list(segments))  # the generator runs the decode here
         decode_ms = int((time.perf_counter() - t0) * 1000)
-        text = " ".join(s.text.strip() for s in segs).strip()
-        heard = []
-        for s in segs:
-            for w in getattr(s, "words", None) or []:
-                token = w.word.strip()
-                if token:
-                    heard.append(
-                        {
-                            "raw": w.word,
-                            "w": token,
-                            "s": int(w.start * 1000),
-                            "e": int(w.end * 1000),
-                            "p": round(max(0.0, min(1.0, float(w.probability))), 3),
-                        }
-                    )
-        kept = clean_words(heard, audio_ms)
-        if len(kept) < len(heard):
-            text = "".join(w["raw"] for w in kept).strip()  # words were made up past the end of the speech: the text is what was left
-        if not text:
-            return None
-        words = [{"w": w["w"], "s": w["s"] + t_offset_ms, "e": w["e"] + t_offset_ms, "p": w["p"]} for w in kept]
-        if words and sum(w["p"] for w in words) / len(words) < MEAN_WORD_P_MIN:
-            return None
-        return PhraseResult(
-            text=text,
-            words=words,
-            decode_ms=decode_ms,
-            avg_logprob=float(np.mean([s.avg_logprob for s in segs])),
-            no_speech_prob=float(np.mean([s.no_speech_prob for s in segs])),
-        )
+        return phrase_result(segs, audio_ms, t_offset_ms, decode_ms)
 
 
 class SerialDecoder:

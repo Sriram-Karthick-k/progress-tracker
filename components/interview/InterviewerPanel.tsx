@@ -20,6 +20,9 @@ const PERSONA_LINE: Record<Persona, string> = { friendly: "Friendly interviewer"
  */
 export function InterviewerPanel({
   persona,
+  name: nameOverride,
+  role,
+  quickLabels,
   live,
   captionsShown,
   revealEmotion,
@@ -48,6 +51,11 @@ export function InterviewerPanel({
   onRetrySpeech,
 }: {
   persona: Persona;
+  /** Another name and a line under it, for a partner who is not one of the three interviewers (English practice). */
+  name?: string;
+  role?: string;
+  /** Other names for Hint, Repeat and "I need a minute". */
+  quickLabels?: { hint?: string; repeat?: string; think?: string };
   live: LiveState;
   captionsShown: boolean;
   /** The setting "reveal emotions" is "live": a small chip guesses how my words sounded. */
@@ -81,7 +89,7 @@ export function InterviewerPanel({
   speechError: string | null;
   onRetrySpeech: () => void;
 }) {
-  const name = INTERVIEWER_NAMES[persona];
+  const name = nameOverride ?? INTERVIEWER_NAMES[persona];
   const said = useSaid(live, progress); // the interviewer's reply so far, word by word with the voice
   const status = live.mode === "thinking" ? "Thinking…" : live.mode === "speaking" ? "Speaking" : live.mode === "listening" ? (live.me.speaking ? "Listening to you" : "Your turn") : "Paused";
 
@@ -93,7 +101,7 @@ export function InterviewerPanel({
       <div className="flex items-center justify-between gap-3">
         <div>
           <h2 className="text-sm font-bold text-white">{name}</h2>
-          <p className="text-[11px] text-slate-500">{PERSONA_LINE[persona]}</p>
+          <p className="text-[11px] text-slate-500">{role ?? PERSONA_LINE[persona]}</p>
         </div>
         <button
           type="button"
@@ -132,7 +140,7 @@ export function InterviewerPanel({
 
       <div className="space-y-4 border-t border-white/10 pt-4">
         <MicControl level={mic.level} muted={mic.muted} status={mic.status} error={mic.error} mode={turnMode} holding={holding} disabled={disabled} onMode={onMode} onToggleMute={onToggleMute} onRetry={onRetryMic} onHold={onHold} />
-        <QuickActions disabled={disabled} hintsUsed={hintsUsed} onHint={onHint} onRepeat={onRepeat} onThink={onThink} onType={onType} openTyping={openTyping} />
+        <QuickActions labels={quickLabels} disabled={disabled} hintsUsed={hintsUsed} onHint={onHint} onRepeat={onRepeat} onThink={onThink} onType={onType} openTyping={openTyping} />
       </div>
 
       <TranscriptDrawer open={drawerOpen} onClose={() => onDrawer(false)} lines={lines} live={{ interviewer: replyInProgress(live) ? said : null, me: live.me.speaking ? live.captions.me : "" }} name={name} />

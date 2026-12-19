@@ -21,7 +21,10 @@ export function QuickActions({
   onThink,
   onType,
   openTyping = 0,
+  labels,
 }: {
+  /** Other names for the three buttons (English practice calls Hint "Word help"). */
+  labels?: Partial<Record<"hint" | "repeat" | "think", string>>;
   /** Raise this number to open the typing box (the room does when the voice engine stops). */
   openTyping?: number;
   disabled: boolean;
@@ -47,19 +50,19 @@ export function QuickActions({
 
   return (
     <div className="flex flex-col gap-2.5">
-      <div role="group" aria-label="Ask the interviewer" className="grid grid-cols-3 overflow-hidden rounded-xl border border-white/10 bg-white/[0.03]">
+      <div role="group" aria-label="Quick actions" className="grid grid-cols-3 overflow-hidden rounded-xl border border-white/10 bg-white/[0.03]">
         {BUTTONS.map(({ id, label, key, Icon }, i) => (
           <button
             key={id}
             type="button"
             disabled={disabled}
             onClick={run[id]}
-            title={key ? `${label} (${key})` : label}
+            title={key ? `${labels?.[id] ?? label} (${key})` : (labels?.[id] ?? label)}
             className={`flex min-w-0 flex-col items-center gap-1 px-2 py-2.5 text-[11px] font-semibold text-slate-300 transition hover:bg-white/[0.07] hover:text-white disabled:opacity-40 ${i > 0 ? "border-l border-white/10" : ""}`}
           >
             <Icon size={16} aria-hidden />
             <span className="truncate">
-              {label}
+              {labels?.[id] ?? label}
               {id === "hint" && hintsUsed > 0 ? ` · ${hintsUsed}` : ""}
             </span>
           </button>

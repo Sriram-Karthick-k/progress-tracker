@@ -7,6 +7,7 @@
 // Every async piece checks the reply id it was started with, so a cut reply can never speak or write again.
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { cleanMark, type WordMark } from "@/lib/englishWords";
 import { initialLive, reduce, type AskEvent, type LiveEffect, type LiveEvent, type LiveState } from "@/lib/interviewLive";
 import type { LoopSettings, TurnMode, Word } from "@/lib/interviewTypes";
 import type { ServerMessage, SttConfig } from "@/lib/interviewVoice";
@@ -37,6 +38,10 @@ export type InterviewerOptions = {
   beforeTurn: () => Promise<boolean>;
   /** The interviewer wrapped up (or time ran out and it said so): the room ends the round. */
   onEndRound: (reason: "done" | "timeout") => void;
+  /** Where the turn and confirm routes are. The interview's own by default; English practice has its own. */
+  base?: string;
+  /** A word the partner taught: called when the sentence that says it begins to play (English practice). */
+  onWord?: (word: WordMark) => void;
 };
 
 function parseEvent(raw: string): { event: string; data: unknown } | null {
@@ -83,6 +88,8 @@ export function useInterviewer(o: InterviewerOptions) {
   const endFor = useRef(-1);
   const abort = useRef<AbortController | null>(null);
   const pendingConfirm = useRef<Promise<void>>(Promise.resolve());
+  /** The words shown while a reply was heard, by the turn that said them: they go to the server with its confirmation. */
+  const heardWords = useRef(new Map<number, WordMark[]>());
   const lastActivity = useRef(-Infinity);
   /** A sentence whose voice could not be made is "said" by the clock: when it began and how long it is shown. */
   const silent = useRef<{ id: number; start: number; ms: number } | null>(null);
@@ -133,13 +140,15 @@ export function useInterviewer(o: InterviewerOptions) {
   function confirm(e: Extract<LiveEffect, { type: "confirm" }>) {
     if (e.turn === null) return;
     const id = replyId.current;
-    const { n, round, onEndRound } = opts.current;
+    const { n, round, onEndRound, base = `/api/interview/${n}` } = opts.current;
     setLines((l) => [...l, { who: "interviewer", text: e.spoken }]);
-    const body = JSON.stringify({ round, turn: e.turn, spoken: e.spoken, t0: Math.round(e.t0), t1: Math.round(e.t1), bargeIn: e.bargeIn });
+    const words = heardWords.current.get(e.turn) ?? [];
+    heardWords.current.delete(e.turn);
+    const body = JSON.stringify({ round, turn: e.turn, spoken: e.spoken, t0: Math.round(e.t0), t1: Math.round(e.t1), bargeIn: e.bargeIn, ...(words.length ? { words } : {}) });
     const post = async () => {
       for (let attempt = 0; attempt < 2; attempt++) {
         try {
-          const res = await fetch(`/api/interview/${n}/turn/confirm`, { method: "POST", headers: { "Content-Type": "application/json" }, body });
+          const res = await fetch(`${base}/turn/confirm`, { method: "POST", headers: { "Content-Type": "application/json" }, body });
           if (res.ok || res.status < 500) return;
         } catch {
           /* try once more */
@@ -171,7 +180,7 @@ export function useInterviewer(o: InterviewerOptions) {
     const changed = await opts.current.beforeTurn().catch(() => false);
     if (stale()) return;
 
-    const { n, round, settings, voice } = opts.current;
+    const { n, round, settings, voice, base = `/api/interview/${n}` } = opts.current;
     const failed = (message: string) => {
       if (stale()) return;
       dispatch({ type: "reply.error", message, at: now() });
@@ -180,7 +189,7 @@ export function useInterviewer(o: InterviewerOptions) {
 
     let res: Response;
     try {
-      res = await fetch(`/api/interview/${n}/turn`, {
+      res = await fetch(`${base}/turn`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ round, me: req.me, event: req.event, workspaceChanged: changed, elapsedSec: Math.round(now() / 1000) }),
@@ -199,9 +208,20 @@ export function useInterviewer(o: InterviewerOptions) {
 
     // sentences are spoken as they arrive, in order; `played` and `play.start` are told to the machine one after the other
     const seq = { count: 0, played: 0, started: new Set<number>(), chain: Promise.resolve() };
+    // a word the partner taught is shown when the sentence that says it begins, and kept (with the reply) once it is heard
+    let turnK: number | null = null;
+    const begun = new Set<number>();
+    const waiting = new Map<number, WordMark[]>();
+    const reveal = (w: WordMark) => {
+      if (turnK !== null) heardWords.current.set(turnK, [...(heardWords.current.get(turnK) ?? []), w]);
+      opts.current.onWord?.(w);
+    };
     const startSentence = (i: number) => {
       if (stale() || seq.played !== i) return;
       dispatch({ type: "play.start", at: now() });
+      begun.add(i);
+      for (const w of waiting.get(i) ?? []) reveal(w);
+      waiting.delete(i);
     };
     const speakSentence = (text: string) => {
       const i = seq.count++;
@@ -253,8 +273,17 @@ export function useInterviewer(o: InterviewerOptions) {
           buffer = buffer.slice(cut + 2);
           if (!ev || stale()) continue;
           const data = ev.data as Record<string, unknown>;
-          if (ev.event === "turn" && typeof data.turn === "number") dispatch({ type: "reply.open", turn: data.turn });
-          else if (ev.event === "sentence" && typeof data.text === "string") {
+          if (ev.event === "turn" && typeof data.turn === "number") {
+            turnK = data.turn;
+            dispatch({ type: "reply.open", turn: data.turn });
+          } else if (ev.event === "word") {
+            const mark = cleanMark(data);
+            const after = typeof data.after === "number" && data.after >= 0 ? data.after : 0;
+            if (mark) {
+              if (begun.has(after)) reveal(mark);
+              else waiting.set(after, [...(waiting.get(after) ?? []), mark]);
+            }
+          } else if (ev.event === "sentence" && typeof data.text === "string") {
             dispatch({ type: "sentence", text: data.text });
             speakSentence(data.text);
           } else if (ev.event === "control" && data.endRound === true) endFor.current = id;

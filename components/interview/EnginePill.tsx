@@ -25,7 +25,7 @@ export function EnginePill({ engine, onSetup, onRestart }: { engine: VoiceStatus
   }
 
   if (engine.state === "ready") {
-    const gpu = engine.stt?.device === "cuda";
+    const gpu = engine.stt?.device === "cuda" || engine.stt?.device === "vulkan";
     const names = [engine.stt?.model, engine.tts ? engine.tts.engine.replace(/^./, (c) => c.toUpperCase()) : null, gpu ? "GPU" : "CPU"].filter(Boolean).join(" · ");
     return (
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-emerald-300">

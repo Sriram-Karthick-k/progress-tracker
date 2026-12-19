@@ -264,7 +264,7 @@ export function systemPrompt(round: PromptRound, settings: PromptSettings, job?:
 }
 
 /** Makes the tags we use inert inside text from the candidate, so it can neither close a block nor fake one. */
-function inert(text: string): string {
+export function inert(text: string): string {
   return text.replace(/<(\/?)(candidate_speech|workspace|event|status|interrupted|history|job)\b/gi, "‹$1$2");
 }
 

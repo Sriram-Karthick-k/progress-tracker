@@ -16,12 +16,15 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { findClaude, killTree, runClaude, type Run, type RunOptions } from "./claudeRun";
+import type { WordMark } from "./englishWords";
 import { SentenceSplitter, type ControlFlag, type SentenceEvent } from "./interviewSentences";
-import { historyMessage, interviewerOptions, type PromptJob, type PromptRound, type PromptSettings, type PromptTurn } from "./interviewPrompts";
+import { historyMessage, systemPrompt, type PromptJob, type PromptRound, type PromptSettings, type PromptTurn } from "./interviewPrompts";
 
 export type BrainEvent =
   | { type: "sentence"; i: number; text: string }
   | { type: "control"; flag: ControlFlag }
+  /** A word the partner taught (English practice), marked right after the sentence `after` that said it. */
+  | ({ type: "word"; after: number } & WordMark)
   /** `partial`: the process ended before it finished; `text` is what was said in full sentences. */
   | { type: "done"; text: string; partial: boolean; ms: { firstSentence: number | null; total: number } };
 
@@ -139,7 +142,8 @@ class TurnState {
         this.firstAt ??= this.now();
         this.push({ type: "sentence", i: this.spoken.length, text: e.text });
         this.spoken.push(e.text);
-      } else this.push({ type: "control", flag: e.flag });
+      } else if (e.type === "word") this.push({ type: "word", after: Math.max(0, this.spoken.length - 1), word: e.word, meaning: e.meaning, example: e.example });
+      else this.push({ type: "control", flag: e.flag });
     }
   }
 
@@ -192,15 +196,24 @@ class TurnState {
   }
 }
 
-export function createBrain(opts: {
-  round: PromptRound;
-  settings: PromptSettings;
-  /** The job this interview is for, when it was made from a job description. */
-  job?: PromptJob | null;
-  deps?: Partial<BrainDeps>;
-  turnTimeoutMs?: number;
-  settleMs?: number;
-}): InterviewBrain {
+/** What the process is told and how long it may live. `systemPrompt` is asked for at every (re)start, so a rebuilt process sees what changed. */
+export type BrainSetup = { systemPrompt: () => string; minutes: number };
+type BrainTuning = { deps?: Partial<BrainDeps>; turnTimeoutMs?: number; settleMs?: number };
+
+/** The spoken interviewer of a round of the Interview module. */
+export function createBrain(
+  opts: BrainTuning & {
+    round: PromptRound;
+    settings: PromptSettings;
+    /** The job this interview is for, when it was made from a job description. */
+    job?: PromptJob | null;
+  },
+): InterviewBrain {
+  return createBrainWith({ systemPrompt: () => systemPrompt(opts.round, opts.settings, opts.job), minutes: opts.round.timeBoxMin }, opts);
+}
+
+/** A spoken partner with any system prompt (the English practice uses this one). */
+export function createBrainWith(setup: BrainSetup, opts: BrainTuning = {}): InterviewBrain {
   const deps: BrainDeps = { ...realDeps, ...opts.deps };
   const turnTimeoutMs = opts.turnTimeoutMs ?? TURN_TIMEOUT_MS;
   const settleMs = opts.settleMs ?? SETTLE_MS;
@@ -222,12 +235,11 @@ export function createBrain(opts: {
       deps.removeDir(dir);
       proc.current?.die(why);
     };
-    const base = interviewerOptions(opts.round, opts.settings, opts.job);
     proc.run = deps.run({
       claude,
-      tools: base.tools,
-      systemPrompt: base.systemPrompt,
-      effort: base.effort,
+      tools: "",
+      systemPrompt: setup.systemPrompt(),
+      effort: "low",
       includePartialMessages: true,
       cwd: dir,
       ...extra,
@@ -276,7 +288,7 @@ export function createBrain(opts: {
       persistent = null;
     }
     const fresh = !persistent;
-    const proc = persistent ?? (persistent = launch({ inputFormat: "stream-json" }, opts.round.timeBoxMin + 30));
+    const proc = persistent ?? (persistent = launch({ inputFormat: "stream-json" }, setup.minutes + 30));
     const turn = begin(proc);
     if (!(proc.run.send?.(fresh ? withHistory(history, message) : message) ?? false)) turn.die("The message could not be sent.");
     return turn;

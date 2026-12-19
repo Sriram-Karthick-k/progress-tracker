@@ -2,7 +2,7 @@
 
 | # | Task | Level | Points | Start date | Start time | Status |
 |---|---|---|---|---|---|---|
-| Q1 | Live bus arrival boards | Easy | 3 | | | Not started |
+| Q1 | Live bus arrival boards | Easy | 3 | | | Failed |
 | Q2 | Prescription refill reminders for a pharmacy chain | Medium | 4 | | | Not started |
 | Q3 | Greenhouse sensor monitoring for farms | Medium | 5 | | | Not started |
 | Q4 | Online auction for rare books | Medium | 6 | | | Not started |

@@ -31,7 +31,7 @@ export const INTERVIEW_ROOT = path.join(process.cwd(), "data", "interviews");
 
 const isLoopNumber = (n: number) => Number.isInteger(n) && n > 0;
 
-function writeJsonAtomic(file: string, data: unknown): void {
+export function writeJsonAtomic(file: string, data: unknown): void {
   const json = JSON.stringify(data, null, 2); // throws before any file is touched if the data cannot be serialised
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const tmp = `${file}.${process.pid}.tmp`;
@@ -48,7 +48,7 @@ function writeJsonAtomic(file: string, data: unknown): void {
   }
 }
 
-function readJson<T>(file: string): T | null {
+export function readJson<T>(file: string): T | null {
   try {
     return JSON.parse(fs.readFileSync(file, "utf8")) as T;
   } catch {

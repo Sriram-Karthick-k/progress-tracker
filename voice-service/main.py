@@ -33,8 +33,9 @@ from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 import protocol as P
+import stt_cpp
 from audio_store import AudioStore
-from stt import SerialDecoder, Transcriber
+from stt import SerialDecoder, Transcriber, cuda_available
 from tts import choose_engine, load_engine_config, to_wav_bytes
 from vad import TurnSegmenter, VadConfig
 
@@ -52,7 +53,12 @@ class Service:
         self.app_port = app_port
         self.audio = AudioStore(data_dir) if data_dir else None
         cfg = load_engine_config()
-        self.stt = Transcriber(model_name=stt_model or cfg.get("stt", "small.en"), models_dir=models_dir)
+        cpu = Transcriber(model_name=stt_model or cfg.get("stt", "small.en"), models_dir=models_dir)
+        # The speech engine: faster-whisper (CUDA on an NVIDIA GPU, else the CPU), or whisper.cpp on a Vulkan GPU (AMD, Intel)
+        # when engine.json sets it up and there is no NVIDIA GPU. A model named on the command line is a test of that model.
+        gpu = None if stt_model or not cfg.get("sttCpp") else stt_cpp.from_config(cfg, cuda=cuda_available())
+        self.stt = gpu or cpu
+        self.stt_cpu = cpu if gpu else None  # what the service falls back to when the GPU engine cannot start
         self.tts = choose_engine(cfg)
         self.benchmark = cfg.get("benchmark")
         self.started = time.time()
@@ -63,7 +69,14 @@ class Service:
     def load_all(self) -> None:
         """Load the models in the background; /v1/health says `loading` until both are ready."""
         try:
-            self.stt.load()
+            try:
+                self.stt.load()
+            except Exception as e:
+                if self.stt_cpu is None:
+                    raise
+                self.stt_cpu.gpu_error = f"The GPU speech engine could not start: {e}"[:200]
+                self.stt = self.stt_cpu  # not a crash: the CPU engine always works
+                self.stt.load()
             self.tts.load()
             self.state = "ready"
         except Exception as e:  # a missing or broken model file: say so in health instead of crashing
@@ -325,7 +338,15 @@ def create_app(
             "status": svc.state,
             "detail": svc.detail,
             "version": P.VERSION,
-            "stt": {"model": svc.stt.model_name, "computeType": svc.stt.compute_type, "device": svc.stt.device, "loaded": svc.stt.loaded, "threads": svc.stt.threads},
+            "stt": {
+                "model": svc.stt.model_name,
+                "computeType": svc.stt.compute_type,
+                "device": svc.stt.device,
+                "loaded": svc.stt.loaded,
+                "threads": svc.stt.threads,
+                "gpu": getattr(svc.stt, "gpu_name", None),  # which card, when the GPU is used
+                "gpuError": svc.stt.gpu_error,  # why it is not, when a GPU engine was tried
+            },
             "tts": {"engine": tts.name, "voice": tts.default_voice, "loaded": tts.loaded},
             "benchmark": svc.benchmark,
             "uptimeSec": int(time.time() - svc.started),
@@ -450,6 +471,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.parent_pid:
         threading.Thread(target=watch_parent, args=(args.parent_pid, server), name="parent-watch", daemon=True).start()
     server.run()
+    getattr(app.state.svc.stt, "close", lambda: None)()  # the GPU engine's server process goes with the service
     return 0
 
 

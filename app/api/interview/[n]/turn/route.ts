@@ -67,7 +67,7 @@ export async function POST(req: NextRequest, { params }: { params: { n: string }
         for await (const ev of brain.ask(message, { signal: abort.signal, history })) {
           if (ev.type === "sentence") send(controller, "sentence", { i: ev.i, text: ev.text });
           else if (ev.type === "control") send(controller, "control", { endRound: true });
-          else send(controller, "done", { turn: nextK, spoken: ev.text, ms: ev.ms });
+          else if (ev.type === "done") send(controller, "done", { turn: nextK, spoken: ev.text, ms: ev.ms });
         }
       } catch (e) {
         const err = e instanceof BrainError ? e : new BrainError("claude_failed", "The interviewer could not answer.", true);

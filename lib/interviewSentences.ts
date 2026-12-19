@@ -7,10 +7,13 @@
 //   for (const piece of stream) for (const ev of s.push(piece)) handle(ev);
 //   for (const ev of s.end()) handle(ev);
 //
-// Events: { type: "sentence", text } and { type: "control", flag: "END_ROUND" }. Pure text in, events out,
+// Events: { type: "sentence", text }, { type: "control", flag: "END_ROUND" } and, in English practice, { type: "word", ... }
+// for a "[[WORD: word | meaning | example]]" marker (lib/englishWords.ts). Pure text in, events out,
 // so it runs the same on the server and in tests. The result does not depend on how the stream was chopped.
 
-export type SentenceEvent = { type: "sentence"; text: string } | { type: "control"; flag: ControlFlag };
+import { MARK_CLOSE, MARK_OPEN, MARK_RAW_MAX, parseWordMark, type WordMark } from "./englishWords";
+
+export type SentenceEvent = { type: "sentence"; text: string } | { type: "control"; flag: ControlFlag } | ({ type: "word" } & WordMark);
 export type ControlFlag = "END_ROUND";
 
 const MARKERS: Record<string, ControlFlag> = { "[[END_ROUND]]": "END_ROUND" };
@@ -24,7 +27,7 @@ const CLOSERS = new Set(["\"", "'", ")", "]", "*", "_", "”", "’"]);
 
 // ---------- stage 1: raw stream -> text, flush points and control markers ----------
 
-type Piece = { t: "text"; s: string } | { t: "flush" } | { t: "control"; flag: ControlFlag };
+type Piece = { t: "text"; s: string } | { t: "flush" } | { t: "control"; flag: ControlFlag } | { t: "word"; mark: WordMark };
 
 /** Length of the longest tail of `s` that could still turn into `target` (so it has to wait for more input). */
 function partialTail(s: string, target: string): number {
@@ -36,6 +39,7 @@ function partialTail(s: string, target: string): number {
 class Filter {
   private buf = "";
   private inFence = false;
+  private inWord = false;
 
   push(chunk: string): Piece[] {
     this.buf += chunk;
@@ -64,9 +68,25 @@ class Filter {
         out.push({ t: "flush" });
         continue;
       }
+      if (this.inWord) {
+        // Inside a word marker: nothing of it is spoken. An unfinished one is dropped, never kept waiting for ever.
+        const close = this.buf.indexOf(MARK_CLOSE);
+        if (close < 0) {
+          if (final || this.buf.length > MARK_RAW_MAX) {
+            this.buf = "";
+            this.inWord = false;
+          }
+          return out;
+        }
+        const mark = parseWordMark(this.buf.slice(0, close));
+        this.buf = this.buf.slice(close + MARK_CLOSE.length);
+        this.inWord = false;
+        if (mark) out.push({ t: "word", mark });
+        continue;
+      }
       // The earliest fence or marker in what is left.
       let at = this.buf.indexOf(FENCE);
-      let hit: { len: number; flag?: ControlFlag } = { len: FENCE.length };
+      let hit: { len: number; flag?: ControlFlag; word?: boolean } = { len: FENCE.length };
       for (const [marker, flag] of Object.entries(MARKERS)) {
         const i = this.buf.indexOf(marker);
         if (i >= 0 && (at < 0 || i < at)) {
@@ -74,9 +94,14 @@ class Filter {
           hit = { len: marker.length, flag };
         }
       }
+      const w = this.buf.indexOf(MARK_OPEN);
+      if (w >= 0 && (at < 0 || w < at)) {
+        at = w;
+        hit = { len: MARK_OPEN.length, word: true };
+      }
       if (at < 0) {
         let keep = 0;
-        if (!final) keep = Math.max(partialTail(this.buf, FENCE), ...Object.keys(MARKERS).map((m) => partialTail(this.buf, m)));
+        if (!final) keep = Math.max(partialTail(this.buf, FENCE), partialTail(this.buf, MARK_OPEN), ...Object.keys(MARKERS).map((m) => partialTail(this.buf, m)));
         text(this.buf.slice(0, this.buf.length - keep));
         this.buf = keep ? this.buf.slice(this.buf.length - keep) : "";
         return out;
@@ -84,7 +109,10 @@ class Filter {
       text(this.buf.slice(0, at));
       this.buf = this.buf.slice(at + hit.len);
       if (hit.flag) out.push({ t: "control", flag: hit.flag });
-      else {
+      else if (hit.word) {
+        out.push({ t: "flush" }); // the sentence before the marker is complete: it goes out first
+        this.inWord = true;
+      } else {
         out.push({ t: "flush" });
         this.inFence = true;
       }
@@ -248,7 +276,10 @@ export class SentenceSplitter {
         this.pending += p.s;
         this.cut(say);
       } else if (p.t === "flush") flush();
-      else {
+      else if (p.t === "word") {
+        flush();
+        out.push({ type: "word", ...p.mark });
+      } else {
         flush();
         out.push({ type: "control", flag: p.flag });
       }

@@ -6,7 +6,7 @@ import type { VoiceStatus } from "@/lib/voiceEngine";
 /** One line about the speech engine: ready (and on what), starting, or what went wrong with a Restart button. */
 export function EngineLine({ engine, onRestart }: { engine: VoiceStatus | null; onRestart: () => void }) {
   if (engine?.state === "ready") {
-    const gpu = engine.stt?.device === "cuda";
+    const gpu = engine.stt?.device === "cuda" || engine.stt?.device === "vulkan";
     return (
       <span className="inline-flex items-center gap-1.5 text-xs text-emerald-300">
         <Check size={14} aria-hidden /> Speech engine ready <span className="text-slate-500">· {gpu ? "GPU" : "CPU"}</span>
