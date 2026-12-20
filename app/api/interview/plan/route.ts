@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { store } from "@/lib/interview";
 import { claudeAsk } from "@/lib/claudeAsk";
+import { renderPrompt } from "@/lib/promptFile";
 import { generatePlan, parseJobInput } from "@/lib/interviewPlan";
 import { fail, guardWrite } from "@/lib/interviewRoute";
 
@@ -11,8 +12,6 @@ import { fail, guardWrite } from "@/lib/interviewRoute";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
-
-const PLANNER = "You are an experienced engineering interviewer who plans interview loops. Follow the user's instructions exactly and reply with the single JSON object they ask for, nothing else.";
 
 export async function POST(req: NextRequest) {
   const blocked = guardWrite(req);
@@ -25,7 +24,7 @@ export async function POST(req: NextRequest) {
 
   const result = await generatePlan(
     { ...input.value, profile: store.readProfile() },
-    { ask: (prompt) => claudeAsk(prompt, { system: PLANNER, effort: "low", maxMinutes: 1.5 }) },
+    { ask: (prompt) => claudeAsk(prompt, { system: renderPrompt("interview/planner", {}), effort: "low", maxMinutes: 1.5 }) },
   ).catch((e: Error) => ({ ok: false as const, error: `The interview could not be planned: ${e.message}` }));
   if (!result.ok) return fail(result.error, 502);
   return NextResponse.json({ plan: result.plan });

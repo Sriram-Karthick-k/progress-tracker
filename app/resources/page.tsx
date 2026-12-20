@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ChevronRight, Layers } from "lucide-react";
 import { RESOURCE_DOMAINS, allTopics, topicProgressId } from "@/lib/learn";
-import { Card, PageHeader } from "@/components/ui";
+import { Card, PageHeader, PAGE } from "@/components/ui";
 import { useProgress } from "@/components/ProgressProvider";
 import { domainIcon } from "@/components/learn/domainIcons";
 
@@ -11,7 +11,7 @@ export default function ResourcesOverview() {
   const { get } = useProgress();
 
   return (
-    <div className="px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+    <div className={PAGE}>
       <PageHeader
         title="Resources"
         subtitle="Free articles, videos, books and docs for every subject. Open a card to see its topics and links."

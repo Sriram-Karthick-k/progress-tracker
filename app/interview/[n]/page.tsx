@@ -1,10 +1,9 @@
-import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { AnalyzingView } from "@/components/interview/report/AnalyzingView";
 import { ReportView } from "@/components/interview/report/ReportView";
 import { WorkSection } from "@/components/interview/report/WorkSection";
-import { Card, PageHeader } from "@/components/ui";
+import { Card, PageHeader, PAGE, BackLink } from "@/components/ui";
 import { PcOnlyNotice } from "@/components/interview/PcOnlyNotice";
 import { publicLoop, store } from "@/lib/interview";
 import { loopNumber } from "@/lib/interviewRoute";
@@ -30,10 +29,8 @@ export default function InterviewPage({ params }: { params: { n: string } }) {
     const pub = publicLoop(loop);
     const worked = pub.rounds.filter((r) => (r.status === "done" || r.status === "break" || r.status === "live") && !roundWork(r).empty);
     return (
-      <div className="max-w-5xl px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
-        <Link href="/interview" className="mb-3 inline-flex min-h-[36px] items-center gap-1.5 text-sm font-medium text-slate-400 hover:text-white">
-          Interview
-        </Link>
+      <div className={PAGE}>
+        <BackLink href="/interview">Interview</BackLink>
         <PageHeader title={`Interview ${n}`} subtitle="Stopped before every round was played, so there is no report." />
         {worked.length ? (
           <div className="space-y-5">

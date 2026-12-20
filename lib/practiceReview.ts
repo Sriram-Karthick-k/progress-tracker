@@ -7,6 +7,7 @@
 // Claude is told to coach, not to hand over the answer, and never to mention that a reference exists.
 
 import { askValidated } from "./claudeAsk";
+import { loadLabels, renderPrompt } from "./promptFile";
 import { workspaceView } from "./interviewScene";
 import type { Validation } from "./interviewValidate";
 import type { Review, ReviewVerdict } from "./practiceAnswers";
@@ -58,80 +59,44 @@ function gridText(g: GridText | null): string {
 
 const fence = (lang: string, body: string) => ["```" + lang, body.trim(), "```"].join("\n");
 
-function mysqlSection(w: MysqlWork): string[] {
-  const out = ["TABLES AND DATA (MySQL 8.4):", fence("sql", w.schema), "", "THEIR QUERY (what is in the editor now):", fence("sql", w.sql), ""];
-  if (!w.run) out.push("The query was not run: MySQL was not running. Judge it by reading it against the data above.", "");
-  else if (w.run.error) out.push("WHEN IT RAN, MySQL (or the app) answered with an error:", w.run.error, "");
+// The words of the prompt are in content/prompts/practice/review.md (and review-parts.md); what is built here is only the parts made from data.
+type Labels = Record<string, string>;
+
+function mysqlSection(w: MysqlWork, L: Labels): string[] {
+  const out = [L.tablesHeading, fence("sql", w.schema), "", L.yourQueryHeading, fence("sql", w.sql), ""];
+  if (!w.run) out.push(L.notRun, "");
+  else if (w.run.error) out.push(L.ranWithError, w.run.error, "");
   else {
-    out.push(`WHEN IT RAN: ${w.run.message}${w.orderMatters ? " (the order of the rows counts for this task)" : ""}`, "Their output:", gridText(w.run.yours), "");
-    if (w.run.missing.length) out.push("Expected rows their query does not return:", gridText({ columns: w.run.expected?.columns ?? [], rows: w.run.missing }), "");
-    if (w.run.extra.length) out.push("Rows their query returns that should not be there:", gridText({ columns: w.run.yours?.columns ?? [], rows: w.run.extra }), "");
+    out.push(`${L.ranHeading} ${w.run.message}${w.orderMatters ? ` ${L.orderCounts}` : ""}`, L.yourOutputHeading, gridText(w.run.yours), "");
+    if (w.run.missing.length) out.push(L.missingRowsHeading, gridText({ columns: w.run.expected?.columns ?? [], rows: w.run.missing }), "");
+    if (w.run.extra.length) out.push(L.extraRowsHeading, gridText({ columns: w.run.yours?.columns ?? [], rows: w.run.extra }), "");
   }
-  out.push("EXPECTED OUTPUT (the candidate can see this in the app):", gridText(w.run?.expected ?? null), "");
-  out.push("REFERENCE QUERY (for you only. It is correct. Never quote it or write one like it unless the candidate's question asks outright to be shown the answer):", fence("sql", w.reference), "");
+  out.push(L.expectedHeading, gridText(w.run?.expected ?? null), "");
+  out.push(L.referenceHeading, fence("sql", w.reference), "");
   return out;
 }
 
-function designSection(kind: "lld" | "hld", w: DesignWork): string[] {
+function designSection(kind: "lld" | "hld", w: DesignWork, L: Labels): string[] {
   const written = workspaceView({ kind: kind === "hld" ? "canvas" : "text", content: kind === "hld" ? w.scene : w.notes, text: kind === "hld" ? w.notes : undefined });
-  return [
-    kind === "hld" ? "WHAT THEY HAVE SO FAR (notes, and the whiteboard described in words, drawn by hand so it may be rough):" : "WHAT THEY HAVE SO FAR (their notes and class sketch, exactly as written):",
-    written.trim() ? written.trim() : "(nothing yet)",
-    "",
-    "WHAT A STRONG ANSWER COVERS (for you only. Use it to see what is missing; never quote it or say that such a list exists):",
-    w.rubric.trim() || "(not written: judge by what a strong engineer would cover for this problem)",
-    "",
-  ];
+  return [kind === "hld" ? L.hldWorkHeading : L.lldWorkHeading, written.trim() ? written.trim() : L.nothingYet, "", L.rubricHeading, w.rubric.trim() || L.rubricMissing, ""];
 }
 
-const RULES: Record<ReviewKind, string[]> = {
-  mysql: [
-    "- Judge the approach and the result, not the style. Run their query in your head against the data above, including the edge cases that data holds (NULLs, ties, duplicates, groups or customers with no rows).",
-    "- A query can give the right rows on this data and still be wrong in general (it relies on the order of rows, an inner join drops rows it should keep, NULLs are handled by luck, a window has no ORDER BY). Name that as an issue and use \"gaps\", not \"on-track\".",
-    "- Coach, do not solve: point at the clause or condition that is wrong and say what it must achieve. Do not write the corrected query.",
-  ],
-  lld: [
-    "- Judge: the entities and who owns which responsibility, the relationships, the interfaces, whether a pattern is used because the requirements need it (not name-dropped), how the design absorbs the changes the problem hints at, and concurrency or error handling where the problem needs it.",
-    "- Check that their class sketch and their text agree with each other, and that nothing the problem asks for is left out.",
-    "- Coach, do not solve: say what is missing or wrong and why it matters. Do not write the whole design for them.",
-  ],
-  hld: [
-    "- Judge: requirements and numbers (users, requests per second, storage), the API, the data model, the main components and how a request flows through them, and how it scales and fails (caching, queues, sharding, replication, consistency, bottlenecks).",
-    "- The whiteboard is described in words from what they drew, so a missing arrow or label may be a drawing gap; judge the design, not the drawing.",
-    "- Coach, do not solve: say what is missing or wrong and why it matters. Do not draw the architecture for them.",
-  ],
-};
-
 export function reviewPrompt(input: ReviewInput, rejected?: string[]): string {
-  const what = input.kind === "mysql" ? "a MySQL query task" : input.kind === "lld" ? "a low-level design problem (classes, interfaces, patterns)" : "a high-level design problem (architecture, data, scale)";
+  const L = loadLabels("practice/review-parts");
   const earlier = input.earlier.slice(-EARLIER_SHOWN);
-  const lines = [
-    `You are a senior backend engineer coaching a developer who is practising for job interviews. They are working on ${what} and ask you to check their approach.`,
-    "",
-    `THE TASK (Practice ${input.session}, ${input.q}, ${input.level || "no level"}): ${input.title}`,
-    input.statement.trim(),
-    "",
-    ...(input.kind === "mysql" && input.mysql ? mysqlSection(input.mysql) : input.design ? designSection(input.kind === "hld" ? "hld" : "lld", input.design) : []),
-    ...(earlier.length ? ["YOU ALREADY TOLD THEM (earlier checks of this task, oldest first):", ...earlier.map((e) => `- ${e.verdict}${e.question ? `, asked "${e.question}"` : ""}: ${e.summary}`), ""] : []),
-    input.question.trim() ? `THEIR QUESTION: ${input.question.trim()}` : "THEIR QUESTION: none, they want a plain check of where they stand.",
-    "",
-    "How to answer:",
-    ...RULES[input.kind],
-    "- Judge only what is written; do not guess what they meant. If there is too little written to judge an approach, say what is there, give \"gaps\" (never \"off-track\": that is for an approach that is wrong, not one that has barely begun) and make the next step what to write first.",
-    "- Praise only what is really right. Never pad. Never mention a reference, a rubric, a key or a hidden list.",
-    "- If their question is a question, answer it first, directly, in the summary.",
-    "",
-    "Verdicts: \"on-track\" is a sound approach where what is left is small; \"gaps\" is the right direction but something important is missing or wrong; \"off-track\" is an approach that will not solve it or misses what is asked.",
-    "",
-    'Answer with one JSON object and nothing else: {"verdict":"on-track|gaps|off-track","summary":"...","good":["..."],"issues":["..."],"next":"..."}',
-    "- summary: 1 to 4 sentences.",
-    "- good: up to 4 short items, only what is really right; an empty list when nothing is yet.",
-    "- issues: up to 6 items, the most important first; each names the exact place and what is wrong or missing. Empty only when the verdict is \"on-track\".",
-    "- next: one concrete next step, in one sentence.",
-    "Plain text inside the strings: backticks around code names are fine, but no markdown headings, bullets or code blocks.",
-  ];
-  if (rejected?.length) lines.push("", "Your previous answer was rejected for these reasons:", ...rejected.slice(0, 6).map((r) => `- ${r}`), "Fix every one of them and answer again with the complete JSON object.");
-  return lines.join("\n");
+  const work = input.kind === "mysql" && input.mysql ? mysqlSection(input.mysql, L) : input.design ? designSection(input.kind === "hld" ? "hld" : "lld", input.design, L) : [];
+  return renderPrompt("practice/review", {
+    kind: input.kind,
+    session: input.session,
+    q: input.q,
+    level: input.level || L.levelNone,
+    title: input.title,
+    statement: input.statement.trim(),
+    work: work.join("\n"),
+    earlier: earlier.length ? [L.earlierHeading, ...earlier.map((e) => `- ${e.verdict}${e.question ? `, asked "${e.question}"` : ""}: ${e.summary}`), ""].join("\n") : "",
+    question: input.question.trim() || L.noQuestion,
+    rejected: rejected?.length ? ["", L.rejectedHeading, ...rejected.slice(0, 6).map((r) => `- ${r}`), L.rejectedFix].join("\n") : "",
+  });
 }
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);

@@ -6,6 +6,7 @@ import { StatusDonut } from "@/components/Charts";
 import { CategoryBlock } from "@/components/CategoryBlock";
 import { useProgress } from "@/components/ProgressProvider";
 import { roundStatuses } from "@/lib/progress";
+import { PAGE } from "@/components/ui";
 
 export function RoundView({ roundKey }: { roundKey: string }) {
   const { get } = useProgress();
@@ -33,7 +34,7 @@ export function RoundView({ roundKey }: { roundKey: string }) {
   const donutData = STATUSES.map((s) => ({ name: STATUS_META[s].label, value: counts[s], color: STATUS_META[s].color }));
 
   return (
-    <div className="px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+    <div className={PAGE}>
       <div className="mb-7 flex flex-wrap items-center gap-6">
         <StatusDonut data={donutData} centerLabel={`${pct}%`} centerSub="Complete" />
         <div className="min-w-0">

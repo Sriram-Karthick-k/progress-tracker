@@ -1,15 +1,15 @@
-// Server-only: one question to the user's own `claude`, with no tools, and the checking of its answer. Shared by the
+// Server-only: one question to the user's own `claude`, with no tools, and the checking of its answer. Its default system prompt is
+// content/prompts/shared/ask.md. Shared by the
 // analysis jobs (lib/interviewAnalyze.ts) and the design-question writer (lib/interviewDesign.ts).
 
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { findClaude, killTree, runClaude, textOf } from "./claudeRun";
+import { renderPrompt } from "./promptFile";
 import type { Validation } from "./interviewValidate";
 
 export type AskOptions = { system?: string; effort?: "low" | "medium"; maxMinutes?: number; /** Aborting stops the run and rejects with "Stopped." */ signal?: AbortSignal };
-
-const SYSTEM = "You are a careful assistant. Follow the user's instructions exactly and reply with the single JSON object they ask for, nothing else.";
 
 /** One run of the user's own `claude` with no tools. The prompt goes in through stdin: it can be longer than a command line may be. */
 export function claudeAsk(prompt: string, opts: AskOptions = {}): Promise<string> {
@@ -30,7 +30,7 @@ export function claudeAsk(prompt: string, opts: AskOptions = {}): Promise<string
       claude,
       inputFormat: "stream-json",
       tools: "",
-      systemPrompt: opts.system ?? SYSTEM,
+      systemPrompt: opts.system ?? renderPrompt("shared/ask", {}),
       effort: opts.effort ?? "medium",
       cwd,
       maxMinutes: opts.maxMinutes ?? 6,

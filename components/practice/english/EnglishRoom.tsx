@@ -5,9 +5,8 @@
 // that nothing is timed or scored, and that each word Sam teaches is shown here the moment Sam says it.
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Check, Keyboard, Loader2, Mic, Pause, Play, RotateCw, Square, WifiOff, X } from "lucide-react";
+import { Check, Keyboard, Loader2, Mic, Pause, Play, RotateCw, Square, WifiOff, X } from "lucide-react";
 import { InterviewerPanel } from "@/components/interview/InterviewerPanel";
 import { EngineLine } from "@/components/interview/EngineLine";
 import { PcOnlyNotice } from "@/components/interview/PcOnlyNotice";
@@ -21,6 +20,7 @@ import { sameWord } from "@/lib/englishWords";
 import type { LoopSettings } from "@/lib/interviewTypes";
 import { clockText, type ShownWord } from "./shared";
 import { WordsPanel } from "./WordsPanel";
+import { BackLink } from "@/components/ui";
 
 type Phase = "ready" | "live" | "paused" | "ending";
 const NO_LIMIT_MIN = 24 * 60;
@@ -227,9 +227,9 @@ function Room({ session, settings, hints }: Props) {
     <div className="flex min-h-[calc(100dvh-3.5rem)] flex-col gap-3 px-3 py-3 sm:px-4 lg:h-screen lg:min-h-0">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-4">
-          <Link href="/practice/english" aria-label="Back to English practice" className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 text-slate-300 transition hover:bg-white/[0.06] hover:text-white">
-            <ArrowLeft size={16} />
-          </Link>
+          <BackLink href="/practice/english" flush>
+            English practice
+          </BackLink>
           <div className="min-w-0">
             <h1 className="truncate text-sm font-bold text-white">English practice</h1>
             <p className="truncate text-[11px] text-slate-500">

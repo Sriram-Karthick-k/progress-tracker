@@ -1,20 +1,30 @@
 import { NextRequest, NextResponse } from "next/server";
 import { findClaude, jobView, startJob, stopJob, type JobTrack } from "@/lib/claudeJob";
 import { LOCAL_ONLY_MESSAGE, isLocalRequest } from "@/lib/localOnly";
+import { loadPrompt } from "@/lib/promptFile";
 import type { Ceiling } from "@/lib/practiceParse";
 
 // Creating a practice session by running the user's `claude` CLI (lib/claudeJob.ts).
 //
-// GET     -> { available, job }  is the CLI there, and the current or last job
+// GET     -> { available, job, chatPrompt }  is the CLI there, the current or last job, and the prompt in content/prompts/practice/chat.md (the words to paste into Claude Code; the page fills it in)
 // POST    -> { track: "dsa" | "mysql" | "lld" | "hld", count, timeBoxMinutes?, difficulty?: "easy" | "medium" | "hard" }  starts a job (one at a time)
 // DELETE  -> stops the running job
 
 export const dynamic = "force-dynamic";
 const EDITABLE = process.env.NEXT_PUBLIC_NOTES_READONLY !== "1";
 
+/** The paste-into-Claude-Code prompt as a text file you can edit, or null when the file is missing. */
+function chatPrompt(): string | null {
+  try {
+    return loadPrompt("practice/chat");
+  } catch {
+    return null;
+  }
+}
+
 export async function GET(req: NextRequest) {
-  if (!isLocalRequest(req)) return NextResponse.json({ available: false, job: null, reason: LOCAL_ONLY_MESSAGE });
-  return NextResponse.json({ available: EDITABLE && !!findClaude(), job: jobView() });
+  if (!isLocalRequest(req)) return NextResponse.json({ available: false, job: null, reason: LOCAL_ONLY_MESSAGE, chatPrompt: chatPrompt() });
+  return NextResponse.json({ available: EDITABLE && !!findClaude(), job: jobView(), chatPrompt: chatPrompt() });
 }
 
 export async function POST(req: NextRequest) {

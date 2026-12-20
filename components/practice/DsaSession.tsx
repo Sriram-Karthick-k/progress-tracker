@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, ExternalLink, Flag, RotateCcw, SkipForward, Trophy, X } from "lucide-react";
-import { Card } from "@/components/ui";
+import { Card, PAGE } from "@/components/ui";
 import { useProgress } from "@/components/ProgressProvider";
 import { isLongBox, type DsaProblem, type DsaSession as DsaSessionData, type PracticeStatus } from "@/lib/practiceParse";
 import { DeadlinePanel } from "./DeadlinePanel";
@@ -115,7 +115,7 @@ export function DsaSession({ session, prev, next }: { session: DsaSessionData; p
   }
 
   return (
-    <div className="px-4 py-5 sm:px-6 lg:px-10 lg:py-8">
+    <div className={PAGE}>
       <SessionHeader session={session} kindLabel="DSA" accent="text-indigo-400" prev={prev} next={next} />
 
       {error && <div className="mb-4 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-sm text-rose-200">{error}</div>}

@@ -10,7 +10,7 @@ import {
 import { PROBLEMS } from "@/lib/seed-data";
 import { RESOURCE_DOMAINS, allTopics, topicProgressId } from "@/lib/learn";
 import { weightedPct, statusCounts, STATUS_META, STATUSES, DIFF_COLOR } from "@/lib/status";
-import { Card, SectionTitle, PageHeader } from "@/components/ui";
+import { Card, SectionTitle, PageHeader, PAGE } from "@/components/ui";
 import { ProgressBar } from "@/components/ProgressBar";
 import { CountUp } from "@/components/CountUp";
 import { StatusDonut } from "@/components/Charts";
@@ -138,7 +138,7 @@ export function DashboardClient({ notes }: { notes: NoteListing[] }) {
   }
 
   return (
-    <div className="px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+    <div className={PAGE}>
       <PageHeader
         title="Dashboard"
         subtitle="Your progress across problems, topics, and interview prep."

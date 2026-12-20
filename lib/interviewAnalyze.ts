@@ -13,6 +13,7 @@ import { MODEL } from "./claudeRun";
 import { askValidated, claudeAsk, extractJson } from "./claudeAsk";
 import { store as realStore, type Store } from "./interview";
 import { deliveryMetrics } from "./interviewMetrics";
+import { renderPrompt } from "./promptFile";
 import { affectCandidates, affectPrompt, loopSummaryPrompt, rubricPrompt } from "./interviewPrompts";
 import { buildLoopReport, loopDelivery, overallScore } from "./interviewReport";
 import { completeRound, finishLoop } from "./interviewState";
@@ -174,9 +175,7 @@ export function analysisStatus(n: number): AnalysisStatus {
   return registry.get(n)?.status ?? { status: "idle", step: null, error: null };
 }
 
-const ANALYST = "You are a careful interview analyst. Follow the user's instructions exactly and reply with the single JSON object they ask for, nothing else.";
-
-export const realDeps = (): AnalyzeDeps => ({ ask: (prompt) => claudeAsk(prompt, { system: ANALYST }), store: realStore, now: () => new Date().toISOString(), writeNote: (l) => writeReportNote(l), model: MODEL });
+export const realDeps = (): AnalyzeDeps => ({ ask: (prompt) => claudeAsk(prompt, { system: renderPrompt("interview/analyst", {}) }), store: realStore, now: () => new Date().toISOString(), writeNote: (l) => writeReportNote(l), model: MODEL });
 
 /** Queues a job and returns at once; poll `analysisStatus`. */
 export function startAnalysis(n: number, target: number | null | "waiting" | undefined, deps: AnalyzeDeps = realDeps()): AnalysisStatus {

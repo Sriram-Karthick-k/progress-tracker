@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { ROADMAPS, roadmapProgressIds, stepProgressIds } from "@/lib/roadmap";
 import { weightedPct } from "@/lib/status";
-import { Card, PageHeader } from "@/components/ui";
+import { Card, PageHeader, PAGE } from "@/components/ui";
 import { useProgress } from "@/components/ProgressProvider";
 import { CountUp } from "@/components/CountUp";
 import { domainIcon } from "@/components/learn/domainIcons";
@@ -13,7 +13,7 @@ export default function RoadmapOverview() {
   const { get } = useProgress();
 
   return (
-    <div className="px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+    <div className={PAGE}>
       <PageHeader
         title="Roadmaps"
         subtitle="A guided, ordered path to master each track — follow it top to bottom and watch your progress fill in."

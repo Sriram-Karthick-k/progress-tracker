@@ -44,12 +44,16 @@ export function LessonVideo({ lesson, timeline }: LessonVideoProps) {
       {where.kind === "intro" && <IntroCard lesson={lesson} frame={frame} introFrames={timeline.introFrames} />}
       {where.kind === "outro" && <OutroCard lesson={lesson} local={where.local} outroFrames={timeline.outroFrames} />}
 
-      {timeline.steps.map((s) =>
-        s.url ? (
-          <Sequence key={s.index} from={s.audioFrom} durationInFrames={s.audioFrames + 2} premountFor={45} style={{ pointerEvents: "none" }}>
-            <Html5Audio src={s.url} />
-          </Sequence>
-        ) : null,
+      {timeline.master ? (
+        <Html5Audio src={timeline.master} />
+      ) : (
+        timeline.steps.map((s) =>
+          s.url ? (
+            <Sequence key={s.index} from={s.audioFrom} durationInFrames={s.audioFrames + 2} premountFor={45} style={{ pointerEvents: "none" }}>
+              <Html5Audio src={s.url} />
+            </Sequence>
+          ) : null,
+        )
       )}
     </AbsoluteFill>
   );

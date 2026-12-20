@@ -8,9 +8,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, BookOpenText, Loader2, MessagesSquare, Play } from "lucide-react";
+import { ArrowRight, BookOpenText, Loader2, MessagesSquare, Play } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
-import { Card, PageHeader, SectionTitle } from "@/components/ui";
+import { Card, PageHeader, SectionTitle, PAGE, BackLink } from "@/components/ui";
 import { EngineLine } from "@/components/interview/EngineLine";
 import { useMediaQuery } from "@/components/interview/hooks/useMediaQuery";
 import { useVoiceEngine } from "@/components/interview/hooks/useVoiceEngine";
@@ -50,10 +50,8 @@ export function EnglishHome({ sessions, words }: { sessions: EnglishSummary[]; w
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
-      <Link href="/practice" className="mb-3 inline-flex min-h-[36px] items-center gap-1.5 text-sm font-medium text-slate-400 hover:text-white">
-        <ArrowLeft size={15} aria-hidden /> Practice
-      </Link>
+    <div className={PAGE}>
+      <BackLink href="/practice">Practice</BackLink>
       <PageHeader title="English" subtitle="Talk out loud with Sam, who gives you the words as you go and says what they mean. It is not a test: nothing is scored, and nobody is judging how you speak." />
 
       <div className="space-y-6">

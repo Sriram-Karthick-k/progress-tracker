@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronLeft, GitBranch } from "lucide-react";
+import { GitBranch } from "lucide-react";
 import { resourceDomainByKey } from "@/lib/learn";
 import { ResourceDomainView } from "@/components/learn/ResourceList";
 import { domainIcon } from "@/components/learn/domainIcons";
+import { PAGE, BackLink } from "@/components/ui";
 
 export function DomainView({ domainKey }: { domainKey: string }) {
   const domain = resourceDomainByKey(domainKey);
@@ -16,10 +17,8 @@ export function DomainView({ domainKey }: { domainKey: string }) {
   const Icon = domainIcon(domain.icon);
 
   return (
-    <div className="px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
-      <Link href="/resources" className="mb-4 inline-flex items-center gap-1 text-sm text-slate-500 transition hover:text-slate-200">
-        <ChevronLeft size={15} /> All resources
-      </Link>
+    <div className={PAGE}>
+      <BackLink href="/resources">All resources</BackLink>
 
       <div className="mb-7 flex flex-wrap items-center gap-6">
         <div className="min-w-0 flex-1">

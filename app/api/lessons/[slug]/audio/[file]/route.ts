@@ -20,7 +20,13 @@ export async function GET(req: NextRequest, { params }: { params: { slug: string
     const end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
     start = Math.max(0, start);
     if (start > end || start >= size) return new NextResponse(null, { status: 416, headers: { "Content-Range": `bytes */${size}` } });
-    const body = fs.readFileSync(file).subarray(start, end + 1);
+    const body = Buffer.alloc(end - start + 1);
+    const fd = fs.openSync(file, "r");
+    try {
+      fs.readSync(fd, body, 0, body.length, start);
+    } finally {
+      fs.closeSync(fd);
+    }
     return new NextResponse(new Uint8Array(body), { status: 206, headers: { ...headers, "Content-Range": `bytes ${start}-${end}/${size}`, "Content-Length": String(body.length) } });
   }
   return new NextResponse(new Uint8Array(fs.readFileSync(file)), { headers: { ...headers, "Content-Length": String(size) } });

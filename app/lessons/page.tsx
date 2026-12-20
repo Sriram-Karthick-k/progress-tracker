@@ -1,13 +1,13 @@
 import { notFound } from "next/navigation";
 import { Clapperboard, Folder } from "lucide-react";
-import { PageHeader } from "@/components/ui";
+import { PageHeader, PAGE } from "@/components/ui";
 import { EmptyState } from "@/components/EmptyState";
 import { GenerateLesson } from "@/components/lesson/GenerateLesson";
 import { FolderTile, LessonCard } from "@/components/lesson/LessonCard";
-import { LessonCrumbs } from "@/components/lesson/LessonCrumbs";
+import { LessonBack } from "@/components/lesson/LessonCrumbs";
 import { NewFolder } from "@/components/lesson/NewFolder";
 import { folderView, matchFolder, readTree } from "@/lib/lessons";
-import { folderLabel } from "@/lib/lessonPath";
+import { folderLabel, parentOf } from "@/lib/lessonPath";
 
 export const dynamic = "force-dynamic"; // a lesson or folder added or changed shows up on the next visit
 
@@ -32,8 +32,8 @@ export default function LessonsPage({ searchParams }: { searchParams: { folder?:
   const total = tree.lessons.filter((l) => l.folder === folder || l.folder.startsWith(`${folder}/`)).length;
 
   return (
-    <div className="px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
-      {folder && <LessonCrumbs folder={folder} here />}
+    <div className={PAGE}>
+      {folder && <LessonBack to={parentOf(folder)} />}
 
       <PageHeader
         title={folderLabel(folder)}

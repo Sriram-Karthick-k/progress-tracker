@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { claudeAsk } from "@/lib/claudeAsk";
+import { renderPrompt } from "@/lib/promptFile";
 import { findClaude } from "@/lib/claudeRun";
 import { LOCAL_ONLY_MESSAGE, isLocalRequest } from "@/lib/localOnly";
 import { runTask, taskDb } from "@/lib/mysqlEngine";
@@ -65,7 +66,7 @@ export async function POST(req: NextRequest) {
       input = { ...base, kind: session.kind, design: { notes: draft, scene, rubric: t.rubric } };
     }
 
-    const res = await reviewApproach(input, { ask: (prompt) => claudeAsk(prompt, { effort: "medium", maxMinutes: 5, system: "You are a careful, honest senior engineer. Follow the user's instructions exactly and reply with the single JSON object they ask for, nothing else." }) });
+    const res = await reviewApproach(input, { ask: (prompt) => claudeAsk(prompt, { effort: "medium", maxMinutes: 5, system: renderPrompt("practice/review-system", {}) }) });
     if (!res.ok) return NextResponse.json({ error: `Claude could not give a usable answer: ${res.errors[0] ?? "no answer"}. Try again.` }, { status: 502 });
     const { at: _at, ...review } = res.value;
     void _at;

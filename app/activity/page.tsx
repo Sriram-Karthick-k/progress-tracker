@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { History, Search, SearchX, CheckCircle2, Star, Flag, RefreshCw } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
-import { Card, PageHeader } from "@/components/ui";
+import { Card, PageHeader, PAGE } from "@/components/ui";
 import { useProgress } from "@/components/ProgressProvider";
 import { getFeed, groupByDay, FeedEntry } from "@/lib/activityFeed";
 import type { ActivityEvent } from "@/lib/progress";
@@ -66,7 +66,7 @@ export default function ActivityPage() {
     "rounded-xl border border-white/10 bg-slate-900/70 px-3 py-2 text-sm text-slate-200 outline-none transition hover:border-white/20 focus:border-indigo-500";
 
   return (
-    <div className="px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+    <div className={PAGE}>
       <PageHeader
         title="Activity Log"
         subtitle="Every status change, confidence update, and revisit flag you've made — newest first."

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Check, Monitor, Play, RotateCcw, Sparkles } from "lucide-react";
-import { Card, PageHeader, SectionTitle } from "@/components/ui";
+import { Card, PageHeader, SectionTitle, PAGE } from "@/components/ui";
 import { Ring } from "@/components/Ring";
 import { ProgressBar } from "@/components/ProgressBar";
 import { CountUp } from "@/components/CountUp";
@@ -105,7 +105,7 @@ export function AppearanceClient() {
   const pick = (p: ThemePref) => setPref(p);
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+    <div className={PAGE}>
       <PageHeader
         title="Appearance"
         subtitle="Make the app yours. Changes apply the moment you pick them and stay on this device."

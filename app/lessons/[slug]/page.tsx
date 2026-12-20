@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
 import { AlertTriangle } from "lucide-react";
-import { Card } from "@/components/ui";
+import { Card, PAGE } from "@/components/ui";
 import { DeleteButton } from "@/components/lesson/DeleteButton";
-import { LessonCrumbs, folderHref } from "@/components/lesson/LessonCrumbs";
+import { LessonBack, folderHref } from "@/components/lesson/LessonCrumbs";
 import { LessonView } from "@/components/lesson/LessonView";
 import { getLesson } from "@/lib/lessons";
 
@@ -15,10 +15,10 @@ export default function LessonPage({ params }: { params: { slug: string } }) {
   const { lesson, errors } = entry;
 
   return (
-    <div className="px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
-      <LessonCrumbs folder={entry.folder} />
+    <div className={PAGE}>
+      <LessonBack to={entry.folder} />
       {lesson ? (
-        <div className="mx-auto max-w-4xl">
+        <div>
           <div className="mb-5">
             <div className="flex items-start justify-between gap-3">
               <h1 className="min-w-0 text-2xl font-bold tracking-tight text-white">{lesson.title}</h1>
@@ -35,9 +35,13 @@ export default function LessonPage({ params }: { params: { slug: string } }) {
               </div>
             )}
           </div>
-          <LessonView slug={params.slug} lesson={lesson} />
-          {lesson.recap && (
-            <Card className="mt-5 p-5">
+          {/* wide screens: the video, and the summary beside it; the video is never taller than the screen, so its controls stay in view */}
+          <div className="2xl:grid 2xl:grid-cols-[minmax(0,1fr)_22rem] 2xl:items-start 2xl:gap-6">
+            <div style={{ maxWidth: "calc((100dvh - 14rem) * 16 / 9)", minWidth: "min(100%, 20rem)" }}>
+              <LessonView slug={params.slug} lesson={lesson} />
+            </div>
+            {lesson.recap && (
+            <Card className="mt-5 p-5 2xl:sticky 2xl:top-6 2xl:mt-0">
               <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Summary</h2>
               <ul className="mt-3 space-y-2.5 text-[15px] leading-relaxed text-slate-200">
                 {lesson.recap.map((point, i) => (
@@ -48,7 +52,8 @@ export default function LessonPage({ params }: { params: { slug: string } }) {
                 ))}
               </ul>
             </Card>
-          )}
+            )}
+          </div>
         </div>
       ) : (
         <Card className="border-rose-400/30 p-5">

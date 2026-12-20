@@ -1,23 +1,29 @@
 #!/usr/bin/env node
 // Helper for whoever creates a practice session (an LLM, following content/notes/practice/overview.md).
-// It supplies FACTS and CHECKS; the choice of problems and tasks stays with the LLM.
+// It supplies FACTS, a random DRAW and CHECKS. What a session is about is decided by the draw (lib/practiceDraw.ts), not by the LLM:
+// left to itself an LLM keeps picking the same patterns, the same SQL ideas and the same customers-and-orders tables.
 //
-//   node scripts/practice-tools.mjs pool [--per-pattern 3] [--patterns "Stack,Trie"] [--seed 7]
-//       DSA: what you have not solved, per pattern, what past sessions used. Also the next session number
-//       and the tasks of past MySQL sessions (so a new one does not repeat them)
+//   node scripts/practice-tools.mjs pool --kind dsa|mysql|lld|hld --count <N> [--difficulty easy|medium] [--patterns "graph,dp"] [--seed 7] [--revisit]
+//       The facts (next session number, what past sessions used, how often each pattern came up) and THE DRAW: for every row
+//       its level and what it is about. DSA: a pattern, a real LeetCode problem of it (from the app's list, or from LeetCode's
+//       whole list for patterns the app's list has run dry on) and alternates; MySQL: a kind of query and a setting;
+//       LLD / HLD: a setting. Leaning on whatever was used least, never a solved, premium or already used problem.
+//       The draw is saved (data/practice-draws.json) and `check` holds the session to it. Run it once.
 //   node scripts/practice-tools.mjs show <slug|number>
 //       a LeetCode problem's level, tags and statement, so you can judge it before picking it
 //   node scripts/practice-tools.mjs solved <numbers...>   |   export
 //       have I solved it? / everything the app knows about the user, as one block to paste into a chat
-//   node scripts/practice-tools.mjs check <practice number> [--time-box <minutes>] [--difficulty easy|medium]
+//   node scripts/practice-tools.mjs check <practice number> [--time-box <minutes>] [--difficulty easy|medium] [--require-draw]
 //       (--time-box: the user chose the time box, e.g. 10080 for a week; the Time box line must say exactly that)
 //       (--difficulty: the user chose a ceiling; no row may be harder: easy = Easy only, medium = up to Medium)
+//       (--require-draw: the session must be built from a draw made by `pool` in the last 6 hours; the app always passes it)
 //       validates content/notes/practice/practice-<N>.md. DSA: every problem against LeetCode.
 //       MySQL: every task is run on the MySQL container (needs Docker; it is started if it is not running)
 //       LLD / HLD: the statements, the hidden rubrics, and that no problem repeats one of a past session
 //
 // Plain Node, no dependencies. DSA needs internet for `show`, `solved`, `export` and `check` (LeetCode's public data).
 
+import { randomInt } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -30,6 +36,8 @@ const PRACTICE_DIR = process.env.PRACTICE_NOTES_DIR || path.join(ROOT, "content"
 const imp = (rel) => import(pathToFileURL(path.join(ROOT, rel)).href);
 const { PROBLEMS, PATTERN_ORDER } = await imp("lib/problems.ts");
 const { parseSession, formatTimeBox, SESSION_MAX, MINUTES_PER_ITEM } = await imp("lib/practiceParse.ts");
+const { fillPrompt } = await imp("lib/promptTemplate.ts");
+const { makeRng, unmatchedRows, patternOf, buildCandidates, drawDsa, drawSql, drawDesign, domainUsage, describeDraw, conceptsOf, primaryConcept, normalizeSql, SQL_CONCEPTS, conceptById } = await imp("lib/practiceDraw.ts");
 
 /* ------------------------------- shared helpers ------------------------------- */
 
@@ -62,10 +70,77 @@ const flag = (name, dflt) => {
   return i >= 0 && args[i + 1] ? args[i + 1] : dflt;
 };
 
-function rng(seed) {
-  let s = seed >>> 0 || 1;
-  return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+const has = (name) => args.includes("--" + name);
+
+/* ------------------------- the draw and LeetCode's problem list ------------------------- */
+
+// Local, git-ignored (data/). The env variables let the tests use their own files, so they never touch yours.
+const DRAW_FILE = process.env.PRACTICE_DRAW_FILE || path.join(ROOT, "data", "practice-draws.json");
+const CATALOGUE_FILE = process.env.PRACTICE_CATALOGUE_FILE || path.join(ROOT, "data", "leetcode-catalogue.json");
+const CATALOGUE_DAYS = 14;
+const DRAW_FRESH_MS = 6 * 3600_000; // a session is held to the draw of its number only while the draw is this new
+
+function loadDraws() {
+  try {
+    const j = JSON.parse(fs.readFileSync(DRAW_FILE, "utf8"));
+    return Array.isArray(j) ? j : [];
+  } catch {
+    return [];
+  }
 }
+
+function saveDraw(draw) {
+  const all = [...loadDraws().filter((d) => d.n !== draw.n), draw].sort((a, b) => a.at.localeCompare(b.at)).slice(-40);
+  fs.mkdirSync(path.dirname(DRAW_FILE), { recursive: true });
+  fs.writeFileSync(DRAW_FILE, JSON.stringify(all));
+}
+
+/** The draw a session of this number is held to, or why there is none. */
+function drawFor(n, kind) {
+  const d = loadDraws().find((x) => x.n === n);
+  if (!d) return { draw: null, why: "no draw was made for this number" };
+  if (d.kind !== kind) return { draw: null, why: `the saved draw for ${n} is a ${d.kind.toUpperCase()} one` };
+  if (Date.now() - Date.parse(d.at) > DRAW_FRESH_MS) return { draw: null, why: "the saved draw for this number is more than 6 hours old" };
+  return { draw: d };
+}
+
+const LIST_QUERY = `query($limit: Int, $skip: Int) { questionList(categorySlug: "", limit: $limit, skip: $skip, filters: {}) {
+  totalNum data { questionFrontendId titleSlug title difficulty isPaidOnly likes topicTags { slug } } } }`;
+
+function readCatalogueFile() {
+  try {
+    const j = JSON.parse(fs.readFileSync(CATALOGUE_FILE, "utf8"));
+    return Array.isArray(j.problems) ? j : null;
+  } catch {
+    return null;
+  }
+}
+
+/** LeetCode's whole public problem list (id, slug, level, premium, likes, topic tags), kept for two weeks. Null when it cannot be had at all. */
+async function loadCatalogue() {
+  const cached = readCatalogueFile();
+  if (cached && Date.now() - cached.at < CATALOGUE_DAYS * 86400_000) return cached.problems;
+  try {
+    console.log("Reading LeetCode's problem list (about half a minute, only once every two weeks) ...");
+    const all = [];
+    for (let skip = 0; ; skip += 100) {
+      const page = (await gql(LIST_QUERY, { limit: 100, skip })).data?.questionList;
+      if (!page?.data) throw new Error("LeetCode sent no list");
+      for (const q of page.data) all.push({ id: Number(q.questionFrontendId), slug: q.titleSlug, title: q.title, level: q.difficulty, paid: !!q.isPaidOnly, likes: q.likes ?? 0, tags: (q.topicTags ?? []).map((t) => t.slug) });
+      if (skip + 100 >= page.totalNum) break;
+      await sleep(250);
+    }
+    fs.mkdirSync(path.dirname(CATALOGUE_FILE), { recursive: true });
+    fs.writeFileSync(CATALOGUE_FILE, JSON.stringify({ at: Date.now(), problems: all }));
+    return all;
+  } catch (e) {
+    console.log(`(could not read LeetCode's problem list: ${e.message}; ${cached ? "using the older saved copy" : "drawing from the app's own list only, so premium problems are not filtered out: check each with `show`"})`);
+    return cached?.problems ?? null;
+  }
+}
+
+/** A problem number's slug from the saved list: no network. */
+const catalogueSlug = (num) => readCatalogueFile()?.problems.find((q) => q.id === num)?.slug ?? null;
 
 async function gql(query, variables) {
   const res = await fetch("https://leetcode.com/graphql", {
@@ -96,11 +171,13 @@ async function slugFor(arg) {
   if (!/^\d+$/.test(arg)) return arg.replace(/^https?:\/\/leetcode\.com\/problems\//, "").replace(/\/.*$/, "");
   const known = PROBLEMS.find((p) => String(p.lcNumber) === arg);
   if (known) return known.url.split("/problems/")[1].split("/")[0];
+  const saved = catalogueSlug(Number(arg)); // a problem the draw took from LeetCode's own list
+  if (saved) return saved;
   const j = await gql(
     `query($k: String!) { problemsetQuestionList: questionList(categorySlug: "", limit: 10, skip: 0, filters: { searchKeywords: $k }) { data { frontendQuestionId: questionFrontendId titleSlug } } }`,
     { k: arg }
   );
-  return j.data?.itemsetQuestionList?.data?.find((q) => q.frontendQuestionId === arg)?.titleSlug ?? null;
+  return j.data?.problemsetQuestionList?.data?.find((q) => q.frontendQuestionId === arg)?.titleSlug ?? null;
 }
 
 const decode = (s) =>
@@ -126,64 +203,98 @@ const LEVEL_RANK_LOWER = { easy: 0, medium: 1, hard: 2 };
 
 /* ----------------------------------- pool ----------------------------------- */
 
-function pool() {
+async function pool() {
   const progress = loadProgress();
   const contests = loadDsa();
-  const inContest = new Map();
-  for (const { c } of contests) for (const p of c.items) if (p.number) inContest.set(p.number, c.n);
+  const used = new Set();
+  for (const { c } of contests) for (const p of c.items) if (p.number) used.add(p.number);
   const status = (p) => progress[p.id]?.status ?? "TODO";
   const isOpen = (p) => status(p) !== "DONE";
   const weak = (p) => status(p) === "DONE" && (progress[p.id]?.revisit || (progress[p.id]?.confidence ?? 5) <= 2);
-  const rand = rng(Number(flag("seed", String(Date.now() % 100000))));
-  const per = Number(flag("per-pattern", "3"));
-  const only = flag("patterns", "") ? flag("patterns", "").split(",").map((s) => s.trim().toLowerCase()) : null;
+  const kind = flag("kind", null);
 
-  // numbers already taken by ANY contest-<n>.md file (contest-3.md may be a plain list, not a contest)
+  // numbers already taken by ANY practice-<n>.md file (a note may be a plain list, not a session)
   const taken = fs.existsSync(PRACTICE_DIR) ? fs.readdirSync(PRACTICE_DIR).map((f) => Number(f.match(/^practice-(\d+)\.md$/i)?.[1])).filter(Boolean) : [];
-  console.log(`NEXT PRACTICE NUMBER: ${Math.max(0, ...taken, ...loadSessions().map((x) => x.c.n)) + 1}   (file: content/notes/practice/practice-<number>.md)`);
+  const next = Math.max(0, ...taken, ...loadSessions().map((x) => x.c.n)) + 1;
+  console.log(`NEXT PRACTICE NUMBER: ${next}   (file: content/notes/practice/practice-<number>.md)`);
   console.log(`PROBLEMS IN THE APP: ${PROBLEMS.length}   OPEN (not Done): ${PROBLEMS.filter(isOpen).length}   NEED REVISIT (Done, low confidence or flagged): ${PROBLEMS.filter(weak).length}\n`);
 
-  console.log("PAST DSA SESSIONS (do not reuse these problems):");
+  // LeetCode's whole list is what a DSA draw falls back on; it is read (and kept two weeks) only when one is being made
+  const catalogue = kind === "dsa" ? await loadCatalogue() : (readCatalogueFile()?.problems ?? null);
+  const byId = new Map((catalogue ?? []).map((q) => [q.id, q]));
+  const patternOfNumber = (num) => PROBLEMS.find((p) => p.lcNumber === num)?.pattern ?? patternOf(byId.get(num)?.tags ?? []);
+  const patternUse = {};
+  for (const { c } of contests) for (const p of c.items) { const pat = patternOfNumber(p.number); if (pat) patternUse[pat] = (patternUse[pat] ?? 0) + 1; }
+
+  console.log("PAST DSA SESSIONS (never reuse these problems):");
   if (!contests.length) console.log("  none yet");
   for (const { c } of contests)
     console.log(`  Practice ${c.n}: ${c.items.map((p) => `${p.number} ${p.title} [${p.level}]`).join(" | ")}`);
 
   const mysql = loadSessions().filter((x) => x.c.kind === "mysql");
-  console.log("\nPAST MYSQL SESSIONS (do not repeat these tasks; vary the concepts):");
+  console.log("\nPAST MYSQL SESSIONS (never repeat these tasks):");
   if (!mysql.length) console.log("  none yet");
   for (const { c } of mysql) console.log(`  Practice ${c.n}: ${c.items.map((t) => `${t.title} [${t.level}]`).join(" | ")}`);
+  const conceptUse = {};
+  for (const { c } of mysql) for (const t of c.items) { const k = primaryConcept(t.solution); if (k) conceptUse[k] = (conceptUse[k] ?? 0) + 1; }
 
-  for (const kind of ["lld", "hld"]) {
-    const past = loadSessions().filter((x) => x.c.kind === kind);
-    console.log(`\nPAST ${kind.toUpperCase()} SESSIONS (do not repeat these systems, not even in other words; choose a different, realistic system from another domain):`);
+  for (const k of ["lld", "hld"]) {
+    const past = loadSessions().filter((x) => x.c.kind === k);
+    console.log(`\nPAST ${k.toUpperCase()} SESSIONS (never repeat these systems, not even in other words):`);
     if (!past.length) console.log("  none yet");
     for (const { c } of past) console.log(`  Practice ${c.n}: ${c.items.map((t) => `${t.title} [${t.level}]`).join(" | ")}`);
   }
 
-  console.log("\nPATTERN OVERVIEW (open = not Done yet):");
-  console.log("  " + "pattern".padEnd(30) + "total  open  revisit");
+  console.log("\nPATTERN OVERVIEW (open = not Done yet, used = rows in past sessions; the draw leans on the least used):");
+  console.log("  " + "pattern".padEnd(30) + "total  open  revisit  used");
   for (const pat of PATTERN_ORDER) {
     const all = PROBLEMS.filter((p) => p.pattern === pat);
     if (!all.length) continue;
-    console.log("  " + pat.padEnd(30) + String(all.length).padStart(5) + String(all.filter(isOpen).length).padStart(6) + String(all.filter(weak).length).padStart(9));
+    console.log("  " + pat.padEnd(30) + String(all.length).padStart(5) + String(all.filter(isOpen).length).padStart(6) + String(all.filter(weak).length).padStart(9) + String(patternUse[pat] ?? 0).padStart(6));
   }
+  if (mysql.length) console.log("\nKINDS OF QUERY USED SO FAR: " + SQL_CONCEPTS.map((c) => `${c.label} ${conceptUse[c.id] ?? 0}`).join(", "));
 
-  console.log(`\nCANDIDATES: open problems not used in a past session, ${per} random per pattern (change with --seed N for another draw).`);
-  console.log("  format: number | title | level | status | companies");
-  for (const pat of PATTERN_ORDER) {
-    if (only && !only.includes(pat.toLowerCase())) continue;
-    const list = PROBLEMS.filter((p) => p.pattern === pat && isOpen(p) && !inContest.has(p.lcNumber)).sort(() => rand() - 0.5).slice(0, per);
-    if (!list.length) continue;
-    console.log(`\n  [${pat}]`);
-    for (const p of list) console.log(`    ${p.lcNumber} | ${p.title} | ${p.difficulty} | ${status(p)} | ${p.companies || "-"}`);
-  }
-
-  const revisit = PROBLEMS.filter(weak).sort(() => rand() - 0.5).slice(0, 8);
-  if (revisit.length) {
-    console.log("\nREVISIT CANDIDATES (solved before, but flagged or low confidence; at most 1 per 5 problems):");
+  if (has("revisit")) {
+    const rand = makeRng(Number(flag("seed", "")) || Date.now() % 100000);
+    const revisit = PROBLEMS.filter(weak).sort(() => rand() - 0.5).slice(0, 8);
+    console.log("\nREVISIT CANDIDATES (solved before, but flagged or low confidence; the user asked for revisits, at most 1 row in 5):");
     for (const p of revisit) console.log(`    ${p.lcNumber} | ${p.title} | ${p.difficulty} | ${p.pattern}`);
   }
-  console.log(`\nNote: the list is the app's own ${PROBLEMS.length} problems. Any real, non-premium LeetCode problem is allowed; the \`check\` command verifies it.`);
+
+  if (!kind) return console.log("\nNo draw made. Add --kind dsa|mysql|lld|hld --count <N> to get this session's draw: what every row is about. The session is built from it.");
+
+  // ---- the draw ----
+  if (!["dsa", "mysql", "lld", "hld"].includes(kind)) return fail(`--kind must be dsa, mysql, lld or hld, not "${kind}"`);
+  const count = Number(flag("count", "0"));
+  if (!Number.isInteger(count) || count < 1 || count > SESSION_MAX[kind]) return fail(`--count must be a whole number from 1 to ${SESSION_MAX[kind]} for ${kind.toUpperCase()}`);
+  const ceiling = flag("difficulty", "hard");
+  if (!(ceiling in LEVEL_RANK_LOWER)) return fail(`--difficulty must be easy, medium or hard, not "${ceiling}"`);
+  const seed = Number(flag("seed", "")) || randomInt(1, 2 ** 31 - 1);
+  const rng = makeRng(seed);
+
+  let slots;
+  if (kind === "dsa") {
+    let named;
+    const words = flag("patterns", "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+    if (words.length) {
+      named = PATTERN_ORDER.filter((p) => words.some((w) => p.toLowerCase().includes(w)));
+      if (!named.length) return fail(`No pattern matches "${words.join(", ")}". The patterns are: ${PATTERN_ORDER.join(", ")}`);
+    }
+    const exclude = new Set(used);
+    for (const p of PROBLEMS) if (!isOpen(p)) exclude.add(p.lcNumber);
+    const curated = PROBLEMS.map((p) => ({ number: p.lcNumber, slug: p.url.split("/problems/")[1].split("/")[0], title: p.title, level: p.difficulty, pattern: p.pattern }));
+    slots = drawDsa({ count, ceiling, candidates: buildCandidates({ curated, catalogue, exclude }), usage: patternUse, rng, patterns: named });
+  } else if (kind === "mysql") slots = drawSql({ count, ceiling, usage: conceptUse, domainUsage: domainUsage(loadDraws().filter((d) => d.n !== next)), rng });
+  else slots = drawDesign({ count, ceiling, domainUsage: domainUsage(loadDraws().filter((d) => d.n !== next)), rng });
+
+  if (!slots.length) return fail("Nothing could be drawn: there are no unsolved problems left for what was asked. Tell the user.");
+  const draw = { n: next, kind, at: new Date().toISOString(), seed, ceiling, slots };
+  saveDraw(draw);
+  // the words above the rows are a note you can read and edit (content/prompts/practice/draw.md)
+  const intro = fillPrompt(fs.readFileSync(path.join(process.env.PROMPTS_DIR || path.join(ROOT, "content", "prompts"), "practice", "draw.md"), "utf8"), { seed, kind }, { join: true });
+  console.log("\n" + describeDraw(draw, intro));
+  if (slots.length < count) console.log(`\nONLY ${slots.length} OF ${count} ROWS COULD BE DRAWN (not enough unsolved problems for what was asked). Write a session of ${slots.length} and say so in the reply.`);
+  console.log(`\nThis is the draw for practice ${next}. Run pool once: \`check ${next}\` holds the session to this draw, and another run would replace it.`);
 }
 
 /* ----------------------------------- show ----------------------------------- */
@@ -255,12 +366,36 @@ async function check(arg) {
   ok(c.items.every((p, i, a) => i === 0 || p.points >= a[i - 1].points), "points never go down", "points should not decrease from Q1 to the last row", "warn");
   ok(c.items.every((p) => p.status === "Not started"), "all statuses are Not started", "a new session should start with every Status = Not started", "warn");
 
+  checkDraw(n, c, ok, say);
   if (c.kind === "dsa") await checkDsa(n, c, md, ok, say, k);
   else if (c.kind === "mysql") await checkMysql(n, c, md, ok, say);
   else checkDesign(n, c, md, ok, say);
 
   console.log(`\n${out.fail ? "NOT READY" : "READY"}: ${out.pass} passed, ${out.warn} warnings, ${out.fail} failed.`);
   if (out.fail) process.exit(1);
+}
+
+/**
+ * Holds a session to the draw `pool` made for it. DSA: every problem is the pick or an alternate of its own row. MySQL: every
+ * reference query shows the kind of query drawn for its row. The settings of MySQL / LLD / HLD tasks cannot be told from the
+ * text, so those are the LLM's to keep. Without a draw (--require-draw says whether that is allowed) the variety is not enforced.
+ */
+function checkDraw(n, c, ok, say) {
+  const { draw, why } = drawFor(n, c.kind);
+  if (!draw) {
+    if (has("require-draw")) say("fail", `this session was not built from a draw (${why}). Run \`node scripts/practice-tools.mjs pool --kind ${c.kind} --count ${c.items.length}\` once and build the session from the draw it prints: it, not you, decides what every row is about`);
+    else say("warn", `no draw holds this session to random variety (${why})`);
+    return;
+  }
+  if (!ok(draw.slots.length === c.items.length, `the session has the ${draw.slots.length} rows of its draw`, `the draw for practice ${n} has ${draw.slots.length} rows, the session ${c.items.length}. Write exactly the rows of the draw`)) return;
+  if (c.kind === "dsa") {
+    const off = unmatchedRows(c.items.map((p) => draw.slots.flatMap((s, i) => (s.picks.some((x) => x.number === p.number) ? [i] : []))));
+    ok(!off.length, "every problem is from the draw", `${off.map((i) => c.items[i].q).join(", ")} ${off.length > 1 ? "are" : "is"} not the pick or an alternate of any row of the draw (or two rows took the same slot). Use the draw's pick for each row, or an alternate of that row if the pick is premium or solved. Never a problem of your own`);
+  } else if (c.kind === "mysql") {
+    const off = unmatchedRows(c.items.map((t) => { const have = conceptsOf(t.solution); return draw.slots.flatMap((s, i) => (have.includes(s.concept) ? [i] : [])); }));
+    const labels = draw.slots.map((s) => conceptById(s.concept)?.label ?? s.concept);
+    ok(!off.length, "every task is built around a drawn kind of query", `${off.map((i) => c.items[i].q).join(", ")}: the reference query shows none of the drawn kinds of query that are still free (${labels.join("; ")}). Build each task around the kind the draw gave that row, and use each kind once`);
+  }
 }
 
 async function checkDsa(n, c, md, ok, say, k) {
@@ -363,6 +498,13 @@ async function checkMysql(n, c, md, ok, say) {
   }
   const titles = c.items.map((t) => t.title.toLowerCase());
   ok(new Set(titles).size === c.items.length, "task titles are all different", "two tasks have the same title");
+
+  // never a task of a past session: not the same title in other words, not the same reference query
+  const past = loadSessions().filter((x) => x.c.kind === "mysql" && x.c.n !== n).flatMap((x) => x.c.items.map((t) => ({ n: x.c.n, title: t.title, sql: normalizeSql(t.solution) })));
+  for (const t of c.items) {
+    const hit = past.find((p) => sameThing(t.title, p.title) || (p.sql && p.sql === normalizeSql(t.solution)));
+    ok(!hit, `${t.q}: not a repeat of a past task`, `${t.q}: "${t.title}" repeats "${hit?.title}" of Practice ${hit?.n} (the same title in other words, or the same reference query). Design a different task`);
+  }
 
   // each task runs for real: the schema loads, the reference query is a single SELECT, and it gives a stable, small answer
   console.log("\nrunning each task on the MySQL container ...");
@@ -467,9 +609,9 @@ function fail(msg) {
   process.exit(1);
 }
 
-if (cmd === "pool") pool();
+if (cmd === "pool") await pool();
 else if (cmd === "show") await show(args[1]);
 else if (cmd === "check") await check(args[1]);
 else if (cmd === "solved") await solved(args.slice(1).filter((a, i, all) => !a.startsWith("--") && all[i - 1] !== "--user"));
 else if (cmd === "export") await exportPack();
-else fail("usage: node scripts/practice-tools.mjs pool | show <slug|number> | solved <numbers...> | export | check <practice number> [--time-box <minutes>] [--difficulty easy|medium]");
+else fail("usage: node scripts/practice-tools.mjs pool --kind dsa|mysql|lld|hld --count <N> | show <slug|number> | solved <numbers...> | export | check <practice number> [--time-box <minutes>] [--difficulty easy|medium] [--require-draw]");

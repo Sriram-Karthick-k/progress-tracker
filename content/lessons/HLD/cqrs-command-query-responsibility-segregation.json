@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "id": "cqrs-command-query-responsibility-segregation",
+  "title": "CQRS: Command Query Responsibility Segregation",
+  "summary": "Split the write model from the read model so each can be shaped and scaled for its own job.",
+  "chips": ["HLD","CQRS","Events","Scaling"],
+  "recap": ["CQRS separates commands, which change state, from queries, which only read state, and gives each side its own model and often its own database.","The write side is normalized and enforces the business rules. The read side is denormalized and shaped for the screens, so a read is one lookup with no joins.","Changes flow from the write side to the read side through events and a projector, so the read side is eventually consistent and can be stale for a short time.","You can scale reads independently: in the example, 9,000 reads per second over 3 replicas is 3,000 each, while the single writer handles 300 writes per second.","The cost is two models, event plumbing, idempotent projections and stale reads. Use CQRS when reads and writes differ a lot, not for simple CRUD."],
+  "steps": [
+    {
+      "say": "Most applications use one model and one database for everything. The same service and the same tables handle both saving data and showing it.",
+      "ops": [
+        {"id":"client","kind":"component","label":"Client","icon":"client","col":0,"row":1.5},
+        {"id":"app","kind":"component","label":"App service","icon":"server","col":3,"row":1.5},
+        {"id":"db","kind":"component","label":"Database","icon":"database","col":6,"row":1.5,"sub":"one model"},
+        {"id":"l1","kind":"link","from":"client","to":"app","label":"reads, writes"},
+        {"id":"l2","kind":"link","from":"app","to":"db","label":"SQL"},
+        {"id":"p","kind":"packet","at":"client","label":"request"}
+      ]
+    },
+    {
+      "say": "Suppose the system gets 9,000 reads per second but only 300 writes per second. That is 30 reads for every single write.",
+      "ops": [
+        {"id":"p","at":"db"},
+        {"id":"reads","kind":"chip","label":"reads","value":"9,000/s","tone":"accent"},
+        {"id":"writes","kind":"chip","label":"writes","value":"300/s","tone":"accent"}
+      ]
+    },
+    {
+      "say": "Here is the problem. Reads want wide rows, already joined, ready to show. Writes want strict, normalized tables that protect the rules. One model cannot be good at both, and the heavy reads slow down the writes.",
+      "ops": [
+        {"id":"app","tone":"warn"},
+        {"id":"db","tone":"warn"},
+        {"id":"t1","kind":"text","text":"One model must serve both: joined rows for reads, strict rules for writes","tone":"warn"}
+      ]
+    },
+    {
+      "say": "The idea is CQRS, which stands for Command Query Responsibility Segregation. A command changes state. A query only reads state. We give each its own path.",
+      "ops": [
+        {"id":"p","gone":true},
+        {"id":"l1","gone":true},
+        {"id":"l2","gone":true},
+        {"id":"app","gone":true},
+        {"id":"db","gone":true},
+        {"id":"t1","gone":true},
+        {"id":"cmd","kind":"component","label":"Command API","icon":"api","col":2,"row":0,"tone":"accent"},
+        {"id":"qry","kind":"component","label":"Query API","icon":"api","col":2,"row":3,"tone":"good"},
+        {"id":"lc","kind":"link","from":"client","to":"cmd","label":"commands"},
+        {"id":"lq","kind":"link","from":"client","to":"qry","label":"queries"},
+        {"id":"t2","kind":"text","text":"Command = change state. Query = read state. Never both in one call.","tone":"accent"}
+      ]
+    },
+    {
+      "say": "The command side gets its own write database. It is normalized and keeps the business rules. A command like place order arrives here.",
+      "ops": [
+        {"id":"wdb","kind":"component","label":"Write DB","icon":"database","col":4,"row":0,"sub":"normalized","tone":"accent"},
+        {"id":"lw","kind":"link","from":"cmd","to":"wdb","label":"save"},
+        {"id":"p","kind":"packet","at":"cmd","label":"PlaceOrder","tone":"accent"}
+      ]
+    },
+    {
+      "say": "The command is validated, then written. Because this side never serves screens, it can stay simple and strict.",
+      "ops": [
+        {"id":"p","at":"wdb","tone":"good"}
+      ]
+    },
+    {
+      "say": "The query side gets its own read database. It is denormalized, built to match exactly what the screens need. A query like get order goes here.",
+      "ops": [
+        {"id":"p","gone":true},
+        {"id":"rdb","kind":"component","label":"Read DB","icon":"database","col":6,"row":3,"sub":"denormalized","tone":"good"},
+        {"id":"lr","kind":"link","from":"qry","to":"rdb","label":"read"},
+        {"id":"q","kind":"packet","at":"qry","label":"GetOrder","tone":"good"}
+      ]
+    },
+    {
+      "say": "The query finds one ready made row and returns it. There are no joins and no business logic, so it is fast.",
+      "ops": [
+        {"id":"q","at":"rdb"}
+      ]
+    },
+    {
+      "say": "But now there is a gap. The read database knows nothing about new orders. So the write side publishes an event, a bus carries it, and a projector listens.",
+      "ops": [
+        {"id":"q","gone":true},
+        {"id":"bus","kind":"component","label":"Event bus","icon":"queue","col":4,"row":1.5},
+        {"id":"proj","kind":"component","label":"Projector","icon":"worker","col":6,"row":1.5,"sub":"builds views"},
+        {"id":"lb","kind":"link","from":"wdb","to":"bus","label":"event","dashed":true,"arrows":"to"},
+        {"id":"lp","kind":"link","from":"bus","to":"proj","dashed":true,"arrows":"to"},
+        {"id":"lu","kind":"link","from":"proj","to":"rdb","label":"update"},
+        {"id":"e","kind":"packet","at":"wdb","label":"OrderPlaced","tone":"warn"}
+      ]
+    },
+    {
+      "say": "The event goes onto the bus. The bus stores it durably, so the projector can catch up even if it was down for a while.",
+      "ops": [
+        {"id":"e","at":"bus"}
+      ]
+    },
+    {
+      "say": "The projector reads the event and updates the read database. From now on, queries can see the new order.",
+      "ops": [
+        {"id":"e","at":"rdb","tone":"good"}
+      ]
+    },
+    {
+      "say": "A worked example. An order has 3 items at 20 each. The write database keeps one order row and three item rows. The projector precomputes the total, 3 times 20 equals 60, and stores one finished document.",
+      "ops": [
+        {"id":"items","kind":"chip","label":"items","value":"3"},
+        {"id":"price","kind":"chip","label":"price","value":"20"},
+        {"id":"total","kind":"chip","label":"total","value":"60","tone":"good"},
+        {"id":"t3","kind":"text","text":"Write DB: 1 order row + 3 item rows. Read DB: 1 document, total 60.","tone":"good"}
+      ]
+    },
+    {
+      "say": "The catch is delay. Between the write and the projector update, the read database is stale. This is eventual consistency, and here we assume about 200 milliseconds.",
+      "ops": [
+        {"id":"rdb","tone":"warn"},
+        {"id":"lag","kind":"chip","label":"lag","value":"200 ms","tone":"warn"},
+        {"id":"e","tone":"warn"}
+      ]
+    },
+    {
+      "say": "A common fix is to return the result inside the command response, so the screen shows the new order without querying. Another is to read from the write side right after a write.",
+      "ops": [
+        {"id":"t2","gone":true},
+        {"id":"rdb","tone":"good"},
+        {"id":"e","gone":true},
+        {"id":"t4","kind":"text","text":"Fix: return the result from the command, or read the write DB right after writing","tone":"accent"}
+      ]
+    },
+    {
+      "say": "Now the payoff. Reads are 9,000 per second, so we run 3 query replicas and 3 read replicas, about 3,000 reads each. The write side stays a single writer at 300 per second.",
+      "ops": [
+        {"id":"qry","count":3},
+        {"id":"rdb","count":3},
+        {"id":"t3","gone":true},
+        {"id":"t5","kind":"text","text":"9,000 reads per second over 3 replicas = 3,000 each. Writes stay at 300 per second.","tone":"good"}
+      ]
+    },
+    {
+      "say": "The trade-offs are real. You run two models and event plumbing, data is duplicated, and events can be delivered twice, so the projector must be idempotent. It can also be rebuilt by replaying events.",
+      "ops": [
+        {"id":"t4","gone":true},
+        {"id":"t5","gone":true},
+        {"id":"proj","tone":"warn"},
+        {"id":"t6","kind":"text","text":"Costs: two models, event plumbing, duplicate data, stale reads, idempotent projections","tone":"warn"}
+      ]
+    },
+    {
+      "say": "Use CQRS when reads and writes differ a lot in load or shape, like a busy shop or a reporting dashboard. For simple create, read, update and delete apps, one model is simpler. It pairs well with event sourcing, but does not require it.",
+      "ops": [
+        {"id":"t7","kind":"text","text":"Good fit: heavy reads, complex views, different scaling. Poor fit: simple CRUD.","tone":"accent"}
+      ]
+    }
+  ]
+}

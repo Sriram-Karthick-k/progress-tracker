@@ -14,7 +14,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BarChart3, Code2, Layers, Network, Play, SlidersHorizontal, Sparkles, type LucideIcon } from "lucide-react";
-import { PageHeader } from "@/components/ui";
+import { PageHeader, PAGE } from "@/components/ui";
 import { EnginePill } from "./EnginePill";
 import { HistoryList } from "./HistoryList";
 import { TrendsCard } from "./TrendsCard";
@@ -76,14 +76,14 @@ export function InterviewHub() {
   const rise = engineReady ? "lift" : "";
 
   return (
-    <div className="px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+    <div className={PAGE}>
       <PageHeader
         title="Interview"
         subtitle="Talk through real interview rounds out loud and get a report on what you said and how you said it."
         actions={wide !== false && !needsAttention ? <EnginePill engine={voice.info} onSetup={() => void voice.setup()} onRestart={() => void voice.restart()} /> : undefined}
       />
 
-      <div className="stagger mx-auto max-w-6xl space-y-6">
+      <div className="stagger space-y-6">
         {wide === false && <p className="rounded-lg border border-white/10 bg-white/[0.03] p-3 text-sm text-slate-400">Voice rounds run on the PC, where the microphone and the speech engine are. Open this page there to start one.</p>}
 
         {needsAttention && (

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Database, Flag, Loader2, Play, RotateCcw, Send, SkipForward, Trophy } from "lucide-react";
-import { Card } from "@/components/ui";
+import { Card, PAGE } from "@/components/ui";
 import { CodeEditor } from "@/components/CodeEditor";
 import { isLongBox, type PracticeStatus, type SqlSession, type SqlTask } from "@/lib/practiceParse";
 import type { Review } from "@/lib/practiceAnswers";
@@ -277,7 +277,7 @@ export function MysqlWorkspace({ session, statements, drafts, reviews, prev, nex
   );
 
   return (
-    <div className="px-4 py-5 sm:px-6 lg:px-8 lg:py-8">
+    <div className={PAGE}>
       <SessionHeader session={session} kindLabel="MySQL" accent="text-amber-400" prev={prev} next={next}>
         <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs font-medium text-slate-300">
           <span className={`h-2 w-2 rounded-full ${ready ? "bg-emerald-400" : engine?.state === "starting" ? "animate-pulse bg-sky-400" : "bg-amber-400"}`} />

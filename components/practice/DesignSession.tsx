@@ -9,7 +9,7 @@ import { useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { Check, Flag, RotateCcw, SkipForward, Trophy, X } from "lucide-react";
-import { Card } from "@/components/ui";
+import { Card, PAGE } from "@/components/ui";
 import { DesignWorkspace } from "@/components/interview/workspaces/DesignWorkspace";
 import { isLongBox, type DesignSession as DesignSessionData, type DesignTask, type PracticeStatus } from "@/lib/practiceParse";
 import type { Review } from "@/lib/practiceAnswers";
@@ -77,7 +77,7 @@ export function DesignSession({ session, statements, work, reviews, prev, next }
   const shownError = error || save.error;
 
   return (
-    <div className="px-4 py-5 sm:px-6 lg:px-8 lg:py-8">
+    <div className={PAGE}>
       <SessionHeader session={session} kindLabel={hld ? "HLD" : "LLD"} accent={hld ? "text-sky-400" : "text-emerald-400"} prev={prev} next={next} />
       {shownError && <div className="mb-4 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-sm text-rose-200">{shownError}</div>}
 

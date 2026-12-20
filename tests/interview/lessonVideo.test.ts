@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { alignWords, estimateWords, splitWords } from "../../lib/lesson/align";
 import { pageWords } from "../../lib/lesson/captions";
+import { masterTrack } from "../../lib/lesson/master";
 import { FPS, SECONDS, compileTimeline, locate, stepAt, type StepMedia } from "../../lib/lesson/timeline";
 import { decodeWav, durationSec, encodeWav, resample, voicedRange, type Pcm } from "../../lib/lesson/wav";
 import { validateLesson } from "../../lib/lesson/validate";
@@ -159,4 +160,38 @@ test("the validator refuses more text lines or chips than the video has room for
   const errs = c.ok ? [] : c.errors;
   assert.ok(errs.some((e) => /Step 2: at most 3 lines of text/.test(e)));
   assert.ok(errs.some((e) => /Step 3: at most 8 chips/.test(e)));
+});
+
+// ---- the one audio track of the video ---------------------------------------------------------------------------------------
+
+test("the master track lays every clip at the frame its step says the voice starts, with silence between, and is as long as the video", () => {
+  const steps = [{ say: "One two three." }, { say: "Four." }];
+  const rate = 8000;
+  const clip = (sec: number, v: number): Pcm => ({ samples: new Float32Array(Math.round(sec * rate)).fill(v), rate });
+  const tl = compileTimeline(steps, [media(2, steps[0].say), media(1, steps[1].say)]);
+  const track = masterTrack(tl, [clip(2, 0.5), clip(1, -0.5)], rate);
+  assert.equal(track.rate, rate);
+  assert.equal(track.samples.length, Math.ceil((tl.total / FPS) * rate), "as long as the whole video, intro and outro included");
+  const at = (frame: number) => Math.round((frame / FPS) * rate);
+  assert.equal(track.samples[at(tl.steps[0].audioFrom) - 1], 0, "silence before the first voice");
+  assert.equal(track.samples[at(tl.steps[0].audioFrom)], 0.5);
+  assert.equal(track.samples[at(tl.steps[0].audioFrom) + 2 * rate - 1], 0.5);
+  assert.equal(track.samples[at(tl.steps[0].audioFrom) + 2 * rate], 0, "and after it");
+  assert.equal(track.samples[at(tl.steps[1].audioFrom)], -0.5);
+  assert.equal(track.samples[track.samples.length - 1], 0, "silence under the closing card");
+});
+
+test("a clip with another sample rate is brought to the track's, and a missing clip leaves silence", () => {
+  const steps = [{ say: "One." }, { say: "Two." }];
+  const tl = compileTimeline(steps, [media(1, steps[0].say), null]);
+  const track = masterTrack(tl, [{ samples: new Float32Array(16000).fill(0.25), rate: 16000 }, null], 8000);
+  const from = Math.round((tl.steps[0].audioFrom / FPS) * 8000);
+  assert.ok(Math.abs(track.samples[from + 4000] - 0.25) < 0.02, "resampled, not stretched");
+  assert.equal(Math.max(...track.samples.subarray(Math.round((tl.steps[1].audioFrom / FPS) * 8000), track.samples.length)), 0);
+});
+
+test("a timeline plays the clips one by one unless it is given the one track", () => {
+  const steps = [{ say: "One." }];
+  assert.equal(compileTimeline(steps, [media(1, "One.")]).master, null);
+  assert.equal(compileTimeline(steps, [media(1, "One.")], "/audio/master-0a1b2c3d.wav").master, "/audio/master-0a1b2c3d.wav");
 });

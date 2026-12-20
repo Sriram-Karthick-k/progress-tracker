@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { ChevronLeft, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { roadmapByKey, roadmapProgressIds } from "@/lib/roadmap";
 import { weightedPct } from "@/lib/status";
 import { useProgress } from "@/components/ProgressProvider";
 import { domainIcon } from "@/components/learn/domainIcons";
 import { CountUp } from "@/components/CountUp";
+import { PAGE, BackLink } from "@/components/ui";
 
 // React Flow measures the DOM, so render it client-only.
 const RoadmapGraph = dynamic(
@@ -43,10 +44,8 @@ export function RoadmapView({ roadmapKey }: { roadmapKey: string }) {
   const secondaryLabel = isDsa ? "Open the problem list" : "Open topic resources";
 
   return (
-    <div className="flex h-[calc(100dvh-3.25rem)] flex-col px-4 py-4 sm:px-6 lg:h-screen lg:px-10 lg:py-6">
-      <Link href="/roadmap" className="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 transition hover:text-slate-200">
-        <ChevronLeft size={15} /> All roadmaps
-      </Link>
+    <div className={`flex h-[calc(100dvh-3.25rem)] flex-col lg:h-screen ${PAGE}`}>
+      <BackLink href="/roadmap">All roadmaps</BackLink>
 
       <div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-3">
         <div className="flex items-center gap-3">
@@ -54,7 +53,7 @@ export function RoadmapView({ roadmapKey }: { roadmapKey: string }) {
             <Icon size={20} />
           </div>
           <div>
-            <h1 className="text-xl font-bold tracking-tight text-white">{roadmap.name} roadmap</h1>
+            <h1 className="text-2xl font-bold tracking-tight text-white">{roadmap.name} roadmap</h1>
             <p className="text-xs text-slate-500">Follow it top to bottom · click a node to open the work · drag to pan, scroll to zoom</p>
           </div>
         </div>

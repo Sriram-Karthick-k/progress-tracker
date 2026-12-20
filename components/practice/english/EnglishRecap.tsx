@@ -5,10 +5,9 @@
 // ends, so this page asks again every few seconds until it is there.
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Loader2, MessageCircle, RefreshCw, Trash2 } from "lucide-react";
-import { Card, PageHeader, SectionTitle } from "@/components/ui";
+import { ArrowRight, Loader2, MessageCircle, RefreshCw, Trash2 } from "lucide-react";
+import { Card, PageHeader, SectionTitle, PAGE, BackLink } from "@/components/ui";
 import { PARTNER_NAME, myTurns, type EnglishSession } from "@/lib/english";
 import { wordCount } from "@/lib/interviewLexicon";
 import { useLocalDate, WordItem } from "./shared";
@@ -71,10 +70,8 @@ export function EnglishRecap({ initial }: { initial: EnglishSession }) {
   const upgrades = session.recap?.upgrades ?? [];
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
-      <Link href="/practice/english" className="mb-3 inline-flex min-h-[36px] items-center gap-1.5 text-sm font-medium text-slate-400 hover:text-white">
-        <ArrowLeft size={15} aria-hidden /> English practice
-      </Link>
+    <div className={PAGE}>
+      <BackLink href="/practice/english">English practice</BackLink>
       <PageHeader
         title={`Conversation ${session.id}`}
         subtitle={[date, `${minutes} ${minutes === 1 ? "minute" : "minutes"}`, session.topic].filter(Boolean).join(" · ")}

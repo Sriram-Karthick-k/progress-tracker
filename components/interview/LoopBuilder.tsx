@@ -8,10 +8,9 @@
 // rounds, and they land in the same editable list as every other preset. Start is only possible once that has happened.
 
 import { useRef, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Loader2, Plus, Sparkles } from "lucide-react";
-import { PageHeader } from "@/components/ui";
+import { ArrowRight, Loader2, Plus, Sparkles } from "lucide-react";
+import { PageHeader, PAGE, BackLink } from "@/components/ui";
 import { EngineLine } from "./EngineLine";
 import { RoundRow, type TopicOptions } from "./RoundRow";
 import { useMediaQuery } from "./hooks/useMediaQuery";
@@ -136,13 +135,11 @@ export function LoopBuilder({ options, initialPreset, persona: savedPersona, cei
   const canStart = rows.length > 0 && !working && wide !== false && (!auto || planned !== null);
 
   return (
-    <div className="px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
-      <Link href="/interview" className="mb-4 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-white">
-        <ArrowLeft size={14} aria-hidden /> Interview
-      </Link>
+    <div className={PAGE}>
+      <BackLink href="/interview">Interview</BackLink>
       <PageHeader title="New interview" subtitle="Choose the rounds, or let them be planned from a job description. Each one is a spoken round with its own workspace and its own part of the report." />
 
-      <div className="max-w-3xl space-y-6">
+      <div className="space-y-6">
         <section aria-label="Preset">
           <div role="radiogroup" aria-label="Preset" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {PRESETS.map((p) => (

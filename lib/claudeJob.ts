@@ -17,10 +17,12 @@
 // because a DSA session is blind: even a remark like "this one is a classic DP" would spoil it.
 
 import type { ChildProcess } from "node:child_process";
+import { randomInt } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { findClaude, killTree, runClaude, textOf } from "./claudeRun";
 import { ensureEngineReady } from "./mysqlEngine";
+import { renderPrompt } from "./promptFile";
 import { PRACTICE_DIR, nextSessionNumber } from "./practice";
 import { CEILINGS, CEILING_LABEL, MAX_BOX_MINUTES, MIN_BOX_MINUTES, SESSION_MAX, formatTimeBox, parseSession, withinCeiling, type Ceiling, type SessionKind } from "./practiceParse";
 
@@ -48,12 +50,6 @@ const ENGINE_WAIT_MS = 8 * 60_000;
 /** Everything Claude printed in the last run, for working out why a session failed. Local, git-ignored, never shown in the page. */
 const LOG_FILE = path.join(process.cwd(), "data", "practice-job.log");
 const LIMITS: Record<JobTrack, number> = SESSION_MAX;
-const GOAL: Record<JobTrack, (n: number, count: number) => string> = {
-  dsa: (n, count) => `Create practice ${n}: DSA, a blind set of ${count} problems.`,
-  mysql: (n, count) => `Create practice ${n}: MySQL, ${count} tasks.`,
-  lld: (n, count) => `Create practice ${n}: LLD, ${count} design problems.`,
-  hld: (n, count) => `Create practice ${n}: HLD, ${count} design problems.`,
-};
 const NOUN: Record<JobTrack, string> = { dsa: "problems", mysql: "tasks", lld: "design problems", hld: "design problems" };
 
 type Job = JobView & {
@@ -77,19 +73,28 @@ export function jobView(): JobView | null {
   return { ...view, steps: view.steps.slice(-14) };
 }
 
-function promptFor(track: JobTrack, n: number, count: number, box: number | null, level: Ceiling | null) {
-  const goal = GOAL[track](n, count);
-  return [
-    goal,
-    box ? `The user chose the time box: ${formatTimeBox(box)} in total. Use exactly that on the facts line, as the overview says for a custom time box.` : "",
-    level ? `The user chose the difficulty: ${CEILING_LABEL[level]}. Follow the overview's section for a difficulty the user chose; no problem or task may be harder than that.` : "",
-    "First read content/notes/practice/overview.md completely and follow it exactly.",
-    `Work on your own, without asking questions. The note must be content/notes/practice/practice-${n}.md.`,
-    `Run node scripts/practice-tools.mjs check ${n}${box ? ` --time-box ${box}` : ""}${level ? ` --difficulty ${level}` : ""} and fix everything until it prints READY.`,
-    "Finish with the short reply the overview describes.",
-  ]
-    .filter(Boolean)
-    .join(" ");
+/**
+ * The fixed prompt of a job: the prompt in the file content/prompts/practice/generate.md with its values filled in (read again on every
+ * job, so an edit there applies at once). The seed is made by this code, fresh for every job, and goes into the `pool` command: what the session is
+ * about is a random draw the tool makes from it (lib/practiceDraw.ts), never the model's own taste, which kept bringing the same
+ * patterns, the same kinds of query and the same tables back.
+ */
+export function promptFor(track: JobTrack, n: number, count: number, box: number | null, level: Ceiling | null, seed: number): string {
+  return renderPrompt(
+    "practice/generate",
+    {
+      number: n,
+      track,
+      count,
+      seed,
+      timeBox: box ? formatTimeBox(box) : "",
+      difficulty: level ?? "",
+      difficultyLabel: level ? CEILING_LABEL[level] : "",
+      poolFlags: level ? ` --difficulty ${level}` : "",
+      checkFlags: `${box ? ` --time-box ${box}` : ""}${level ? ` --difficulty ${level}` : ""}`,
+    },
+    { join: true }
+  );
 }
 
 const base = (p: unknown) => path.basename(String(p ?? ""));
@@ -111,7 +116,7 @@ export function discardMessage(j: { lastCheck: "READY" | "NOT READY" | null; sto
 function stepLabel(name: string, input: Record<string, unknown> | undefined): string | null {
   if (name === "Bash" || name === "PowerShell") {
     const c = String(input?.command ?? "");
-    if (/practice-tools\.mjs\s+pool/.test(c)) return "Reading what you have solved and what past sessions used";
+    if (/practice-tools\.mjs\s+pool/.test(c)) return "Drawing what this session is about at random";
     if (/practice-tools\.mjs\s+export/.test(c)) return "Reading what you have solved";
     const show = c.match(/practice-tools\.mjs\s+show\s+(\S+)/);
     if (show) return `Checking LeetCode problem ${show[1]}`;
@@ -213,13 +218,20 @@ export function startJob(track: JobTrack, count: number, timeBoxMinutes: number 
   if (!claude) return { ok: false, error: "The claude command was not found on this PC." };
 
   const number = nextSessionNumber();
+  const effective = difficulty === "hard" ? null : difficulty; // Up to Hard is the usual ramp: nothing to add
+  let prompt: string;
+  try {
+    prompt = promptFor(track, number, count, timeBoxMinutes, effective, randomInt(1, 2 ** 31 - 1));
+  } catch (e) {
+    return { ok: false, error: `The prompt could not be made, so nothing was started: ${(e as Error).message}` };
+  }
 
   const job: Job = {
     id: `${Date.now()}`,
     track,
     count,
     timeBoxMinutes,
-    difficulty: difficulty === "hard" ? null : difficulty, // Up to Hard is the usual ramp: nothing to add
+    difficulty: effective,
     number,
     state: "running",
     startedAt: Date.now(),
@@ -239,7 +251,7 @@ export function startJob(track: JobTrack, count: number, timeBoxMinutes: number 
   const launch = () => {
     const run = runClaude({
       claude,
-      prompt: promptFor(track, number, count, timeBoxMinutes, job.difficulty),
+      prompt,
       allowedTools: "Read,Glob,Grep,Edit(/content/notes/practice/**),Write(/content/notes/practice/**),Bash(node scripts/practice-tools.mjs:*),PowerShell(node scripts/practice-tools.mjs:*)",
       maxMinutes: MAX_MINUTES,
       onEvent: (ev) => handleEvent(job, ev),

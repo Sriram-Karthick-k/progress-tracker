@@ -84,7 +84,7 @@ function runCheck(note: string, n: number, others: Record<number, string> = {}) 
   try {
     fs.writeFileSync(path.join(dir, `practice-${n}.md`), note);
     for (const [k, md] of Object.entries(others)) fs.writeFileSync(path.join(dir, `practice-${k}.md`), md);
-    const r = spawnSync(process.execPath, ["scripts/practice-tools.mjs", "check", String(n)], { cwd: process.cwd(), env: { ...process.env, PRACTICE_NOTES_DIR: dir }, encoding: "utf8", timeout: 60_000 });
+    const r = spawnSync(process.execPath, ["scripts/practice-tools.mjs", "check", String(n)], { cwd: process.cwd(), env: { ...process.env, PRACTICE_NOTES_DIR: dir, PRACTICE_DRAW_FILE: path.join(dir, "no-draws.json") }, encoding: "utf8", timeout: 60_000 });
     return { code: r.status, out: `${r.stdout}${r.stderr}` };
   } finally {
     done(dir);

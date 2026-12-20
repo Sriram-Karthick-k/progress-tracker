@@ -3,7 +3,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { GitBranch, Boxes } from "lucide-react";
-import { PageHeader } from "@/components/ui";
+import { PageHeader, PAGE } from "@/components/ui";
 import { ProblemsClient } from "@/components/ProblemsClient";
 import { LeetCodeStatus } from "@/components/LeetCodeSync";
 import { PROBLEMS } from "@/lib/seed-data";
@@ -17,7 +17,7 @@ export default function ProblemsPage() {
   const solved = all.filter((p) => get(p.id).status === "DONE").length;
 
   return (
-    <div className="px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+    <div className={PAGE}>
       <PageHeader
         title="LeetCode Problems"
         subtitle={`${solved} of ${all.length} solved · filter by company, pattern, difficulty or status.`}

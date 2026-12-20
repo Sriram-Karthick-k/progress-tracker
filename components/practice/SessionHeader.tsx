@@ -2,9 +2,10 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowLeft, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Clock, ListChecks, Trophy } from "lucide-react";
+import { CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Clock, ListChecks, Trophy } from "lucide-react";
 import { formatTimeBox, type Session } from "@/lib/practiceParse";
 import { SessionActions } from "./SessionActions";
+import { BackLink } from "@/components/ui";
 
 const chip = "inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs font-medium text-slate-300";
 
@@ -18,9 +19,7 @@ export function SessionHeader({ session, kindLabel, accent, prev, next, children
   return (
     <header className="mb-6">
       <div className="mb-4 flex items-center justify-between gap-3">
-        <Link href="/practice" className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-400 transition hover:text-white">
-          <ArrowLeft size={15} /> Practice
-        </Link>
+        <BackLink href="/practice" flush>Practice</BackLink>
         <nav aria-label="Other sessions" className="flex items-center gap-1.5">
           <Link href={prev !== null ? `/practice/${prev}` : "#"} aria-label={prev !== null ? `Practice ${prev}` : "No earlier session"} title={prev !== null ? `Practice ${prev}` : undefined} aria-disabled={prev === null} className={`${pager} ${prev === null ? off : ""}`}>
             <ChevronLeft size={17} />

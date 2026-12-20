@@ -25,11 +25,19 @@ export type StepSpan = {
   url: string | null;
   words: SpanWord[];
 };
-export type Timeline = { fps: number; introFrames: number; outroFrames: number; steps: StepSpan[]; total: number };
+export type Timeline = {
+  fps: number;
+  introFrames: number;
+  outroFrames: number;
+  steps: StepSpan[];
+  total: number;
+  /** The one audio file of the whole video (lib/lesson/master.ts), from frame 0; null: each step plays its own clip. */
+  master: string | null;
+};
 
 const frames = (sec: number) => Math.round(sec * FPS);
 
-export function compileTimeline(steps: { say: string }[], media: (StepMedia | null)[]): Timeline {
+export function compileTimeline(steps: { say: string }[], media: (StepMedia | null)[], master: string | null = null): Timeline {
   const introFrames = frames(SECONDS.intro);
   let at = introFrames;
   const spans: StepSpan[] = steps.map((step, index) => {
@@ -44,7 +52,7 @@ export function compileTimeline(steps: { say: string }[], media: (StepMedia | nu
     return span;
   });
   const outroFrames = frames(SECONDS.outro);
-  return { fps: FPS, introFrames, outroFrames, steps: spans, total: at + outroFrames };
+  return { fps: FPS, introFrames, outroFrames, steps: spans, total: at + outroFrames, master };
 }
 
 export type Where = { kind: "intro"; local: number } | { kind: "step"; index: number; local: number } | { kind: "outro"; local: number };

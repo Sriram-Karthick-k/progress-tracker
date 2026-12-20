@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { claudeAsk } from "@/lib/claudeAsk";
+import { renderPrompt } from "@/lib/promptFile";
 import { MODEL } from "@/lib/claudeRun";
 import { store, summarize } from "@/lib/interview";
 import { parseBuild } from "@/lib/interviewBuild";
@@ -18,8 +19,6 @@ import { voiceStatus } from "@/lib/voiceEngine";
 //   question of an LLD or HLD round is written by Claude (a few seconds), so this call can take a little while.
 
 export const dynamic = "force-dynamic";
-
-const WRITER = "You write mock-interview questions. Follow the instructions exactly and answer with the single JSON object they ask for, nothing else.";
 
 export async function GET() {
   return NextResponse.json({ loops: store.listLoops().map(summarize), profile: store.readProfile(), settings: store.readSettings() });
@@ -41,7 +40,7 @@ export async function POST(req: NextRequest) {
     settings,
     job: request.job,
     avoid: [...recentProblemIds(store), ...recentDesignTitles(store), ...recentDesignRefs(store)],
-    ask: (prompt) => claudeAsk(prompt, { system: WRITER, effort: "low", maxMinutes: 1.5 }),
+    ask: (prompt) => claudeAsk(prompt, { system: renderPrompt("interview/writer", {}), effort: "low", maxMinutes: 1.5 }),
   });
   if (!made.ok) return fail(made.error, 422);
 

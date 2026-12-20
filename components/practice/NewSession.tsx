@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, BookOpen, Boxes, Check, Code2, Copy, Database, Loader2, Minus, Network, Plus, Sparkles, Square, X } from "lucide-react";
 import type { JobView } from "@/lib/claudeJob";
+import { fillPrompt } from "@/lib/promptTemplate";
 import { CEILING_LABEL, MAX_BOX_MINUTES, MIN_BOX_MINUTES, MINUTES_PER_ITEM, SESSION_MAX, dueAt, formatTimeBox, isLongBox, type Ceiling, type SessionKind } from "@/lib/practiceParse";
 
 export type Track = SessionKind;
@@ -43,16 +44,13 @@ function boxControls(box: number | null): { preset: PresetKey; n: number; unit: 
   return { preset: known ? known.key : "custom", n: box / UNIT_MIN[unit], unit };
 }
 
-/** The words that start a session in Claude Code (the skill does the rest). */
-export function promptFor(track: Track, next: number, count: number, box: number | null = null, level: Ceiling = "hard") {
-  const time = (box ? ` With a time box of ${formatTimeBox(box)}.` : "") + (level === "hard" ? "" : ` Difficulty: ${level === "easy" ? CEILING_LABEL.easy : "up to Medium"}.`);
-  const goal = {
-    dsa: `Create practice ${next}: DSA, a blind set of ${count} problems.`,
-    mysql: `Create practice ${next}: MySQL, ${count} tasks.`,
-    lld: `Create practice ${next}: LLD, ${count} design problems.`,
-    hld: `Create practice ${next}: HLD, ${count} design problems.`,
-  }[track];
-  return `${goal}${time} Use the practice skill.`;
+/** The words that start a session in Claude Code (the skill does the rest): the prompt in content/prompts/practice/chat.md, filled in. */
+export function promptFor(template: string, track: Track, next: number, count: number, box: number | null = null, level: Ceiling = "hard"): string {
+  try {
+    return fillPrompt(template, { number: next, track, count, timeBox: box ? formatTimeBox(box) : "", difficultyLabel: level === "hard" ? "" : level === "easy" ? CEILING_LABEL.easy : "up to Medium" }, { join: true });
+  } catch (e) {
+    return `content/prompts/practice/chat.md: ${(e as Error).message}`; // a typo in the file is shown, not a blank page
+  }
 }
 
 const clock = (ms: number) => {
@@ -103,6 +101,7 @@ export function NewSessionButton({ next, preset: given, compact, onCreated }: { 
   const [level, setLevel] = useState<Ceiling>("hard");
   const [copied, setCopied] = useState(false);
   const [available, setAvailable] = useState(false);
+  const [chatTemplate, setChatTemplate] = useState<string | null>(null);
   const [job, setJob] = useState<JobView | null>(null);
   const [hidden, setHidden] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -114,6 +113,7 @@ export function NewSessionButton({ next, preset: given, compact, onCreated }: { 
     try {
       const d = await (await fetch("/api/practice/generate", { cache: "no-store" })).json();
       setAvailable(!!d.available);
+      setChatTemplate(typeof d.chatPrompt === "string" ? d.chatPrompt : null);
       const j: JobView | null = d.job ?? null;
       if (j?.state === "running") watched.current.add(j.id);
       setJob(j);
@@ -156,7 +156,7 @@ export function NewSessionButton({ next, preset: given, compact, onCreated }: { 
   const customMinutes = Math.round(customN * UNIT_MIN[customUnit]);
   const box = preset === "auto" ? null : preset === "custom" ? customMinutes : PRESETS.find((p) => p.key === preset)!.min;
   const boxBad = preset === "custom" && !(customMinutes >= MIN_BOX_MINUTES && customMinutes <= MAX_BOX_MINUTES);
-  const prompt = promptFor(track, next, count, boxBad ? null : box, level);
+  const prompt = chatTemplate === null ? "The file content/prompts/practice/chat.md could not be read." : promptFor(chatTemplate, track, next, count, boxBad ? null : box, level);
   const hint = (() => {
     if (preset === "auto") return autoMinutes ? `${formatTimeBox(autoMinutes)} in total, ${PER_ITEM_MIN[track]} minutes per ${ITEM_WORD[track]}` : "Untimed: more than 10 problems have no clock";
     if (boxBad) return "Pick between 5 minutes and 60 days.";

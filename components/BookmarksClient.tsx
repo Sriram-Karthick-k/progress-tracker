@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Search, SearchX, Flag, Bookmark } from "lucide-react";
-import { Card, PageHeader } from "@/components/ui";
+import { Card, PageHeader, PAGE } from "@/components/ui";
 import { EmptyState } from "@/components/EmptyState";
 import { ItemRow } from "@/components/ItemRow";
 import { RevisitFlag } from "@/components/RevisitFlag";
@@ -36,7 +36,7 @@ export function BookmarksClient({ notes }: { notes: NoteListing[] }) {
   );
 
   return (
-    <div className="px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+    <div className={PAGE}>
       <PageHeader
         title="Bookmarks"
         subtitle="Everything you've flagged to revisit: problems, topics and Notebook notes."

@@ -11,6 +11,7 @@ import type { ChildProcess } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { findClaude, killTree, runClaude, textOf } from "./claudeRun";
+import { renderPrompt } from "./promptFile";
 import { buildContext, planFile, stampPlan, writeSettings, type PlanRequest } from "./plan";
 import { addDays, mondayOf, parsePlan, isDateString } from "./planParse";
 
@@ -40,15 +41,9 @@ export function planJobView(): PlanJobView | null {
   return { ...view, steps: view.steps.slice(-14) };
 }
 
-function promptFor(week: string) {
-  return [
-    `Plan the study week that starts on Monday ${week} for the user.`,
-    "First read content/plans/rules.md completely and follow it exactly.",
-    "Then read content/plans/.work/context.md: it holds everything about the user and the request, and the ids you may use. Read files with the Read tool; the shell is only for the check command.",
-    `Work on your own, without asking questions. Write the plan to content/plans/${week}.json.`,
-    `Run node scripts/plan-tools.mjs check ${week} and fix everything until it prints READY.`,
-    "Finish with a reply of at most three lines: what the week focuses on and why.",
-  ].join(" ");
+/** The prompt of a planning job: content/prompts/plan/week.md with the week filled in (one paragraph, because it travels on a command line). */
+export function promptFor(week: string) {
+  return renderPrompt("plan/week", { week }, { join: true });
 }
 
 const base = (p: unknown) => path.basename(String(p ?? ""));

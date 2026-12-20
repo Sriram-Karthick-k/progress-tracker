@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CalendarDays, ChevronLeft, ChevronRight, Sparkles, Trash2 } from "lucide-react";
-import { Card } from "@/components/ui";
+import { Card, PAGE } from "@/components/ui";
 import { Ring } from "@/components/Ring";
 import { useProgress } from "@/components/ProgressProvider";
 import { summarize } from "@/components/practice/shared";
@@ -88,7 +88,7 @@ export function PlanView({ week, plan: initial, today, weeks, sessions, next, se
   const navLink = (w: string) => (w === thisWeek ? "/plan" : `/plan?week=${w}`);
 
   return (
-    <div className="px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+    <div className={PAGE}>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-white">Weekly Plan</h1>

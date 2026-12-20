@@ -2157,7 +2157,7 @@
     "2026-12-18": 7,
     "2026-12-19": 1
   },
-  "lastRoute": "/resources",
+  "lastRoute": "/lessons?folder=HLD",
   "scroll": {
     "/problems?pattern=Two+Pointers": 0,
     "/problems?pattern=Sliding%20Window": 0,
@@ -2234,7 +2234,10 @@
     "/lessons?folder=DSA": 0,
     "/lessons?folder=HLD": 0,
     "/lessons": 0,
-    "/resources": 0
+    "/resources": 0,
+    "/practice/12": 0,
+    "/lessons/cqrs-command-query-responsibility-segregation": 0,
+    "/appearance": 0
   },
   "events": [
     {
@@ -6640,7 +6643,7 @@
   ],
   "leetcode": {
     "username": "user6175a",
-    "lastSync": 1797711851428,
+    "lastSync": 1797790051943,
     "lastAdded": 0
   }
 }

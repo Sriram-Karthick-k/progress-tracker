@@ -16,7 +16,7 @@ import { LessonVideo, type LessonVideoProps } from "./video/LessonVideo";
 type Phase =
   | { kind: "checking" }
   | { kind: "building"; done: number; total: number }
-  | { kind: "ready"; media: StepMedia[] }
+  | { kind: "ready"; media: StepMedia[]; master: string | null }
   | { kind: "silent"; why: string; retry: boolean };
 
 const SPEEDS = [0.75, 1, 1.25, 1.5];
@@ -53,6 +53,7 @@ export function LessonVideoPlayer({ slug, lesson }: { slug: string; lesson: Less
     }
     let dead = false;
     let posted = false;
+    let blobUrl: string | null = null; // the voice-over of the whole video, kept in memory so that seeking never asks the server again
     let timer: ReturnType<typeof setTimeout> | undefined;
     const id = encodeURIComponent(slug);
     const base = `/api/lessons/${id}/media`;
@@ -76,7 +77,19 @@ export function LessonVideoPlayer({ slug, lesson }: { slug: string; lesson: Less
         if (dead) return;
         if (s.state === "ready") {
           const media = toMedia(s);
-          return media ? setPhase({ kind: "ready", media }) : failed("The saved voice-over does not match this lesson.");
+          if (!media) return failed("The saved voice-over does not match this lesson.");
+          let master: string | null = null;
+          if (s.master) {
+            master = `/api/lessons/${id}/audio/${s.master}`; // if it cannot be fetched into memory the player streams it: still one file
+            try {
+              const audio = await fetch(master);
+              if (audio.ok) master = blobUrl = URL.createObjectURL(await audio.blob());
+            } catch {
+              /* streamed instead */
+            }
+            if (dead) return void (blobUrl && URL.revokeObjectURL(blobUrl));
+          }
+          return setPhase({ kind: "ready", media, master });
         }
         if (s.state === "error") return failed(s.error || "The voice-over could not be made.");
         if (s.state === "missing" && !posted) {
@@ -94,11 +107,12 @@ export function LessonVideoPlayer({ slug, lesson }: { slug: string; lesson: Less
     return () => {
       dead = true;
       clearTimeout(timer);
+      if (blobUrl) URL.revokeObjectURL(blobUrl);
     };
   }, [slug, n, attempt, skip]);
 
   const timeline = useMemo(() => {
-    if (phase.kind === "ready") return compileTimeline(lesson.steps, phase.media);
+    if (phase.kind === "ready") return compileTimeline(lesson.steps, phase.media, phase.master);
     if (phase.kind === "silent") return compileTimeline(lesson.steps, lesson.steps.map(() => null));
     return null;
   }, [phase, lesson]);

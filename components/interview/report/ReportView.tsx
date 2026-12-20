@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, BookOpen, Loader2, RefreshCw } from "lucide-react";
+import { BookOpen, Loader2, RefreshCw } from "lucide-react";
 import { ActionMenu } from "@/components/ActionMenu";
-import { Card, PageHeader, SectionTitle } from "@/components/ui";
+import { Card, PageHeader, SectionTitle, PAGE, BackLink } from "@/components/ui";
 import { ROUND_LABEL, VERDICT_LABEL, type AffectLabel, type PublicLoop, type PublicRound } from "@/lib/interviewTypes";
 import { roundWork, workSummary } from "@/lib/interviewWork";
 import { DeliveryPanel } from "./DeliveryPanel";
@@ -118,10 +118,8 @@ export function ReportView({ loop: initial, canEdit }: { loop: PublicLoop; canEd
   const delivery = round?.metrics ?? report?.delivery ?? null;
 
   return (
-    <div className="max-w-5xl px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
-      <Link href="/interview" className="mb-3 inline-flex min-h-[36px] items-center gap-1.5 text-sm font-medium text-slate-400 hover:text-white">
-        <ArrowLeft size={15} aria-hidden /> Interview
-      </Link>
+    <div className={PAGE}>
+      <BackLink href="/interview">Interview</BackLink>
       <PageHeader title={`Interview ${loop.n}`} subtitle={subtitle} actions={menu.length ? <ActionMenu items={menu} label="More actions" /> : undefined} />
 
       {(analysis.running || notice) && (

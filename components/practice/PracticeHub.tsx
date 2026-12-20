@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Boxes, CalendarDays, CheckCircle2, Code2, Database, Inbox, MessagesSquare, Network } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
-import { Card } from "@/components/ui";
+import { Card, PAGE, PageHeader } from "@/components/ui";
 import { Ring } from "@/components/Ring";
 import { useProgress } from "@/components/ProgressProvider";
 import { formatTimeBox, isLongBox, type Session } from "@/lib/practiceParse";
@@ -110,14 +110,8 @@ export function PracticeHub({ sessions, next }: { sessions: Session[]; next: num
 
   const resume = target?.sum.state === "In progress";
   return (
-    <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6 lg:px-10 lg:py-8">
-      <div className="mb-6 flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">Practice</h1>
-          <p className="mt-1 text-sm text-slate-400">Timed sessions, easy to hard. DSA on LeetCode; MySQL, LLD and HLD right here, with Claude to check your approach.</p>
-        </div>
-        <NewSessionButton next={next} />
-      </div>
+    <div className={PAGE}>
+      <PageHeader title="Practice" subtitle="Timed sessions, easy to hard. DSA on LeetCode; MySQL, LLD and HLD right here, with Claude to check your approach." actions={<NewSessionButton next={next} />} />
 
       {/* ---- English: an open conversation, not a session of tasks ---- */}
       <Link href="/practice/english" className="lift group mb-6 flex items-center gap-3.5 rounded-2xl border border-white/10 bg-white/[0.03] p-4 hover:border-indigo-400/40 hover:bg-white/[0.05]">

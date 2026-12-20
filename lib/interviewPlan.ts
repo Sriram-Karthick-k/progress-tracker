@@ -4,6 +4,8 @@
 // nothing here decides on its own; and nothing here invents a question (the questions are written when the interview starts).
 
 import { askValidated } from "./claudeAsk";
+import { loadLabels, renderPrompt } from "./promptFile";
+import { bullets, fillPrompt } from "./promptTemplate";
 import { COMPANY_MAX, JOB_MAX, JOB_MIN, SKILLS_MAX, parseJobInput } from "./interviewJob";
 
 export { COMPANY_MAX, JOB_MAX, JOB_MIN, SKILLS_MAX, parseJobInput };
@@ -33,39 +35,23 @@ export type Plan = { summary: string; level: string; skills: string[]; rounds: P
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
+/** The prompt is content/prompts/interview/plan.md; this fills in the job and what is known about the candidate. */
 export function planPrompt(input: { description: string; company: string | null; profile: Profile; rejected?: string[] }): string {
   const { profile } = input;
-  const me = [profile.role && `role: ${profile.role}`, profile.level && `level: ${profile.level}`, profile.companyStyle && `aiming for: ${profile.companyStyle}`].filter(Boolean).join("; ");
-  const lines = [
-    "You plan a mock interview loop for a candidate who is applying for the job below.",
-    "",
-    "<job>",
-    `Company: ${input.company ?? "not given"}`,
-    "Description:",
-    input.description,
-    "</job>",
-    me ? `\nAbout the candidate: ${me}.` : "",
-    "",
-    "Decide which rounds this job's real interview loop would most likely have, and in which order.",
-    "Round types:",
-    "- dsa: coding on data structures and algorithms, with a code editor",
-    "- lld: low-level design, object-oriented classes and patterns, with a class sketch",
-    "- hld: high-level system design, services and scale, with a whiteboard",
-    "- final: a conversation about the candidate's background, projects, behaviour and fit for this job, no workspace",
-    "",
-    "Rules:",
-    `- ${ROUNDS_MIN} to ${ROUNDS_MAX} rounds, usually 3 to 5. Only rounds this job would really have: a role with no system design in it gets no hld round, a junior role gets less design.`,
-    "- Order them as real loops go: coding first, design next, the final conversation last.",
-    `- timeBoxMin: whole minutes, ${TIME_BOX_MIN} to ${TIME_BOX_MAX}. Typically 45 for coding and design and 30 for the final.`,
-    `- ceiling (only for dsa rounds): ${CEILING_VALUES.join(", ")}. The hardest coding problem a person at this level would be given.`,
-    `- why: one sentence of at most ${WHY_MAX} characters saying which part of the job made you choose the round.`,
-    "- Use what the description says. Use what you know of how the named company interviews only when you are confident of it. Never invent facts about the company.",
-    "- Also read the job itself: summary (one or two sentences), level (for example \"senior backend engineer\"), and skills (the 3 to 12 technologies or skills that matter most, short names).",
-    "",
-    'Answer with one JSON object and nothing else: {"summary":"","level":"","skills":[""],"rounds":[{"type":"dsa","timeBoxMin":45,"ceiling":"medium","why":""}]}',
-  ];
-  if (input.rejected?.length) lines.push("", "Your previous answer was rejected for these reasons:", ...input.rejected.slice(0, 8).map((r) => `- ${r}`), "Fix every one of them and answer again with the complete JSON object.");
-  return lines.filter((l, i, all) => !(l === "" && all[i - 1] === "")).join("\n");
+  const P = loadLabels("interview/plan-parts");
+  const me = [profile.role && fillPrompt(P.role, { value: profile.role }), profile.level && fillPrompt(P.level, { value: profile.level }), profile.companyStyle && fillPrompt(P.style, { value: profile.companyStyle })].filter(Boolean).join("; ");
+  return renderPrompt("interview/plan", {
+    company: input.company ?? "",
+    description: input.description,
+    me,
+    roundsMin: ROUNDS_MIN,
+    roundsMax: ROUNDS_MAX,
+    timeBoxMin: TIME_BOX_MIN,
+    timeBoxMax: TIME_BOX_MAX,
+    ceilings: CEILING_VALUES.join(", "),
+    whyMax: WHY_MAX,
+    rejected: bullets(input.rejected, 8),
+  });
 }
 
 function sentence(v: unknown, max: number, name: string, errors: string[]): string {

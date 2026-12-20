@@ -14,6 +14,8 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { alignWords, estimateWords, type Heard, type WordTime } from "./lesson/align";
+import { masterTrack } from "./lesson/master";
+import { FPS, SECONDS, compileTimeline } from "./lesson/timeline";
 import type { Lesson } from "./lesson/types";
 import { decodeWav, durationSec, encodeWav, resample, voicedRange } from "./lesson/wav";
 import { needsStart, startVoice, voiceStatus } from "./voiceEngine";
@@ -22,7 +24,15 @@ const ROOT = path.join(process.cwd(), "data", "lessons");
 const MADE = "v1"; // change when the way clips are made changes, so every clip is made again
 
 export type StepMediaDto = { file: string; durationSec: number; words: WordTime[]; aligned: boolean };
-export type MediaStatus = { state: "missing" | "building" | "ready" | "error"; done: number; total: number; error?: string; steps: (StepMediaDto | null)[] };
+export type MediaStatus = {
+  state: "missing" | "building" | "ready" | "error";
+  done: number;
+  total: number;
+  error?: string;
+  steps: (StepMediaDto | null)[];
+  /** When ready: the one audio file of the whole video (master-<hash>.wav, served like a clip), so the player fetches audio once. */
+  master?: string;
+};
 
 type Manifest = { version: 2; clips: Record<string, StepMediaDto> }; // keyed by the hash of the line
 type Job = { done: number; total: number; error?: string; running: boolean; cancelled?: boolean };
@@ -62,13 +72,40 @@ function valid(slug: string, m: Manifest, say: string): StepMediaDto | null {
   return e && fs.existsSync(path.join(dirOf(slug), e.file)) ? e : null;
 }
 
+const masterName = (lesson: Lesson) =>
+  `master-${createHash("sha1").update(`${MADE}\nmaster\n${FPS}\n${JSON.stringify(SECONDS)}\n${lesson.steps.map((s) => hashOf(s.say)).join(",")}`).digest("hex").slice(0, 8)}.wav`;
+
+/**
+ * The one audio file of the whole video, made from the step clips once they are all there (a few hundred milliseconds) and kept:
+ * its name carries a hash of every line and of the timing, so it is made again only when a line changes. Null when a clip is missing.
+ * Older masters of the lesson are removed; the clips themselves never are.
+ */
+function ensureMaster(slug: string, lesson: Lesson, m: Manifest): string | null {
+  const clips = lesson.steps.map((s) => valid(slug, m, s.say));
+  if (!clips.length || clips.some((c) => !c)) return null;
+  const name = masterName(lesson);
+  const file = path.join(dirOf(slug), name);
+  if (fs.existsSync(file)) return name;
+  try {
+    const timeline = compileTimeline(lesson.steps, clips.map((c) => ({ durationSec: c!.durationSec, words: c!.words, url: "" })));
+    const pcms = clips.map((c) => decodeWav(fs.readFileSync(path.join(dirOf(slug), c!.file))));
+    const tmp = `${file}.tmp`;
+    fs.writeFileSync(tmp, encodeWav(masterTrack(timeline, pcms, pcms[0].rate)));
+    fs.renameSync(tmp, file);
+    for (const f of fs.readdirSync(dirOf(slug))) if (/^master-[0-9a-f]{8}\.wav$/.test(f) && f !== name) fs.rmSync(path.join(dirOf(slug), f), { force: true });
+    return name;
+  } catch {
+    return null; // the player then plays the clips one by one, as before
+  }
+}
+
 export function mediaStatus(slug: string, lesson: Lesson): MediaStatus {
   const m = readManifest(slug);
   const steps = lesson.steps.map((s) => valid(slug, m, s.say));
   const done = steps.filter(Boolean).length;
   const job = jobs.get(slug);
   if (job?.running) return { state: "building", done: job.done, total: steps.length, steps };
-  if (done === steps.length) return { state: "ready", done, total: steps.length, steps };
+  if (done === steps.length) return { state: "ready", done, total: steps.length, steps, master: ensureMaster(slug, lesson, m) ?? undefined };
   if (job?.error) return { state: "error", done, total: steps.length, error: job.error, steps };
   return { state: "missing", done, total: steps.length, steps };
 }
@@ -101,7 +138,7 @@ export function removeMedia(slug: string): { ok: true } | { ok: false; error: st
 
 /** Where a clip file is on disk, only for names this module makes. */
 export function clipPath(slug: string, file: string): string | null {
-  if (!/^(clip|step-\d{2})-[0-9a-f]{8}\.wav$/.test(file)) return null;
+  if (!/^(clip|step-\d{2}|master)-[0-9a-f]{8}\.wav$/.test(file)) return null;
   const p = path.join(dirOf(slug), file);
   return fs.existsSync(p) ? p : null;
 }

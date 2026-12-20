@@ -6,9 +6,8 @@
 // round through its states (ready, live, paused, ended) and handles the keyboard. Between rounds the BreakScreen takes over.
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Check, Code2, Keyboard, Loader2, MessagesSquare, Mic, Pause, PenLine, PenTool, Play, RotateCw, Square, WifiOff, X } from "lucide-react";
+import { Check, Code2, Keyboard, Loader2, MessagesSquare, Mic, Pause, PenLine, PenTool, Play, RotateCw, Square, WifiOff, X } from "lucide-react";
 import { workspaceView } from "@/lib/interviewScene";
 import { INTERVIEWER_NAMES, ROUND_LABEL, type LoopStatus, type PublicLoop, type RoundStatus } from "@/lib/interviewTypes";
 import { BreakScreen } from "./BreakScreen";
@@ -25,6 +24,7 @@ import { useVoiceEngine } from "./hooks/useVoiceEngine";
 import { CodeWorkspace } from "./workspaces/CodeWorkspace";
 import { DesignWorkspace } from "./workspaces/DesignWorkspace";
 import { WhiteboardWorkspace } from "./workspaces/WhiteboardWorkspace";
+import { BackLink } from "@/components/ui";
 
 type Phase = "ready" | "live" | "paused" | "ended";
 type PatchResult = { ok: true } | { ok: false; error: string };
@@ -326,9 +326,9 @@ function Room({ loop, roundIndex, words, autoStart }: RoomProps) {
     <div className="flex min-h-[calc(100dvh-3.5rem)] flex-col gap-3 px-3 py-3 sm:px-4 lg:h-screen lg:min-h-0">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-4">
-          <Link href="/interview" aria-label="Back to Interview" className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 text-slate-300 transition hover:bg-white/[0.06] hover:text-white">
-            <ArrowLeft size={16} />
-          </Link>
+          <BackLink href="/interview" flush>
+            Interview
+          </BackLink>
           <div className="min-w-0">
             <h1 className="truncate text-sm font-bold text-white">{round.type === "final" ? ROUND_LABEL.final : `${ROUND_LABEL[round.type]} round`}</h1>
             <p className="text-[11px] text-slate-500">
