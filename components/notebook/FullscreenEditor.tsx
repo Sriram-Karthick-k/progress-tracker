@@ -5,7 +5,8 @@ import dynamic from "next/dynamic";
 import { Eye, Pencil, Save, X, Trash2 } from "lucide-react";
 import { noteApi, previewNote, readNote } from "@/components/notebook/noteClient";
 import { useLiveNotes } from "@/components/notebook/liveClient";
-import { CodeEditor } from "@/components/CodeEditor";
+import { CodeEditor } from "@/components/CodeEditor";
+import { Button } from "@/components/ui";
 
 // dynamic + ssr:false: NotebookContent pulls in Excalidraw/Mermaid, and a
 // static import here would drag that into the root layout's shared bundle
@@ -132,12 +133,9 @@ export function FullscreenEditor({
         <button onClick={() => setPreview((p) => !p)} title="Toggle full preview (Ctrl+Shift+V)" aria-label="Toggle preview" className={iconBtn}>
           {preview ? <Pencil size={16} /> : <Eye size={16} />}
         </button>
-        <button
-          onClick={save}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-sm font-semibold text-emerald-300 transition hover:bg-emerald-500/25"
-        >
+        <Button variant="success" onClick={save}>
           <Save size={15} /> Save
-        </button>
+        </Button>
         {created && !confirmDel && (
           <button onClick={() => setConfirmDel(true)} title="Delete note" aria-label="Delete note" className={`${iconBtn} hover:border-rose-500/40 hover:text-rose-300`}>
             <Trash2 size={16} />
@@ -146,8 +144,8 @@ export function FullscreenEditor({
         {created && confirmDel && (
           <span className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/40 bg-rose-500/10 px-2 py-1 text-xs text-rose-200">
             Delete?
-            <button onClick={del} className="rounded bg-rose-500/25 px-2 py-0.5 font-semibold text-rose-100 hover:bg-rose-500/40">Yes</button>
-            <button onClick={() => setConfirmDel(false)} className="rounded px-2 py-0.5 text-slate-300 hover:text-white">No</button>
+            <Button variant="ghost" size="sm" onClick={del}>Yes</Button>
+            <Button variant="ghost" size="sm" onClick={() => setConfirmDel(false)}>No</Button>
           </span>
         )}
         <button onClick={onClose} title="Close (Esc)" aria-label="Close" className={iconBtn}>
@@ -158,25 +156,19 @@ export function FullscreenEditor({
       {incoming !== null && (
         <div role="alert" className="flex flex-wrap items-center gap-2 border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-sm text-amber-200">
           <span className="min-w-0 flex-1">This note changed on disk while you were editing.</span>
-          <button
-            onClick={() => {
+          <Button variant="ghost" size="sm" onClick={() => {
               onDisk.current = incoming;
               setValue(incoming);
               setIncoming(null);
-            }}
-            className="rounded-md bg-amber-500/25 px-2.5 py-1 font-semibold text-amber-100 hover:bg-amber-500/40"
-          >
+            }}>
             Load disk version
-          </button>
-          <button
-            onClick={() => {
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => {
               onDisk.current = incoming;
               setIncoming(null);
-            }}
-            className="rounded-md px-2.5 py-1 text-amber-200 hover:text-white"
-          >
+            }}>
             Keep mine
-          </button>
+          </Button>
         </div>
       )}
 

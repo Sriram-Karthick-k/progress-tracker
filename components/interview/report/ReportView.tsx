@@ -119,7 +119,7 @@ export function ReportView({ loop: initial, canEdit }: { loop: PublicLoop; canEd
 
   return (
     <div className={PAGE}>
-      <BackLink href="/interview">Interview</BackLink>
+      <BackLink phoneOnly href="/interview">Interview</BackLink>
       <PageHeader title={`Interview ${loop.n}`} subtitle={subtitle} actions={menu.length ? <ActionMenu items={menu} label="More actions" /> : undefined} />
 
       {(analysis.running || notice) && (
@@ -149,11 +149,11 @@ export function ReportView({ loop: initial, canEdit }: { loop: PublicLoop; canEd
                 <h2 className="text-lg font-bold text-white">{VERDICT_LABEL[report.verdict]}</h2>
                 <p className="mt-2 text-sm leading-relaxed text-slate-300">{report.summary}</p>
                 <div className="mt-4">
-                  <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">Next three things to practise</div>
+                  <div className="mb-2 text-2xs font-bold uppercase tracking-wider text-slate-400">Next three things to practise</div>
                   <ol className="space-y-2">
                     {report.actions.map((a, i) => (
                       <li key={i} className="flex gap-2.5 text-sm text-slate-200">
-                        <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-indigo-500/20 text-[11px] font-bold text-indigo-200">{i + 1}</span>
+                        <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-indigo-500/20 text-2xs font-bold text-indigo-200">{i + 1}</span>
                         {a}
                       </li>
                     ))}

@@ -515,7 +515,6 @@
 [data-theme="noir"] .md-body figure.md-diagram,
 [data-theme="noir"] .md-body .md-excalidraw-wrap { border-color: rgb(255 255 255 / 0.18); }
 /* the neon highlights */
-[data-theme="noir"] a[aria-current="page"] { box-shadow: inset 2px 0 0 rgb(var(--neon)); }
 [data-theme="noir"] .md-body a { text-decoration-color: rgb(var(--neon) / 0.75); }
 [data-theme="noir"] .md-body a:hover { color: rgb(var(--neon)); text-decoration-color: rgb(var(--neon)); }
 [data-theme="noir"] .md-body blockquote { border-left-color: rgb(var(--neon) / 0.75); }

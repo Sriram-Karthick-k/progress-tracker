@@ -21,7 +21,7 @@ export function RoundStepper({ rounds, current }: { rounds: StepperRound[]; curr
           <li
             key={r.i}
             aria-current={here ? "step" : undefined}
-            className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
+            className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-2xs font-semibold ${
               here ? "border-indigo-400/50 bg-indigo-500/20 text-white" : past ? "border-emerald-400/25 bg-emerald-500/10 text-emerald-200" : "border-white/10 text-slate-500"
             } ${r.status === "skipped" ? "line-through" : ""}`}
           >

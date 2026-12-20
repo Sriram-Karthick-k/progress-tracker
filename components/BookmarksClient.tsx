@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Search, SearchX, Flag, Bookmark } from "lucide-react";
-import { Card, PageHeader, PAGE } from "@/components/ui";
+import { Search, Flag } from "lucide-react";
+import { Card, PageHeader, PAGE, Pagination, usePagination } from "@/components/ui";
 import { EmptyState } from "@/components/EmptyState";
 import { ItemRow } from "@/components/ItemRow";
 import { RevisitFlag } from "@/components/RevisitFlag";
@@ -34,6 +34,8 @@ export function BookmarksClient({ notes }: { notes: NoteListing[] }) {
       (filter === "ALL" || i.kind === filter) &&
       (!query || `${i.title} ${i.sub} ${i.kind}`.toLowerCase().includes(query))
   );
+
+  const pager = usePagination(shown, { initialSize: 25, resetKey: `${filter}|${query}`, storageKey: "bookmarks" });
 
   return (
     <div className={PAGE}>
@@ -77,24 +79,28 @@ export function BookmarksClient({ notes }: { notes: NoteListing[] }) {
         !ready ? (
           <Card className="px-4 py-16 text-center text-sm text-slate-500">Loading…</Card>
         ) : flagged.length === 0 ? (
-          <EmptyState icon={Bookmark} title="No bookmarks yet">
+          <EmptyState art="notes" title="No bookmarks yet">
             Hit the <Flag size={13} className="inline -translate-y-0.5 text-orange-400" /> flag on any problem, topic or note to bookmark it here.
           </EmptyState>
         ) : query ? (
-          <EmptyState icon={SearchX} title={`No matches for “${q}”`}>
+          <EmptyState art="search" title={`No matches for “${q}”`}>
             Try a different word, or clear the search.
           </EmptyState>
         ) : (
-          <EmptyState icon={Bookmark} title="Nothing flagged in this group yet">
+          <EmptyState art="notes" title="Nothing flagged in this group yet">
             Switch to All to see everything you have flagged.
           </EmptyState>
         )
       ) : (
         <div className="stagger space-y-2">
-          {shown.map((i) => (
+          {pager.slice.map((i) => (
             <ItemRow key={i.id} item={i} right={<RevisitFlag id={i.id} />} />
           ))}
         </div>
+      )}
+
+      {shown.length > 0 && (
+        <Pagination className="mt-4" page={pager.page} pageCount={pager.pageCount} total={pager.total} pageSize={pager.pageSize} onPage={pager.setPage} onPageSize={pager.setPageSize} noun="bookmarks" />
       )}
     </div>
   );

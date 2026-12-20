@@ -2,6 +2,7 @@
 
 import { Check, Loader2, RotateCw } from "lucide-react";
 import type { VoiceStatus } from "@/lib/voiceEngine";
+import { Button } from "@/components/ui";
 
 /** One line about the speech engine: ready (and on what), starting, or what went wrong with a Restart button. */
 export function EngineLine({ engine, onRestart }: { engine: VoiceStatus | null; onRestart: () => void }) {
@@ -24,9 +25,9 @@ export function EngineLine({ engine, onRestart }: { engine: VoiceStatus | null; 
     <span className="flex flex-wrap items-center gap-2 text-xs text-amber-200">
       <span className="min-w-0">{engine.detail}</span>
       {engine.state === "error" && (
-        <button type="button" onClick={onRestart} className="inline-flex items-center gap-1.5 rounded-md border border-amber-300/40 px-2 py-1 font-semibold hover:bg-amber-500/20">
+        <Button variant="ghost" size="sm" onClick={onRestart}>
           <RotateCw size={12} aria-hidden /> Restart
-        </button>
+        </Button>
       )}
     </span>
   );

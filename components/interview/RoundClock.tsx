@@ -11,7 +11,7 @@ export function RoundClock({ leftSec, over, running }: { leftSec: number; over: 
     <div className={`flex items-center gap-2 text-sm font-semibold tabular-nums ${tone}`} role="timer" aria-label={over ? "Time is up" : `${fmt(leftSec)} left`}>
       <Timer size={16} aria-hidden />
       <span>{over ? "Time is up" : `${fmt(leftSec)} left`}</span>
-      {!running && !over && <span className="rounded bg-white/[0.06] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">paused</span>}
+      {!running && !over && <span className="rounded bg-white/[0.06] px-1.5 py-0.5 text-2xs font-bold uppercase tracking-wider text-slate-400">paused</span>}
     </div>
   );
 }

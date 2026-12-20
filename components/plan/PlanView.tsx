@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CalendarDays, ChevronLeft, ChevronRight, Sparkles, Trash2 } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
 import { Card, PAGE } from "@/components/ui";
+import { EmptyState } from "@/components/EmptyState";
 import { Ring } from "@/components/Ring";
 import { useProgress } from "@/components/ProgressProvider";
 import { summarize } from "@/components/practice/shared";
@@ -91,7 +92,7 @@ export function PlanView({ week, plan: initial, today, weeks, sessions, next, se
     <div className={PAGE}>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">Weekly Plan</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">Weekly Plan</h1>
           <p className="mt-1 text-sm text-slate-400">Claude plans what to learn, revise and practise from what you have studied. Tasks tick themselves as you work.</p>
         </div>
         <PlanButton key={week} week={week} today={today} settings={settings} planned={weeks} />
@@ -103,8 +104,8 @@ export function PlanView({ week, plan: initial, today, weeks, sessions, next, se
         </Link>
         <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.02] px-4 py-2 text-sm font-semibold text-white">
           <CalendarDays size={15} className="text-slate-400" /> {weekLabel(week)}
-          {week === thisWeek && <span className="rounded-md bg-indigo-500 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-onaccent">This week</span>}
-          {week === addDays(thisWeek, 7) && <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-300">Next week</span>}
+          {week === thisWeek && <span className="rounded-md bg-indigo-500 px-1.5 py-0.5 text-2xs font-bold uppercase tracking-wide text-onaccent">This week</span>}
+          {week === addDays(thisWeek, 7) && <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-2xs font-bold uppercase tracking-wide text-slate-300">Next week</span>}
         </div>
         <Link href={navLink(nextW)} aria-label="Next week" className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 text-slate-300 transition hover:border-white/25 hover:text-white">
           <ChevronRight size={16} />
@@ -119,18 +120,14 @@ export function PlanView({ week, plan: initial, today, weeks, sessions, next, se
       {error && <div className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/[0.07] px-4 py-3 text-sm text-slate-200">{error}</div>}
 
       {!plan ? (
-        <Card className="grid place-items-center px-6 py-16 text-center">
-          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-indigo-500/15 text-indigo-300">
-            <Sparkles size={22} />
-          </div>
-          <h2 className="mt-4 text-lg font-semibold text-white">Nothing planned for {weekLabel(week)}</h2>
-          <p className="mt-1 max-w-md text-sm text-slate-400">
-            Tell Claude how much time you have and what you care about. It looks at what you have studied, what is due for revision and what is still new, and lays out each day.
-          </p>
-          <div className="mt-5">
-            <PlanButton key={`empty-${week}`} week={week} today={today} settings={settings} planned={weeks} />
-          </div>
-        </Card>
+        <EmptyState
+          art="plan"
+          title={`Nothing planned for ${weekLabel(week)}`}
+          action={<PlanButton key={`empty-${week}`} week={week} today={today} settings={settings} planned={weeks} />}
+          className="py-16"
+        >
+          Tell Claude how much time you have and what you care about. It looks at what you have studied, what is due for revision and what is still new, and lays out each day.
+        </EmptyState>
       ) : (
         <>
           <div className="mb-5 grid gap-4 lg:grid-cols-3">
@@ -139,11 +136,11 @@ export function PlanView({ week, plan: initial, today, weeks, sessions, next, se
                 <Ring pct={pct} size={84}>
                   <div>
                     <div className="text-xl font-bold tabular-nums text-white">{pct}%</div>
-                    <div className="-mt-0.5 text-[10px] text-slate-500">done</div>
+                    <div className="-mt-0.5 text-2xs text-slate-500">done</div>
                   </div>
                 </Ring>
                 <div className="min-w-0 flex-1">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">This week's idea</div>
+                  <div className="text-2xs font-bold uppercase tracking-wider text-slate-500">This week's idea</div>
                   <p className="mt-1 text-sm leading-relaxed text-slate-200">{plan.summary || "No summary was written for this week."}</p>
                 </div>
               </div>
@@ -167,12 +164,12 @@ export function PlanView({ week, plan: initial, today, weeks, sessions, next, se
               </div>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {mix.map(({ k, n }) => (
-                  <span key={k} className={`rounded-md border px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${KIND[k].chip}`}>
+                  <span key={k} className={`rounded-md border px-1.5 py-0.5 text-2xs font-bold uppercase tracking-wide ${KIND[k].chip}`}>
                     {n} {KIND[k].label}
                   </span>
                 ))}
               </div>
-              <div className="mt-3 flex items-center justify-between text-[11px] text-slate-600">
+              <div className="mt-3 flex items-center justify-between text-2xs text-slate-600">
                 <span>
                   {plan.goal ? `${plan.goal.hoursPerDay} h a day` : ""}
                   {plan.goal && plan.goal.daysOff.length ? ` · off ${plan.goal.daysOff.map((d) => WEEKDAYS[weekdayOf(d)]).join(", ")}` : ""}
@@ -244,7 +241,7 @@ function DayCard({
             <span className={`text-lg font-bold ${isToday ? "text-indigo-500" : "text-white"}`}>{wd}</span>
             <span className="text-sm text-slate-500">{shortDate(day.date)}</span>
           </div>
-          {isToday && <span className="rounded-md bg-indigo-500 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-onaccent">Today</span>}
+          {isToday && <span className="rounded-md bg-indigo-500 px-1.5 py-0.5 text-2xs font-bold uppercase tracking-wide text-onaccent">Today</span>}
           {!empty && (
             <div className="text-xs text-slate-500 sm:mt-1">
               {done} of {tasks.length} done · {minutesText(planned)}
@@ -252,7 +249,7 @@ function DayCard({
           )}
         </div>
         <div className="min-w-0 flex-1">
-          {day.focus && !empty && <div className="mb-1 px-2 text-xs font-semibold uppercase tracking-wide text-slate-400">{day.focus}</div>}
+          {day.focus && !empty && <div className="mb-1 px-2 text-xs font-semibold text-slate-400">{day.focus}</div>}
           {empty ? (
             <div className="px-2 py-2 text-sm text-slate-500">{off ? "Day off" : past ? "Nothing was planned" : "Nothing planned. A free day."}</div>
           ) : (

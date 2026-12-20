@@ -10,7 +10,7 @@ import {
 import { PROBLEMS } from "@/lib/seed-data";
 import { RESOURCE_DOMAINS, allTopics, topicProgressId } from "@/lib/learn";
 import { weightedPct, statusCounts, STATUS_META, STATUSES, DIFF_COLOR } from "@/lib/status";
-import { Card, SectionTitle, PageHeader, PAGE } from "@/components/ui";
+import { Card, SectionTitle, PageHeader, PAGE, toast, ButtonLink } from "@/components/ui";
 import { ProgressBar } from "@/components/ProgressBar";
 import { CountUp } from "@/components/CountUp";
 import { StatusDonut } from "@/components/Charts";
@@ -130,7 +130,7 @@ export function DashboardClient({ notes }: { notes: NoteListing[] }) {
       try {
         replaceAll(JSON.parse(String(rd.result)));
       } catch {
-        alert("Invalid backup file.");
+        toast.error("That is not a backup file", { description: "Choose a file made by Export." });
       }
     };
     rd.readAsText(f);
@@ -174,7 +174,7 @@ export function DashboardClient({ notes }: { notes: NoteListing[] }) {
           <Link key={s.label} href={s.href} className="group min-w-0">
             <Card lift className="h-full p-4 group-hover:border-white/25 sm:p-5">
               <div className="flex items-center justify-between gap-2">
-                <div className="truncate text-[11px] font-bold uppercase tracking-wider text-slate-400 sm:text-xs">{s.label}</div>
+                <div className="truncate text-2xs font-bold uppercase tracking-wider text-slate-400 sm:text-xs">{s.label}</div>
                 <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg ${s.tint}`}>
                   <s.Icon size={15} />
                 </span>
@@ -283,21 +283,18 @@ export function DashboardClient({ notes }: { notes: NoteListing[] }) {
               <div className="mb-3 space-y-0.5">
                 {revisitShown.map((x) => (
                   <Link key={x.id} href={x.href} className="group flex items-center gap-2.5 rounded-lg px-2 py-2 transition hover:bg-white/[0.04]">
-                    <span className={`shrink-0 rounded-md border px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${kindClass(x.kind)}`}>{x.kind}</span>
+                    <span className={`shrink-0 rounded-md border px-1.5 py-0.5 text-2xs font-bold uppercase tracking-wide ${kindClass(x.kind)}`}>{x.kind}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm text-slate-200 group-hover:text-white">{x.title}</span>
-                      {x.sub && <span className="block truncate text-[11px] text-slate-500">{x.sub}</span>}
+                      {x.sub && <span className="block truncate text-2xs text-slate-500">{x.sub}</span>}
                     </span>
                   </Link>
                 ))}
               </div>
               {revisitMore > 0 && (
-                <Link
-                  href="/notes"
-                  className="mt-auto inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-xs font-medium text-slate-300 transition hover:border-white/20 hover:text-white"
-                >
+                <ButtonLink href="/notes" className="mt-auto">
                   {revisitMore} more in Bookmarks <ArrowRight size={13} />
-                </Link>
+                </ButtonLink>
               )}
             </>
           )}
@@ -326,7 +323,7 @@ export function DashboardClient({ notes }: { notes: NoteListing[] }) {
                     <Icon size={14} className="mt-0.5 shrink-0 text-slate-500 group-hover:text-indigo-300" />
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-xs font-medium text-slate-200 group-hover:text-white">{e.item.label}</div>
-                      <div className="truncate text-[11px] text-slate-500">{e.summary}</div>
+                      <div className="truncate text-2xs text-slate-500">{e.summary}</div>
                     </div>
                   </Link>
                 );

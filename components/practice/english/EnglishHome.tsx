@@ -10,7 +10,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, BookOpenText, Loader2, MessagesSquare, Play } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
-import { Card, PageHeader, SectionTitle, PAGE, BackLink } from "@/components/ui";
+import { Card, PageHeader, SectionTitle, PAGE, BackLink, Button, LoadMore, useInfinite } from "@/components/ui";
 import { EngineLine } from "@/components/interview/EngineLine";
 import { useMediaQuery } from "@/components/interview/hooks/useMediaQuery";
 import { useVoiceEngine } from "@/components/interview/hooks/useVoiceEngine";
@@ -27,13 +27,13 @@ export function EnglishHome({ sessions, words }: { sessions: EnglishSummary[]; w
   const [topic, setTopic] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [allWords, setAllWords] = useState(false);
 
   // a conversation that was opened and never used says nothing, so it is not listed
   const used = sessions.filter((s) => s.opener || s.spoken > 0);
   const open = used.find((s) => !s.endedAt);
   const done = used.filter((s) => s !== open);
-  const shown = allWords ? words : words.slice(0, WORDS_SHOWN);
+  const wordFeed = useInfinite(words.length, WORDS_SHOWN);
+  const talkFeed = useInfinite(done.length, 6);
 
   async function start() {
     setBusy(true);
@@ -51,7 +51,7 @@ export function EnglishHome({ sessions, words }: { sessions: EnglishSummary[]; w
 
   return (
     <div className={PAGE}>
-      <BackLink href="/practice">Practice</BackLink>
+      <BackLink phoneOnly href="/practice">Practice</BackLink>
       <PageHeader title="English" subtitle="Talk out loud with Sam, who gives you the words as you go and says what they mean. It is not a test: nothing is scored, and nobody is judging how you speak." />
 
       <div className="space-y-6">
@@ -66,7 +66,7 @@ export function EnglishHome({ sessions, words }: { sessions: EnglishSummary[]; w
             </div>
           </div>
 
-          <label htmlFor="english-topic" className="mt-4 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          <label htmlFor="english-topic" className="mt-4 block text-2xs font-semibold uppercase tracking-wider text-slate-500">
             Talk about <span className="font-normal normal-case tracking-normal text-slate-500">(optional)</span>
           </label>
           <input
@@ -82,15 +82,10 @@ export function EnglishHome({ sessions, words }: { sessions: EnglishSummary[]; w
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             {wide !== false ? <EngineLine engine={voice.info} onRestart={() => void voice.restart()} /> : <span className="text-xs text-slate-500">Talking runs on the PC.</span>}
-            <button
-              type="button"
-              onClick={() => void start()}
-              disabled={busy || wide === false || !engineReady}
-              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 px-6 text-sm font-semibold text-onaccent transition hover:brightness-110 disabled:opacity-50 sm:w-auto"
-            >
+            <Button variant="primary" onClick={() => void start()} disabled={busy || wide === false || !engineReady} className="w-full sm:w-auto">
               {busy ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Play size={16} aria-hidden />}
               {busy ? "Starting…" : "Start talking"}
-            </button>
+            </Button>
           </div>
           {error && (
             <p role="alert" className="mt-3 rounded-lg border border-rose-400/30 bg-rose-500/10 p-3 text-xs text-rose-200">
@@ -129,15 +124,11 @@ export function EnglishHome({ sessions, words }: { sessions: EnglishSummary[]; w
           ) : (
             <>
               <ul className="grid gap-2.5 sm:grid-cols-2">
-                {shown.map((w) => (
+                {words.slice(0, wordFeed.shown).map((w) => (
                   <WordItem key={w.word.toLowerCase()} w={w} />
                 ))}
               </ul>
-              {words.length > WORDS_SHOWN && (
-                <button type="button" onClick={() => setAllWords((v) => !v)} className="mt-3 text-xs font-semibold text-indigo-300 hover:text-indigo-200">
-                  {allWords ? "Show fewer" : `Show all ${words.length}`}
-                </button>
-              )}
+              <LoadMore more={wordFeed.more} shown={wordFeed.shown} total={words.length} sentinel={wordFeed.sentinel} onMore={wordFeed.showMore} />
             </>
           )}
         </section>
@@ -145,15 +136,15 @@ export function EnglishHome({ sessions, words }: { sessions: EnglishSummary[]; w
         <section aria-label="Conversations">
           <SectionTitle>Conversations</SectionTitle>
           {done.length === 0 ? (
-            <EmptyState icon={MessagesSquare} title="No conversations yet">
+            <EmptyState art="interview" title="No conversations yet">
               The first one is a few minutes of talking, nothing more.
             </EmptyState>
           ) : (
             <Card className="divide-y divide-white/5 overflow-hidden">
-              {done.map((s) => (
+              {done.slice(0, talkFeed.shown).map((s) => (
                 <Link key={s.id} href={`/practice/english/${s.id}`} className="flex items-center gap-3 px-4 py-3.5 transition hover:bg-white/[0.03] sm:px-5">
                   <div className="min-w-0 flex-1">
-                    <p className="flex flex-wrap items-center gap-x-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <p className="flex flex-wrap items-center gap-x-2 text-2xs font-bold uppercase tracking-wider text-slate-500">
                       <span>Conversation {s.id}</span>
                       <LocalDate iso={s.endedAt ?? s.createdAt} />
                     </p>
@@ -165,6 +156,7 @@ export function EnglishHome({ sessions, words }: { sessions: EnglishSummary[]; w
                   <ArrowRight size={15} className="shrink-0 text-slate-500" aria-hidden />
                 </Link>
               ))}
+              <LoadMore more={talkFeed.more} shown={talkFeed.shown} total={done.length} sentinel={talkFeed.sentinel} onMore={talkFeed.showMore} />
             </Card>
           )}
         </section>

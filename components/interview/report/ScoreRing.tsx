@@ -41,7 +41,7 @@ export function ScoreRing({ score, verdict, size = 128, showVerdict = true }: { 
             <div className="font-extrabold leading-none text-white" style={{ fontSize: size * (small ? 0.36 : 0.3) }}>
               <CountUp value={shown} />
             </div>
-            {!small && <div className="mt-0.5 text-[11px] uppercase tracking-wider text-slate-400">of 100</div>}
+            {!small && <div className="mt-0.5 text-2xs uppercase tracking-wider text-slate-400">of 100</div>}
           </div>
         </div>
       </div>

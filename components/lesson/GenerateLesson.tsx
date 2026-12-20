@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Check, Loader2, Mic, Sparkles, Square, X } from "lucide-react";
 import type { LessonJobView } from "@/lib/lessonJob";
 import { MAX_REQUEST, MIN_REQUEST } from "@/lib/lessonPath";
+import { Select, Button, ButtonLink } from "@/components/ui";
 
 // The "Make a video" button of the Lessons page and its window: describe a topic, Claude writes the lesson, it is saved in
 // the folder that is open (or the one the request names), and the voice-over is made. The job runs on the server, so the
@@ -37,9 +38,9 @@ function Progress({ job, now, onStop }: { job: LessonJobView; now: number; onSto
       </ul>
       <div className="mt-5 flex items-center justify-between gap-3 text-xs text-slate-500">
         <span>This takes a few minutes. You can close this window; it keeps going.</span>
-        <button type="button" onClick={onStop} className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 font-semibold text-slate-300 transition hover:border-rose-400/50 hover:text-rose-300">
+        <Button size="sm" onClick={onStop} className="shrink-0">
           <Square size={11} aria-hidden /> Stop
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -143,10 +144,10 @@ export function GenerateLesson({ folder, folders, openOnLoad = false }: { folder
     <div className="fixed inset-0 z-50 grid place-items-center p-4">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setOpen(false)} />
       <div role="dialog" aria-modal="true" aria-label="Make a video" className="relative max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-white/10 bg-slate-900 p-6 shadow-2xl">
-        <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="absolute right-4 top-4 rounded-md p-1 text-slate-500 transition hover:text-white">
+        <Button variant="link" onClick={() => setOpen(false)} aria-label="Close" className="absolute right-4 top-4">
           <X size={16} aria-hidden />
-        </button>
-        <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-400">Lessons</div>
+        </Button>
+        <div className="text-2xs font-bold uppercase tracking-wider text-indigo-400">Lessons</div>
         <h2 className="mt-1 text-xl font-bold tracking-tight text-white">Make a video with Claude</h2>
         <p className="mt-1 text-sm text-slate-400">Claude writes the lesson, draws it, and the voice-over is recorded on this PC.</p>
 
@@ -164,9 +165,9 @@ export function GenerateLesson({ folder, folders, openOnLoad = false }: { folder
                     <div className="font-semibold text-white">{finished.lesson.title}</div>
                     <div className="text-slate-400">Saved in {finished.lesson.folder || "the top level"}</div>
                   </div>
-                  <Link href={`/lessons/${finished.lesson.slug}`} onClick={() => setOpen(false)} className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-indigo-500 px-3.5 py-2 text-sm font-semibold text-onaccent transition hover:bg-indigo-400">
+                  <ButtonLink variant="primary" href={`/lessons/${finished.lesson.slug}`} onClick={() => setOpen(false)} className="shrink-0">
                     Open <ArrowRight size={14} aria-hidden />
-                  </Link>
+                  </ButtonLink>
                 </div>
                 {finished.note && <p className="mt-3 text-xs text-slate-400">{finished.note}</p>}
                 <Voice job={finished} />
@@ -180,9 +181,9 @@ export function GenerateLesson({ folder, folders, openOnLoad = false }: { folder
                 </div>
               </div>
             )}
-            <button type="button" onClick={() => setHidden(finished.id)} className="mt-4 text-sm font-medium text-indigo-500 transition hover:text-indigo-400">
+            <Button variant="link" onClick={() => setHidden(finished.id)} className="mt-4">
               {finished.state === "done" ? "Make another video" : "Change the request"}
-            </button>
+            </Button>
           </div>
         ) : (
           <>
@@ -191,7 +192,7 @@ export function GenerateLesson({ folder, folders, openOnLoad = false }: { folder
                 <label htmlFor="gen-request" className="text-sm font-semibold text-white">
                   What should the video teach?
                 </label>
-                <span className="text-[11px] tabular-nums text-slate-600">
+                <span className="text-2xs tabular-nums text-slate-600">
                   {request.length}/{MAX_REQUEST}
                 </span>
               </div>
@@ -214,21 +215,14 @@ export function GenerateLesson({ folder, folders, openOnLoad = false }: { folder
               <label htmlFor="gen-folder" className="text-sm font-semibold text-white">
                 Save in
               </label>
-              <select id="gen-folder" value={where} onChange={(e) => setWhere(e.target.value)} className={`${FIELD} mt-2`}>
-                <option value="">Video lessons (top level)</option>
-                {folders.map((f) => (
-                  <option key={f} value={f}>
-                    {f}
-                  </option>
-                ))}
-              </select>
+              <Select id="gen-folder" label="Save in" className="mt-2" value={where} onValueChange={setWhere} options={[{ value: "", label: "Video lessons (top level)" }, ...folders.map((f) => ({ value: f, label: f }))]} />
               <p className="mt-2 text-xs text-slate-500">Or name a folder in the request, like “in LLD”, and it goes there instead.</p>
             </div>
 
             {available ? (
-              <button type="button" onClick={start} disabled={tooShort} className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-500 px-4 py-3 text-sm font-semibold text-onaccent transition hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-50">
+              <Button variant="primary" size="lg" onClick={start} disabled={tooShort} className="mt-5 w-full">
                 <Sparkles size={15} aria-hidden /> Make the video
-              </button>
+              </Button>
             ) : (
               <div className="mt-5 rounded-xl border border-amber-500/30 bg-amber-500/[0.06] px-4 py-3 text-sm text-slate-300">
                 A video can only be made from the PC that runs the app, with the <code className="text-slate-200">claude</code> command installed.
@@ -243,11 +237,7 @@ export function GenerateLesson({ folder, folders, openOnLoad = false }: { folder
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-2 rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-onaccent shadow-lg shadow-indigo-500/20 transition hover:bg-indigo-400"
-      >
+      <Button variant="primary" onClick={() => setOpen(true)}>
         {running && reported ? (
           <>
             <Loader2 size={15} className="animate-spin" aria-hidden /> Making · {clock(now - reported.startedAt)}
@@ -257,7 +247,7 @@ export function GenerateLesson({ folder, folders, openOnLoad = false }: { folder
             <Sparkles size={15} aria-hidden /> Generate video
           </>
         )}
-      </button>
+      </Button>
       {mounted && open && createPortal(dialog, document.body)}
     </>
   );

@@ -2,14 +2,14 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { History, Search, SearchX, CheckCircle2, Star, Flag, RefreshCw } from "lucide-react";
+import { History, Search, CheckCircle2, Star, Flag, RefreshCw } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
-import { Card, PageHeader, PAGE } from "@/components/ui";
+import { Card, PageHeader, PAGE, Select, LoadMore, useInfinite } from "@/components/ui";
 import { useProgress } from "@/components/ProgressProvider";
 import { getFeed, groupByDay, FeedEntry } from "@/lib/activityFeed";
 import type { ActivityEvent } from "@/lib/progress";
 
-const PAGE_SIZE = 60;
+const PAGE_SIZE = 40; // days are drawn this many events at a time
 
 function iconFor(changes: ActivityEvent["changes"]) {
   if (changes.status) return changes.status.to === "DONE" ? CheckCircle2 : RefreshCw;
@@ -37,7 +37,6 @@ export default function ActivityPage() {
   const [feed, setFeed] = useState<FeedEntry[]>([]);
   const [kind, setKind] = useState("");
   const [q, setQ] = useState("");
-  const [limit, setLimit] = useState(PAGE_SIZE);
 
   // events live in the same file-backed store as progress but aren't part of
   // React state, so refresh on the same "prep-activity" ping everything else uses.
@@ -59,11 +58,8 @@ export default function ActivityPage() {
     });
   }, [feed, kind, q]);
 
-  const groups = useMemo(() => groupByDay(filtered.slice(0, limit)), [filtered, limit]);
-  const hasMore = filtered.length > limit;
-
-  const selectCls =
-    "rounded-xl border border-white/10 bg-slate-900/70 px-3 py-2 text-sm text-slate-200 outline-none transition hover:border-white/20 focus:border-indigo-500";
+  const more = useInfinite(filtered.length, PAGE_SIZE, `${kind}|${q}`);
+  const groups = useMemo(() => groupByDay(filtered.slice(0, more.shown)), [filtered, more.shown]);
 
   return (
     <div className={PAGE}>
@@ -89,33 +85,22 @@ export default function ActivityPage() {
               <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
               <input
                 value={q}
-                onChange={(e) => {
-                  setQ(e.target.value);
-                  setLimit(PAGE_SIZE);
-                }}
+                onChange={(e) => setQ(e.target.value)}
                 placeholder="Search activity…"
                 className="w-full rounded-xl border border-white/10 bg-slate-900/70 py-2 pl-9 pr-3 text-sm text-slate-200 outline-none placeholder:text-slate-600 focus:border-indigo-500"
               />
             </div>
-            <select
-              className={selectCls}
+            <Select
+              label="Area"
+              className="sm:w-56"
               value={kind}
-              onChange={(e) => {
-                setKind(e.target.value);
-                setLimit(PAGE_SIZE);
-              }}
-            >
-              <option value="">All areas</option>
-              {kinds.map((k) => (
-                <option key={k} value={k}>
-                  {k}
-                </option>
-              ))}
-            </select>
+              onValueChange={setKind}
+              options={[{ value: "", label: "All areas" }, ...kinds.map((k) => ({ value: k, label: k }))]}
+            />
           </div>
 
           {filtered.length === 0 ? (
-            <EmptyState icon={SearchX} title="No activity matches these filters">
+            <EmptyState art="search" title="No activity matches these filters">
               Change the filters above, or clear the search.
             </EmptyState>
           ) : (
@@ -142,7 +127,7 @@ export default function ActivityPage() {
                                 {e.summary} · {e.item.sub}
                               </div>
                             </div>
-                            <span className="shrink-0 rounded-md border border-white/10 bg-white/[0.03] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                            <span className="shrink-0 rounded-md border border-white/10 bg-white/[0.03] px-1.5 py-0.5 text-2xs font-semibold uppercase tracking-wide text-slate-400">
                               {e.item.kind}
                             </span>
                             <span className="w-14 shrink-0 text-right text-xs tabular-nums text-slate-500">
@@ -155,14 +140,7 @@ export default function ActivityPage() {
                   </Card>
                 </div>
               ))}
-              {hasMore && (
-                <button
-                  onClick={() => setLimit((n) => n + PAGE_SIZE)}
-                  className="w-full rounded-xl border border-white/10 bg-white/[0.03] py-2.5 text-sm font-medium text-slate-300 transition hover:border-white/20 hover:text-white"
-                >
-                  Show more ({filtered.length - limit} remaining)
-                </button>
-              )}
+              <LoadMore more={more.more} shown={more.shown} total={filtered.length} sentinel={more.sentinel} onMore={more.showMore} />
             </div>
           )}
         </>

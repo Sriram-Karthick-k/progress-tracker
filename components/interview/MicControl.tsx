@@ -3,6 +3,7 @@
 import { Mic, MicOff } from "lucide-react";
 import type { TurnMode } from "@/lib/interviewTypes";
 import type { MicStatus } from "./hooks/useMicStream";
+import { IconButton, Button } from "@/components/ui";
 
 const SEGMENTS: { id: TurnMode; label: string; hint: string }[] = [
   { id: "auto", label: "Auto", hint: "The turn ends when you pause" },
@@ -45,21 +46,13 @@ export function MicControl({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-4">
-        <button
-          type="button"
-          onClick={onToggleMute}
-          disabled={!live}
-          aria-pressed={muted}
-          aria-label={muted ? "Unmute microphone (M)" : "Mute microphone (M)"}
-          title={muted ? "Unmute (M)" : "Mute (M)"}
-          className="relative grid h-14 w-14 shrink-0 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-slate-200 transition hover:bg-white/[0.08] disabled:opacity-40"
-        >
+        <IconButton label={muted ? "Unmute microphone (M)" : "Mute microphone (M)"} variant="secondary" size="lg" onClick={onToggleMute} disabled={!live} aria-pressed={muted} className="relative shrink-0">
           <svg className="absolute inset-0" viewBox="0 0 56 56" aria-hidden>
             <circle cx="28" cy="28" r={r} fill="none" stroke="currentColor" strokeOpacity="0.12" strokeWidth="3" />
             <circle cx="28" cy="28" r={r} fill="none" stroke="rgb(var(--c-emerald-400))" strokeWidth="3" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - shown)} transform="rotate(-90 28 28)" />
           </svg>
           {muted || !live ? <MicOff size={20} className="text-rose-300" /> : <Mic size={20} />}
-        </button>
+        </IconButton>
 
         <div className="min-w-0 flex-1">
           <div role="group" aria-label="Turn taking" className="inline-flex rounded-lg border border-white/10 bg-white/[0.03] p-0.5">
@@ -76,7 +69,7 @@ export function MicControl({
               </button>
             ))}
           </div>
-          <p className="mt-1.5 text-[11px] text-slate-500">{mode === "ptt" ? "Hold Space (or the button) while you talk" : muted ? "Muted. Press M to talk again" : "Just talk. The turn ends when you pause"}</p>
+          <p className="mt-1.5 text-2xs text-slate-500">{mode === "ptt" ? "Hold Space (or the button) while you talk" : muted ? "Muted. Press M to talk again" : "Just talk. The turn ends when you pause"}</p>
         </div>
       </div>
 
@@ -99,9 +92,9 @@ export function MicControl({
       {error && (
         <div role="alert" className="rounded-lg border border-rose-400/30 bg-rose-500/10 p-3 text-xs text-rose-200">
           <p>{error}</p>
-          <button type="button" onClick={onRetry} className="mt-2 rounded-md border border-rose-300/40 px-2.5 py-1 font-semibold hover:bg-rose-500/20">
+          <Button variant="danger" size="sm" onClick={onRetry} className="mt-2">
             Retry
-          </button>
+          </Button>
         </div>
       )}
     </div>

@@ -49,7 +49,7 @@ export function TranscriptViewer({ turns, moods }: { turns: Turn[]; moods: Map<n
                 <span className={`font-bold uppercase tracking-wide ${mine ? "text-indigo-200" : "text-slate-300"}`}>{mine ? "Me" : "Interviewer"}</span>
                 <span className="tabular-nums text-slate-500">{clock(t.t0)}</span>
                 {t.source === "typed" && <span className="text-slate-500">typed</span>}
-                {mood && <span className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${EMOTION_STYLE[mood].chip}`}>{EMOTION_STYLE[mood].name}</span>}
+                {mood && <span className={`rounded-full border px-2 py-0.5 text-2xs font-bold ${EMOTION_STYLE[mood].chip}`}>{EMOTION_STYLE[mood].name}</span>}
               </div>
               <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-slate-200">
                 {mine

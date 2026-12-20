@@ -6,6 +6,7 @@
 import { useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { ChevronDown, ChevronRight, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui";
 
 const Canvas = dynamic(() => import("./WhiteboardCanvas"), {
   ssr: false,
@@ -41,15 +42,15 @@ export function WhiteboardWorkspace({
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex items-center justify-between gap-3 border-b border-white/10 px-3 py-2">
-        <button type="button" onClick={() => setShowNotes((s) => !s)} aria-expanded={showNotes} className="flex items-center gap-1 text-xs font-semibold text-slate-400 transition hover:text-white">
+        <Button variant="link" size="sm" onClick={() => setShowNotes((s) => !s)} aria-expanded={showNotes}>
           {showNotes ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
           Notes
-        </button>
+        </Button>
         {!hideQuestion && (
-          <button type="button" onClick={() => setShowQuestion((s) => !s)} aria-expanded={showQuestion} className="flex items-center gap-1 text-xs font-semibold text-slate-400 transition hover:text-white">
+          <Button variant="link" size="sm" onClick={() => setShowQuestion((s) => !s)} aria-expanded={showQuestion}>
             {showQuestion ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
             Question as asked
-          </button>
+          </Button>
         )}
       </div>
       {!hideQuestion && showQuestion && <p className="max-h-40 overflow-y-auto border-b border-white/10 bg-white/[0.02] px-4 py-3 text-sm leading-relaxed text-slate-300">{problem || "The interviewer has not asked the question yet."}</p>}
@@ -65,7 +66,7 @@ export function WhiteboardWorkspace({
           spellCheck={false}
           aria-label="Notes"
           placeholder="Requirements, numbers (users, requests per second, storage), API sketch…"
-          className="w-full resize-y border-b border-white/10 bg-transparent p-3 font-mono text-[13px] leading-relaxed text-slate-200 outline-none placeholder:text-slate-600"
+          className="w-full resize-y border-b border-white/10 bg-transparent p-3 font-mono text-xs leading-relaxed text-slate-200 outline-none placeholder:text-slate-600"
         />
       )}
       <div className="min-h-0 flex-1" aria-label="Whiteboard">

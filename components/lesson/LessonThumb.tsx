@@ -131,7 +131,7 @@ export function LessonThumb({ lesson, minutes }: { lesson: Lesson; minutes: numb
       <span className="absolute bottom-2.5 left-2.5 grid h-8 w-8 place-items-center rounded-full bg-indigo-500/90 text-white shadow-lg shadow-indigo-500/30 transition duration-200 group-hover:scale-110 group-hover:bg-indigo-400">
         <Play size={14} fill="currentColor" className="ml-0.5" aria-hidden />
       </span>
-      <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-md bg-black/65 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-slate-100 backdrop-blur-sm">
+      <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-md bg-black/65 px-1.5 py-0.5 text-2xs font-semibold tabular-nums text-slate-100 backdrop-blur-sm">
         <Clock size={11} aria-hidden /> {minutes} min
       </span>
     </div>

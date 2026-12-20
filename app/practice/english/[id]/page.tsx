@@ -9,6 +9,11 @@ import { store } from "@/lib/interview";
 import { loopNumber } from "@/lib/interviewRoute";
 import { isLocalHost } from "@/lib/localOnly";
 import { HINT_MAX } from "@/lib/interviewVocab";
+import type { Metadata } from "next";
+
+export function generateMetadata({ params }: { params: { id: string } }): Metadata {
+  return { title: `English conversation ${params.id}` };
+}
 
 export const dynamic = "force-dynamic";
 

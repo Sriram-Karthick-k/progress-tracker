@@ -265,9 +265,9 @@ export function CommandPalette() {
             }}
             onKeyDown={onInputKey}
             placeholder="Search everything — videos, interviews, practice, notes, topics, problems…"
-            className="w-full bg-transparent py-3.5 text-[15px] text-slate-100 outline-none placeholder:text-slate-600"
+            className="w-full bg-transparent py-3.5 text-sm text-slate-100 outline-none placeholder:text-slate-600"
           />
-          <kbd className="shrink-0 rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-[10px] text-slate-500">
+          <kbd className="shrink-0 rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-2xs text-slate-500">
             esc
           </kbd>
         </div>
@@ -289,7 +289,7 @@ export function CommandPalette() {
               return (
                 <div key={`${r.href}-${i}`}>
                   {header && (
-                    <div className="px-3 pb-1 pt-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                    <div className="px-3 pb-1 pt-2.5 text-2xs font-bold uppercase tracking-wider text-slate-600">
                       {header}
                     </div>
                   )}

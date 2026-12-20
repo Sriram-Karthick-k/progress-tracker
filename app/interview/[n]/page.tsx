@@ -10,6 +10,11 @@ import { loopNumber } from "@/lib/interviewRoute";
 import { ROUND_LABEL } from "@/lib/interviewTypes";
 import { roundWork } from "@/lib/interviewWork";
 import { isLocalHost } from "@/lib/localOnly";
+import type { Metadata } from "next";
+
+export function generateMetadata({ params }: { params: { n: string } }): Metadata {
+  return { title: `Interview ${params.n}` };
+}
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +35,7 @@ export default function InterviewPage({ params }: { params: { n: string } }) {
     const worked = pub.rounds.filter((r) => (r.status === "done" || r.status === "break" || r.status === "live") && !roundWork(r).empty);
     return (
       <div className={PAGE}>
-        <BackLink href="/interview">Interview</BackLink>
+        <BackLink phoneOnly href="/interview">Interview</BackLink>
         <PageHeader title={`Interview ${n}`} subtitle="Stopped before every round was played, so there is no report." />
         {worked.length ? (
           <div className="space-y-5">

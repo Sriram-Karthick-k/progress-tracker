@@ -113,7 +113,7 @@ export function Heatmap() {
 
       <div ref={box} className="my-auto w-full">
         <div
-          className="grid text-[10px] leading-none text-slate-500"
+          className="grid text-2xs leading-none text-slate-500"
           style={{ gridTemplateColumns: `${LABEL_W}px repeat(${weeks}, minmax(0, 1fr))`, gap: GAP }}
         >
           {months.map((m) => (
@@ -141,7 +141,7 @@ export function Heatmap() {
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[11px] text-slate-500">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-2xs text-slate-500">
         <span>
           last {weeks} weeks · {total} updates · {activeDays} active day{activeDays === 1 ? "" : "s"}
         </span>

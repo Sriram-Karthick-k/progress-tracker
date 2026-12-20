@@ -19,8 +19,8 @@ export function SessionHeader({ session, kindLabel, accent, prev, next, children
   return (
     <header className="mb-6">
       <div className="mb-4 flex items-center justify-between gap-3">
-        <BackLink href="/practice" flush>Practice</BackLink>
-        <nav aria-label="Other sessions" className="flex items-center gap-1.5">
+        <BackLink href="/practice" flush phoneOnly>Practice</BackLink>
+        <nav aria-label="Other sessions" className="ml-auto flex items-center gap-1.5">
           <Link href={prev !== null ? `/practice/${prev}` : "#"} aria-label={prev !== null ? `Practice ${prev}` : "No earlier session"} title={prev !== null ? `Practice ${prev}` : undefined} aria-disabled={prev === null} className={`${pager} ${prev === null ? off : ""}`}>
             <ChevronLeft size={17} />
           </Link>
@@ -32,7 +32,7 @@ export function SessionHeader({ session, kindLabel, accent, prev, next, children
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <div className={`text-[11px] font-bold uppercase tracking-wider ${accent}`}>
+          <div className={`text-2xs font-bold uppercase tracking-wider ${accent}`}>
             Practice {session.n} · {kindLabel}
           </div>
           <h1 className="mt-1 text-2xl font-bold leading-tight tracking-tight text-white">{session.title}</h1>

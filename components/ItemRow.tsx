@@ -28,7 +28,7 @@ export function ItemRow({
   return (
     <div className="rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2.5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <span className={`shrink-0 rounded-md border px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${kindClass(item.kind)}`}>
+        <span className={`shrink-0 rounded-md border px-1.5 py-0.5 text-2xs font-bold uppercase tracking-wide ${kindClass(item.kind)}`}>
           {item.kind}
         </span>
         <Link href={item.href} className="min-w-0 flex-1 truncate text-sm font-medium text-slate-100 transition hover:text-indigo-300">

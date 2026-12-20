@@ -5,6 +5,9 @@ import { RESOURCE_DOMAINS } from "@/lib/learn/resources";
 import { allTopics, topicProgressId } from "@/lib/learn/resource-types";
 import { PATTERN_ORDER, PROBLEMS } from "@/lib/problems";
 import { PRESETS, isOneOf } from "@/lib/interviewTypes";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "New interview" };
 
 export const dynamic = "force-dynamic";
 

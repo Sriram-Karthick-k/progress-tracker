@@ -19,7 +19,7 @@ export function EmotionStrip({ timeline, rounds }: { timeline: TimelinePoint[]; 
       <div className="flex flex-wrap items-end gap-x-4 gap-y-3" role="img" aria-label={`Estimated emotion in order: ${timeline.map((p) => EMOTION_STYLE[p.label].name).join(", ")}`}>
         {shown.map((r) => (
           <div key={r.i} className="min-w-0">
-            {shown.length > 1 && <div className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">{`Round ${r.i + 1} · ${ROUND_LABEL[r.type]}`}</div>}
+            {shown.length > 1 && <div className="mb-1 text-2xs font-semibold uppercase tracking-wide text-slate-500">{`Round ${r.i + 1} · ${ROUND_LABEL[r.type]}`}</div>}
             <div className="flex gap-1">
               {timeline
                 .filter((p) => p.round === r.i)

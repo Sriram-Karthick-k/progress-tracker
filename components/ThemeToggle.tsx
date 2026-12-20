@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { Monitor, Check, Palette } from "lucide-react";
 import { useTheme, THEME_MODE, type ThemeName, type ThemePref } from "@/components/ThemeProvider";
+import { ButtonLink } from "@/components/ui";
 
 // Swatch = each theme's background + accent, duplicated here on purpose
 // (globals.css owns the real tokens) — a picker has to preview every option
@@ -110,18 +111,14 @@ export function ThemeToggle({ iconOnly = false }: { iconOnly?: boolean }) {
         </summary>
       )}
       <div className={`absolute bottom-full z-20 mb-1.5 max-h-[70vh] overflow-y-auto ${iconOnly ? "right-0 w-48" : "left-0 w-full"} rounded-xl border border-white/10 bg-slate-950 p-1.5 shadow-card`}>
-        <Link
-          href="/appearance"
-          onClick={(e) => e.currentTarget.closest("details")?.removeAttribute("open")}
-          className="flex items-center gap-2 rounded-lg border border-white/10 px-2 py-1.5 text-xs font-medium text-slate-200 transition hover:border-white/25 hover:text-white"
-        >
+        <ButtonLink size="sm" href="/appearance" onClick={(e) => e.currentTarget.closest("details")?.removeAttribute("open")}>
           <Palette size={13} className="shrink-0 text-indigo-300" />
           <span className="truncate">Accent, sizes, motion…</span>
-        </Link>
+        </ButtonLink>
         <div className="mt-1.5">{item("system", "System (auto)", <Monitor size={13} className="shrink-0" />)}</div>
         {GROUPS.map((g) => (
           <div key={g.title} className="mt-1.5">
-            <div className="px-2 pb-1 pt-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">{g.title}</div>
+            <div className="px-2 pb-1 pt-1.5 text-2xs font-bold uppercase tracking-wider text-slate-500">{g.title}</div>
             <div className="grid gap-0.5">
               {g.items.map((n) => item(n, THEMES[n].label, <Swatch name={n} />))}
             </div>

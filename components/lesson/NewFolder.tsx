@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { FolderPlus, X } from "lucide-react";
 import { folderLabel, folderNameProblem } from "@/lib/lessonPath";
+import { Button } from "@/components/ui";
 
 /** "New folder": one name, made inside the folder that is open. */
 export function NewFolder({ parent, openOnLoad = false }: { parent: string; openOnLoad?: boolean }) {
@@ -50,9 +51,9 @@ export function NewFolder({ parent, openOnLoad = false }: { parent: string; open
         }}
         className="relative w-full max-w-sm rounded-2xl border border-white/10 bg-slate-900 p-6 shadow-2xl"
       >
-        <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="absolute right-4 top-4 rounded-md p-1 text-slate-500 transition hover:text-white">
+        <Button variant="link" onClick={() => setOpen(false)} aria-label="Close" className="absolute right-4 top-4">
           <X size={16} aria-hidden />
-        </button>
+        </Button>
         <h2 className="text-lg font-bold tracking-tight text-white">New folder</h2>
         <p className="mt-1 text-sm text-slate-400">Made inside {folderLabel(parent)}.</p>
         <label htmlFor="folder-name" className="mt-4 block text-sm font-semibold text-white">
@@ -71,22 +72,18 @@ export function NewFolder({ parent, openOnLoad = false }: { parent: string; open
           className="mt-2 w-full rounded-lg border border-white/10 bg-slate-950/70 px-3 py-2 text-sm text-white outline-none placeholder:text-slate-600 focus:border-indigo-400/60"
         />
         {error && <div className="mt-2 text-sm text-rose-500">{error}</div>}
-        <button type="submit" disabled={busy || !name.trim()} className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-onaccent transition hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-50">
+        <Button variant="primary" type="submit" disabled={busy || !name.trim()} className="mt-5 w-full">
           <FolderPlus size={15} aria-hidden /> Make the folder
-        </button>
+        </Button>
       </form>
     </div>
   );
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-white/25 hover:text-white"
-      >
+      <Button onClick={() => setOpen(true)}>
         <FolderPlus size={15} aria-hidden /> New folder
-      </button>
+      </Button>
       {mounted && open && createPortal(dialog, document.body)}
     </>
   );

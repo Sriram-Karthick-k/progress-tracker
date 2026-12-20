@@ -19,7 +19,8 @@ import type { NoteNode } from "@/lib/notes";
 import { containsLocked, isLocked, LOCKED_MESSAGE } from "@/lib/noteLock";
 import { noteApi, openNoteEditor, cleanPath } from "@/components/notebook/noteClient";
 import { NOTES_EDITABLE as EDITABLE } from "@/components/notebook/editable";
-import { collapseAll, revealNote, setFolderOpen, useFolderOpen } from "@/components/notebook/treeState";
+import { collapseAll, revealNote, setFolderOpen, useFolderOpen } from "@/components/notebook/treeState";
+import { IconButton, Button } from "@/components/ui";
 
 const noteHref = (slug: string[]) => "/notebook/" + slug.join("/");
 
@@ -199,18 +200,18 @@ export function NotebookTree({ tree, active, trailing }: { tree: NoteNode[]; act
     <>
       {/* header + root create actions */}
       <div className="mb-2 flex items-center gap-1 px-1">
-        <span className="mr-auto text-[10px] font-bold uppercase tracking-wider text-slate-600">Notebook</span>
-        <button onClick={() => collapseAll(folderIds(tree))} title="Collapse all folders" aria-label="Collapse all folders" className="grid h-7 w-7 place-items-center rounded-md text-slate-500 transition hover:text-white">
+        <span className="mr-auto text-2xs font-bold uppercase tracking-wider text-slate-600">Notebook</span>
+        <IconButton label="Collapse all folders" size="sm" onClick={() => collapseAll(folderIds(tree))} >
           <ChevronsDownUp size={15} />
-        </button>
+        </IconButton>
         {EDITABLE && (
           <>
-            <button onClick={() => openDialog({ kind: "newFile", parent: [] })} title="New note" aria-label="New note" className="grid h-7 w-7 place-items-center rounded-md text-slate-500 transition hover:text-white">
+            <IconButton label="New note" size="sm" onClick={() => openDialog({ kind: "newFile", parent: [] })} >
               <FilePlus size={15} />
-            </button>
-            <button onClick={() => openDialog({ kind: "newFolder", parent: [] })} title="New folder" aria-label="New folder" className="grid h-7 w-7 place-items-center rounded-md text-slate-500 transition hover:text-white">
+            </IconButton>
+            <IconButton label="New folder" size="sm" onClick={() => openDialog({ kind: "newFolder", parent: [] })} >
               <FolderPlus size={15} />
-            </button>
+            </IconButton>
           </>
         )}
         {trailing}
@@ -300,9 +301,9 @@ export function NotebookTree({ tree, active, trailing }: { tree: NoteNode[]; act
             )}
             {dialog.error && <div className="mb-3 text-xs text-rose-400">{dialog.error}</div>}
             <div className="flex justify-end gap-2">
-              <button onClick={() => setDialog(null)} className="rounded-lg border border-white/10 px-3 py-1.5 text-sm text-slate-400 transition hover:text-white">
+              <Button size="sm" onClick={() => setDialog(null)}>
                 Cancel
-              </button>
+              </Button>
               <button
                 onClick={submit}
                 disabled={busy}

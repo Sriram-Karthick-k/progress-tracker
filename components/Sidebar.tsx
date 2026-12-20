@@ -26,6 +26,8 @@ import { useProgress } from "./ProgressProvider";
 import { ThemeToggle } from "./ThemeToggle";
 import { SyncButton, timeAgo, useNotesSync } from "./notebook/SyncButton";
 import { NOTES_EDITABLE } from "./notebook/editable";
+import { IconButton } from "@/components/ui";
+import { Logo } from "./Logo";
 
 // The sidebar is built from four pieces so the Notebook's sidebar (components/notebook/NotebookShell.tsx)
 // can use exactly the same look: the brand row, the search box, the navigation, and the footer.
@@ -34,22 +36,15 @@ import { NOTES_EDITABLE } from "./notebook/editable";
 export function SidebarBrand({ onHide }: { onHide?: () => void }) {
   return (
     <div className="mb-4 flex items-center gap-3 px-1">
-      <div className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 font-extrabold text-onaccent shadow-card">
-        IP
-      </div>
+      <Logo size={40} className="shrink-0" />
       <div className="min-w-0">
-        <div className="text-sm font-semibold leading-tight text-white">Interview Prep</div>
+        <div className="text-sm font-semibold leading-tight tracking-tight text-white">Interview Prep</div>
         <div className="truncate text-xs text-slate-400">Sriram Karthick K</div>
       </div>
       {onHide && (
-        <button
-          onClick={onHide}
-          aria-label="Collapse sidebar"
-          title="Collapse sidebar"
-          className="ml-auto grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-white/10 text-slate-400 transition hover:border-white/20 hover:text-white"
-        >
-          <PanelLeftClose size={16} />
-        </button>
+        <IconButton label="Collapse sidebar" variant="ghost" onClick={onHide} className="ml-auto shrink-0">
+          <PanelLeftClose size={17} />
+        </IconButton>
       )}
     </div>
   );
@@ -59,20 +54,59 @@ export function SidebarBrand({ onHide }: { onHide?: () => void }) {
 export function SidebarSearch({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <button
+      type="button"
       onClick={() => {
         onNavigate?.();
         window.dispatchEvent(new Event("open-cmdk"));
       }}
-      className="mb-2 flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 text-sm text-slate-500 transition hover:border-white/20 hover:text-slate-300"
+      className="mb-3 flex h-10 w-full items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] px-3 text-sm text-slate-400 transition hover:border-white/20 hover:bg-white/[0.06] hover:text-slate-200"
     >
       <SearchIcon size={16} className="shrink-0" />
-      <span className="flex-1 text-left">Search…</span>
-      <kbd className="rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-[10px]">⌘K</kbd>
+      <span className="flex-1 text-left">Search</span>
+      <kbd className="rounded-md border border-white/10 bg-white/[0.04] px-1.5 py-0.5 font-sans text-2xs font-medium text-slate-400">⌘K</kbd>
     </button>
   );
 }
 
-/** Every page link, with the progress percentages. */
+type NavItem = { href: string; label: string; Icon: LucideIcon; /** show the share of problems done beside the label */ progress?: boolean; match: (path: string) => boolean };
+const under = (base: string) => (path: string) => path === base || path.startsWith(`${base}/`);
+
+/** The destinations, in four groups: what to do today, what to learn from, what to practise with, and what to look back on. */
+const NAV: { label: string; items: NavItem[] }[] = [
+  {
+    label: "Today",
+    items: [
+      { href: "/", label: "Dashboard", Icon: LayoutDashboard, match: (p) => p === "/" },
+      { href: "/plan", label: "Weekly Plan", Icon: CalendarCheck, match: (p) => p === "/plan" },
+    ],
+  },
+  {
+    label: "Learn",
+    items: [
+      { href: "/notebook", label: "Notebook", Icon: BookText, match: under("/notebook") },
+      { href: "/lessons", label: "Video lessons", Icon: Clapperboard, match: under("/lessons") },
+      { href: "/resources", label: "Resources", Icon: Library, match: under("/resources") },
+      { href: "/roadmap", label: "Roadmaps", Icon: GitBranch, match: under("/roadmap") },
+    ],
+  },
+  {
+    label: "Practice",
+    items: [
+      { href: "/practice", label: "Practice", Icon: Dumbbell, match: under("/practice") },
+      { href: "/problems", label: "Problems", Icon: ListChecks, progress: true, match: (p) => p === "/problems" },
+      { href: "/interview", label: "Interview", Icon: Mic, match: under("/interview") },
+    ],
+  },
+  {
+    label: "Review",
+    items: [
+      { href: "/activity", label: "Activity Log", Icon: History, match: (p) => p === "/activity" },
+      { href: "/notes", label: "Bookmarks", Icon: Bookmark, match: (p) => p === "/notes" },
+    ],
+  },
+];
+
+/** Every page link, grouped, with the progress percentage where there is one. */
 export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const path = usePathname();
   const { get, ready } = useProgress();
@@ -80,58 +114,35 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   // the highlight behind the current page is one element that slides between links (layoutId), not a style per link.
   // Each SidebarNav is its own group: the Notebook's sidebar renders this too, and two highlights must not chase each other.
   const group = useId();
-
-  const link = (
-    href: string,
-    label: string,
-    Icon: LucideIcon,
-    pct: number | null,
-    active: boolean
-  ) => (
-    <Link
-      key={href}
-      href={href}
-      onClick={onNavigate}
-      aria-current={active ? "page" : undefined}
-      className={`relative flex items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-sm font-medium transition-colors ${
-        active ? "text-white" : "text-slate-400 hover:bg-white/[0.03] hover:text-slate-200"
-      }`}
-    >
-      {active && (
-        <motion.span
-          layoutId="nav-active"
-          aria-hidden
-          transition={{ type: "spring", stiffness: 520, damping: 40 }}
-          className="absolute inset-0 rounded-xl border border-white/10 bg-white/[0.06]"
-        >
-          <span className="absolute inset-y-2.5 left-0 w-[3px] rounded-full bg-indigo-400" />
-        </motion.span>
-      )}
-      <Icon size={18} className="relative shrink-0" />
-      <span className="relative flex-1">{label}</span>
-      {pct !== null && ready && (
-        <span className={`relative tabular-nums text-xs ${active ? "text-indigo-300" : "text-slate-600"}`}>
-          {pct}%
-        </span>
-      )}
-    </Link>
-  );
-
   const lcPct = weightedPct(PROBLEMS.map((p) => get(p.id).status));
 
   return (
     <LayoutGroup id={group}>
-      {link("/", "Dashboard", LayoutDashboard, null, path === "/")}
-      {link("/plan", "Weekly Plan", CalendarCheck, null, path === "/plan")}
-      {link("/activity", "Activity Log", History, null, path === "/activity")}
-      {link("/notebook", "Notebook", BookText, null, path === "/notebook" || path.startsWith("/notebook/"))}
-      {link("/lessons", "Video lessons", Clapperboard, null, path === "/lessons" || path.startsWith("/lessons/"))}
-      {link("/practice", "Practice", Dumbbell, null, path === "/practice" || path.startsWith("/practice/"))}
-      {link("/interview", "Interview", Mic, null, path === "/interview" || path.startsWith("/interview/"))}
-      {link("/problems", "Problems", ListChecks, lcPct, path === "/problems")}
-      {link("/resources", "Resources", Library, null, path === "/resources" || path.startsWith("/resources/"))}
-      {link("/roadmap", "Roadmaps", GitBranch, null, path === "/roadmap" || path.startsWith("/roadmap/"))}
-      {link("/notes", "Bookmarks", Bookmark, null, path === "/notes")}
+      <nav aria-label="Main" className="flex flex-col">
+        {NAV.map((g) => (
+          <div key={g.label} className="mt-4 first:mt-0">
+            <div className="mb-1 px-3 text-xs font-medium text-slate-500">{g.label}</div>
+            {g.items.map(({ href, label, Icon, progress, match }) => {
+              const active = match(path);
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  onClick={onNavigate}
+                  aria-current={active ? "page" : undefined}
+                  className={`relative flex h-10 items-center gap-3 rounded-xl px-3 text-sm transition-colors ${active ? "font-semibold text-white" : "font-medium text-slate-400 hover:bg-white/[0.04] hover:text-slate-100"}`}
+                >
+                  {/* the current page: one soft pill that slides between links; no edge bar, the icon takes the accent */}
+                  {active && <motion.span layoutId="nav-active" aria-hidden transition={{ type: "spring", stiffness: 520, damping: 42 }} className="absolute inset-0 rounded-xl bg-white/[0.08] ring-1 ring-inset ring-white/[0.07]" />}
+                  <Icon size={18} className={`relative shrink-0 transition-colors ${active ? "text-indigo-400" : ""}`} />
+                  <span className="relative flex-1 truncate">{label}</span>
+                  {progress && ready && <span className={`relative text-xs tabular-nums ${active ? "text-slate-300" : "text-slate-500"}`}>{lcPct}%</span>}
+                </Link>
+              );
+            })}
+          </div>
+        ))}
+      </nav>
     </LayoutGroup>
   );
 }

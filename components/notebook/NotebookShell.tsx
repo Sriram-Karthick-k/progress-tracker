@@ -11,6 +11,7 @@ import { ReadAloud } from "@/components/notebook/ReadAloud";
 import { SidebarBrand, SidebarFooter, SidebarNav, SidebarSearch } from "@/components/Sidebar";
 import { useKeepScroll } from "@/components/notebook/treeState";
 import type { NoteNode } from "@/lib/notes";
+import { IconButton, Button } from "@/components/ui";
 
 const isDesktop = () => typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches;
 
@@ -43,9 +44,9 @@ export function NotebookShell({ tree, active, children }: { tree: NoteNode[]; ac
   }
 
   const closeBtn = (
-    <button onClick={() => setOpen(false)} aria-label="Close" className="grid h-7 w-7 place-items-center rounded-md text-slate-400 transition hover:text-white">
+    <IconButton label="Close" size="sm" onClick={() => setOpen(false)} >
       <X size={16} />
-    </button>
+    </IconButton>
   );
 
   return (
@@ -108,12 +109,9 @@ export function NotebookShell({ tree, active, children }: { tree: NoteNode[]; ac
       </aside>
 
       <div className={`min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8 ${collapsed ? "lg:pl-16" : ""}`}>
-        <button
-          onClick={showContents}
-          className="mb-4 inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 text-sm text-slate-300 transition hover:border-white/20 hover:text-white lg:hidden"
-        >
+        <Button size="sm" onClick={showContents} className="mb-4 lg:hidden">
           <PanelLeft size={15} /> Contents
-        </button>
+        </Button>
         {children}
       </div>
     </div>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Undo2 } from "lucide-react";
 import { AFFECT_LABELS, type AffectLabel, type EmotionMoment, type PublicRound } from "@/lib/interviewTypes";
 import { EMOTION_STYLE, clock, percent } from "./style";
+import { Button } from "@/components/ui";
 
 type Props = {
   moments: EmotionMoment[];
@@ -76,19 +77,19 @@ export function MomentsList({ moments, rounds, onOverride }: Props) {
                             {EMOTION_STYLE[l].name}
                           </button>
                         ))}
-                        <button type="button" onClick={() => setPicking(null)} className="min-h-[36px] rounded-full px-3 text-xs font-semibold text-slate-400 hover:text-white">
+                        <Button variant="ghost" size="sm" onClick={() => setPicking(null)} className="min-h-[36px]">
                           Cancel
-                        </button>
+                        </Button>
                       </div>
                     </div>
                   ) : corrected ? (
-                    <button type="button" disabled={busy === id} onClick={() => void choose(m, null)} className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-semibold text-indigo-300 hover:text-indigo-200 disabled:opacity-50">
+                    <Button variant="link" size="sm" disabled={busy === id} onClick={() => void choose(m, null)} className="min-h-[36px]">
                       <Undo2 size={14} aria-hidden /> Back to the estimate ({EMOTION_STYLE[sample!.label].name})
-                    </button>
+                    </Button>
                   ) : (
-                    <button type="button" onClick={() => setPicking(id)} className="min-h-[36px] text-xs font-semibold text-slate-400 underline-offset-2 hover:text-white hover:underline">
+                    <Button variant="link" size="sm" onClick={() => setPicking(id)} className="min-h-[36px] underline-offset-2">
                       Not right?
-                    </button>
+                    </Button>
                   )}
                 </div>
               )}

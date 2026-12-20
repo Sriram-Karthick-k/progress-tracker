@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import { Clapperboard, Folder } from "lucide-react";
 import { PageHeader, PAGE } from "@/components/ui";
 import { EmptyState } from "@/components/EmptyState";
 import { GenerateLesson } from "@/components/lesson/GenerateLesson";
@@ -8,6 +7,9 @@ import { LessonBack } from "@/components/lesson/LessonCrumbs";
 import { NewFolder } from "@/components/lesson/NewFolder";
 import { folderView, matchFolder, readTree } from "@/lib/lessons";
 import { folderLabel, parentOf } from "@/lib/lessonPath";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Video lessons" };
 
 export const dynamic = "force-dynamic"; // a lesson or folder added or changed shows up on the next visit
 
@@ -16,9 +18,9 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 function Heading({ n, children }: { n: number; children: string }) {
   return (
-    <h2 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
+    <h2 className="mb-3 flex items-center gap-2 text-base font-semibold tracking-tight text-white">
       {children}
-      <span className="rounded-full bg-white/[0.06] px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-slate-400">{n}</span>
+      <span className="rounded-full bg-white/[0.06] px-1.5 py-0.5 text-2xs font-semibold tabular-nums text-slate-400">{n}</span>
     </h2>
   );
 }
@@ -49,7 +51,7 @@ export default function LessonsPage({ searchParams }: { searchParams: { folder?:
       />
 
       {view.folders.length === 0 && view.lessons.length === 0 ? (
-        <EmptyState icon={folder ? Folder : Clapperboard} title={folder ? `${folderLabel(folder)} is empty` : "No videos yet"}>
+        <EmptyState art="video" title={folder ? `${folderLabel(folder)} is empty` : "No videos yet"}>
           {EDITABLE ? "Use Generate video to make the first video here, or New folder to organise." : "Lessons are JSON files in content/lessons."}
         </EmptyState>
       ) : (

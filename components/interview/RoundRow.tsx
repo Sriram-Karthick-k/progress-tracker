@@ -6,6 +6,7 @@
 import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
 import { CEILING_VALUES, ROUND_LABEL, ROUND_TYPES, TIME_BOX_MAX, TIME_BOX_MIN, DEFAULT_TIME_BOX, type Ceiling, type RoundType } from "@/lib/interviewTypes";
 import type { RoundSpec, TopicSpec } from "@/lib/interviewBuild";
+import { Select, IconButton } from "@/components/ui";
 
 export type TopicOption = { ref: string; title: string; group: string };
 /** What can be picked for each round type. The final round has no list: it is built from the profile. */
@@ -21,7 +22,7 @@ const TYPE_NOTE: Record<RoundType, string> = {
 const CEILING_LABEL: Record<Ceiling, string> = { easy: "Up to easy", medium: "Up to medium", hard: "Up to hard" };
 
 const field = "h-9 w-full rounded-lg border border-white/10 bg-white/[0.04] px-2.5 text-sm text-slate-100 outline-none transition focus:border-indigo-400/60";
-const label = "mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500";
+const label = "mb-1 block text-2xs font-semibold uppercase tracking-wider text-slate-500";
 
 const encode = (t: TopicSpec) => (t.kind === "problem" || t.kind === "resource" ? `${t.kind}:${t.ref}` : AUTO);
 function decode(value: string): TopicSpec {
@@ -85,18 +86,18 @@ export function RoundRow({
           ))}
         </div>
         <div className="flex shrink-0 items-center rounded-lg border border-white/10 bg-white/[0.03] p-0.5" role="group" aria-label={`Round ${index + 1} order`}>
-          <button type="button" onClick={() => onMove(-1)} disabled={disabled || index === 0} aria-label="Move up" className="grid h-8 w-8 place-items-center rounded-md text-slate-300 transition hover:bg-white/[0.08] hover:text-white disabled:opacity-30 disabled:hover:bg-transparent">
+          <IconButton label="Move up" size="sm" onClick={() => onMove(-1)} disabled={disabled || index === 0} >
             <ArrowUp size={15} aria-hidden />
-          </button>
-          <button type="button" onClick={() => onMove(1)} disabled={disabled || index === count - 1} aria-label="Move down" className="grid h-8 w-8 place-items-center rounded-md text-slate-300 transition hover:bg-white/[0.08] hover:text-white disabled:opacity-30 disabled:hover:bg-transparent">
+          </IconButton>
+          <IconButton label="Move down" size="sm" onClick={() => onMove(1)} disabled={disabled || index === count - 1} >
             <ArrowDown size={15} aria-hidden />
-          </button>
-          <button type="button" onClick={onRemove} disabled={disabled || count === 1} aria-label="Remove round" className="grid h-8 w-8 place-items-center rounded-md text-slate-300 transition hover:bg-rose-500/15 hover:text-rose-200 disabled:opacity-30 disabled:hover:bg-transparent">
+          </IconButton>
+          <IconButton label="Remove round" size="sm" onClick={onRemove} disabled={disabled || count === 1}>
             <Trash2 size={15} aria-hidden />
-          </button>
+          </IconButton>
         </div>
       </div>
-      <p className="mt-1.5 pl-9 text-[11px] text-slate-500">{TYPE_NOTE[round.type]}</p>
+      <p className="mt-1.5 pl-9 text-2xs text-slate-500">{TYPE_NOTE[round.type]}</p>
       {why && <p className="mt-2 rounded-lg bg-indigo-500/10 px-2.5 py-1.5 text-xs leading-snug text-slate-300">{why}</p>}
 
       <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-[minmax(0,1fr)_9rem_6rem]">
@@ -109,20 +110,17 @@ export function RoundRow({
               Built from your profile
             </p>
           ) : (
-            <select id={`topic-${index}`} className={field} value={encode(round.topic)} disabled={disabled} onChange={(e) => onChange({ ...round, topic: decode(e.target.value) })}>
-              <option value={AUTO}>{round.type === "dsa" ? "Auto (your weak patterns)" : "Auto (least covered)"}</option>
-              {groups.map((g) => (
-                <optgroup key={g} label={g}>
-                  {picks
-                    .filter((o) => o.group === g)
-                    .map((o) => (
-                      <option key={o.ref} value={`${kind}:${o.ref}`}>
-                        {o.title}
-                      </option>
-                    ))}
-                </optgroup>
-              ))}
-            </select>
+            <Select
+              id={`topic-${index}`}
+              label="Topic"
+              value={encode(round.topic)}
+              disabled={disabled}
+              onValueChange={(v) => onChange({ ...round, topic: decode(v) })}
+              options={[
+                { value: AUTO, label: round.type === "dsa" ? "Auto (your weak patterns)" : "Auto (least covered)" },
+                ...groups.flatMap((g) => picks.filter((o) => o.group === g).map((o) => ({ value: `${kind}:${o.ref}`, label: o.title, group: g }))),
+              ]}
+            />
           )}
         </div>
 
@@ -131,14 +129,14 @@ export function RoundRow({
             <label className={label} htmlFor={`ceiling-${index}`}>
               Difficulty
             </label>
-            <select id={`ceiling-${index}`} className={field} value={round.ceiling ?? ""} disabled={disabled || round.topic.kind === "problem"} onChange={(e) => onChange(withCeiling(round, e.target.value))}>
-              <option value="">Default</option>
-              {CEILING_VALUES.map((c) => (
-                <option key={c} value={c}>
-                  {CEILING_LABEL[c]}
-                </option>
-              ))}
-            </select>
+            <Select
+              id={`ceiling-${index}`}
+              label="Difficulty"
+              value={round.ceiling ?? ""}
+              disabled={disabled || round.topic.kind === "problem"}
+              onValueChange={(v) => onChange(withCeiling(round, v))}
+              options={[{ value: "", label: "Default" }, ...CEILING_VALUES.map((c) => ({ value: c, label: CEILING_LABEL[c] }))]}
+            />
           </div>
         ) : (
           <div className="hidden sm:block" />

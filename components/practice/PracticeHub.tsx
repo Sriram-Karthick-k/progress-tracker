@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Boxes, CalendarDays, CheckCircle2, Code2, Database, Inbox, MessagesSquare, Network } from "lucide-react";
+import { ArrowRight, Boxes, CalendarDays, Code2, Database, MessagesSquare, Network } from "lucide-react";
 import { EmptyState } from "@/components/EmptyState";
-import { Card, PAGE, PageHeader } from "@/components/ui";
+import { Card, LoadMore, PAGE, PageHeader, useInfinite } from "@/components/ui";
 import { Ring } from "@/components/Ring";
 import { useProgress } from "@/components/ProgressProvider";
 import { formatTimeBox, isLongBox, type Session } from "@/lib/practiceParse";
@@ -48,7 +48,7 @@ function Tiles({ s, status, size = "md" }: { s: Session; status: (i: number) => 
           <span
             key={p.q}
             title={`${p.q} · ${p.title} · ${p.level} · ${STATUS_STYLE[st].label}`}
-            className={`grid place-items-center rounded-md border font-bold ${size === "sm" ? "h-6 min-w-[1.6rem] px-1 text-[10px]" : "h-8 min-w-[2.2rem] px-1.5 text-[11px]"} ${STATUS_STYLE[st].fill}`}
+            className={`grid place-items-center rounded-md border font-bold ${size === "sm" ? "h-6 min-w-[1.6rem] px-1 text-2xs" : "h-8 min-w-[2.2rem] px-1.5 text-2xs"} ${STATUS_STYLE[st].fill}`}
             style={{ boxShadow: `inset 0 -2px 0 ${LEVEL_COLOR[p.level] ?? "#475569"}` }}
           >
             {p.q}
@@ -95,6 +95,9 @@ export function PracticeHub({ sessions, next }: { sessions: Session[]; next: num
   const upNext = target ? target.s.items.findIndex((_, i) => !isFinished(itemStatus(target.s)(i))) : -1;
 
   const shown = rows.filter((x) => filter === "all" || x.s.kind === filter);
+  // newest first, a few at a time: the rest arrive as you scroll
+  const newestFirst = [...shown].reverse();
+  const feed = useInfinite(newestFirst.length, 8, filter);
   const count = (k: Track) => sessions.filter((s) => s.kind === k).length;
   const chip = (value: "all" | Track, label: string, n: number) => (
     <button
@@ -135,11 +138,11 @@ export function PracticeHub({ sessions, next }: { sessions: Session[]; next: num
                 <Ring pct={target.sum.totalPoints ? (target.sum.points / target.sum.totalPoints) * 100 : 0} size={80}>
                   <div>
                     <div className="text-lg font-bold tabular-nums text-white">{target.sum.points}</div>
-                    <div className="-mt-0.5 text-[10px] text-slate-500">of {target.sum.totalPoints}</div>
+                    <div className="-mt-0.5 text-2xs text-slate-500">of {target.sum.totalPoints}</div>
                   </div>
                 </Ring>
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-bold uppercase tracking-wider">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-2xs font-bold uppercase tracking-wider">
                     <span className="text-slate-500">{resume ? "Continue" : "Up next"}</span>
                     <span className={KIND[target.s.kind].text}>Practice {target.s.n} · {TRACK_LABEL[target.s.kind]}</span>
                     {dueText(target.s, target.sum)}
@@ -163,7 +166,7 @@ export function PracticeHub({ sessions, next }: { sessions: Session[]; next: num
             </Card>
           </Link>
         ) : (
-          <EmptyState icon={sessions.length ? CheckCircle2 : Inbox} title={sessions.length ? "Nothing left to continue" : "No sessions yet"} className="lg:col-span-2">
+          <EmptyState art="practice" title={sessions.length ? "Nothing left to continue" : "No sessions yet"} className="lg:col-span-2">
             {sessions.length ? "Start a new session from the top right." : "Start one from the top right."}
           </EmptyState>
         )}
@@ -191,7 +194,7 @@ export function PracticeHub({ sessions, next }: { sessions: Session[]; next: num
           </div>
           {sessions.length > 0 && (
             <div className="mt-5 hidden sm:block">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-600">Score by session</div>
+              <div className="text-2xs font-bold uppercase tracking-wider text-slate-600">Score by session</div>
               <div className="mt-1.5 flex h-10 items-end gap-1" aria-label="Score by session">
                 {rows.slice(-14).map(({ s, sum }) => {
                   const pct = sum.totalPoints ? (sum.points / sum.totalPoints) * 100 : 0;
@@ -209,7 +212,7 @@ export function PracticeHub({ sessions, next }: { sessions: Session[]; next: num
 
       {/* ---- all sessions ---- */}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">Sessions</h2>
+        <h2 className="text-base font-semibold tracking-tight text-white">Sessions</h2>
         <div className="flex items-center gap-2">
           {chip("all", "All", sessions.length)}
           {TRACKS.filter((k) => count(k) > 0).map((k) => chip(k, TRACK_LABEL[k], count(k)))}
@@ -217,16 +220,16 @@ export function PracticeHub({ sessions, next }: { sessions: Session[]; next: num
       </div>
 
       {shown.length === 0 ? (
-        <EmptyState icon={Inbox} title={sessions.length ? "No sessions of this kind yet" : "No sessions yet"}>
+        <EmptyState art="practice" title={sessions.length ? "No sessions of this kind yet" : "No sessions yet"}>
           {sessions.length ? "Pick another kind above, or start one from the top right." : "Start one from the top right."}
         </EmptyState>
       ) : (
         <Card className="stagger divide-y divide-white/5 overflow-hidden">
-          {[...shown].reverse().map(({ s, sum }) => {
+          {newestFirst.slice(0, feed.shown).map(({ s, sum }) => {
             const k = KIND[s.kind];
             const Icon = k.icon;
             const pct = sum.totalPoints ? Math.round((sum.points / sum.totalPoints) * 100) : 0;
-            const pill = `shrink-0 rounded-full border px-2.5 py-0.5 text-center text-[11px] font-semibold normal-case tracking-normal ${STATE_STYLE[sum.state]}`;
+            const pill = `shrink-0 rounded-full border px-2.5 py-0.5 text-center text-2xs font-semibold normal-case tracking-normal ${STATE_STYLE[sum.state]}`;
             return (
               <div key={s.n} className="group flex items-center transition hover:bg-white/[0.03]">
                 <Link href={`/practice/${s.n}`} className="flex min-w-0 flex-1 items-center gap-3.5 py-3.5 pl-4 pr-1 sm:gap-4 sm:pl-5">
@@ -234,7 +237,7 @@ export function PracticeHub({ sessions, next }: { sessions: Session[]; next: num
                     <Icon size={19} />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider">
+                    <div className="flex items-center gap-2 text-2xs font-bold uppercase tracking-wider">
                       <span className="text-slate-500">Practice {s.n}</span>
                       <span className={k.text}>{TRACK_LABEL[s.kind]}</span>
                       <span className={`ml-auto sm:hidden ${pill}`}>{sum.state}</span>
@@ -280,6 +283,7 @@ export function PracticeHub({ sessions, next }: { sessions: Session[]; next: num
               </div>
             );
           })}
+          <LoadMore more={feed.more} shown={feed.shown} total={newestFirst.length} sentinel={feed.sentinel} onMore={feed.showMore} />
         </Card>
       )}
     </div>

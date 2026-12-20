@@ -24,13 +24,13 @@ const Board = dynamic(() => import("../workspaces/WhiteboardCanvas"), {
 });
 
 const BLOCK = "rounded-xl border border-white/10 bg-white/[0.03]";
-const MONO = "font-mono text-[13px] leading-relaxed text-slate-200";
+const MONO = "font-mono text-xs leading-relaxed text-slate-200";
 
 /** A small labelled row above a block of work, with at most one action at its right. */
 function Head({ label, children }: { label: string; children?: React.ReactNode }) {
   return (
     <div className="mb-2 flex min-h-[36px] items-center justify-between gap-3">
-      <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{label}</h4>
+      <h4 className="text-2xs font-bold uppercase tracking-wider text-slate-400">{label}</h4>
       {children}
     </div>
   );
@@ -123,7 +123,7 @@ function Question({ w }: { w: RoundWork }) {
   if (!w.title && !w.scenario) return null;
   return (
     <div className={`${BLOCK} mb-4 p-4`}>
-      <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">The question</div>
+      <div className="text-2xs font-bold uppercase tracking-wider text-slate-400">The question</div>
       {w.title && <p className="mt-1.5 text-sm font-semibold text-white">{w.title}</p>}
       {w.scenario && <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-slate-300">{w.scenario}</p>}
     </div>

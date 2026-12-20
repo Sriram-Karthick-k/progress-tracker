@@ -13,6 +13,7 @@ import { ScoreRing } from "./report/ScoreRing";
 import { VERDICT_STYLE } from "./report/style";
 import { PRESET_LABEL } from "@/lib/interviewBuild";
 import { ROUND_LABEL, VERDICT_LABEL, verdictFor, type LoopSummary } from "@/lib/interviewTypes";
+import { Button, LoadMore, useInfinite } from "@/components/ui";
 
 const when = (l: LoopSummary) => new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(new Date(l.finishedAt ?? l.createdAt));
 const MUTED_CHIP = "border-white/10 bg-white/[0.04] text-slate-400";
@@ -23,7 +24,7 @@ function RoundChip({ r }: { r: LoopSummary["rounds"][number] }) {
   const skipped = r.status === "skipped";
   const tone = r.score !== null ? VERDICT_STYLE[verdictFor(r.score)].chip : MUTED_CHIP;
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-semibold ${tone}`} title={r.title && r.title !== "Hidden until the report" ? r.title : undefined}>
+    <span className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-2xs font-semibold ${tone}`} title={r.title && r.title !== "Hidden until the report" ? r.title : undefined}>
       {label}
       <span className="font-bold">{skipped ? "skipped" : r.score !== null ? r.score : "not scored"}</span>
     </span>
@@ -71,9 +72,9 @@ function Row({ l, canDelete, onDelete }: { l: LoopSummary; canDelete: boolean; o
                   {title}
                 </Link>
               </h3>
-              {finished && <span className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${VERDICT_STYLE[l.verdict!].chip}`}>{VERDICT_LABEL[l.verdict!]}</span>}
-              {l.status === "analyzing" && <span className="rounded-full border border-indigo-400/30 bg-indigo-500/10 px-2 py-0.5 text-[11px] font-bold text-indigo-200">Writing the report</span>}
-              {l.status === "abandoned" && <span className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${MUTED_CHIP}`}>Ended early</span>}
+              {finished && <span className={`rounded-full border px-2 py-0.5 text-2xs font-bold ${VERDICT_STYLE[l.verdict!].chip}`}>{VERDICT_LABEL[l.verdict!]}</span>}
+              {l.status === "analyzing" && <span className="rounded-full border border-indigo-400/30 bg-indigo-500/10 px-2 py-0.5 text-2xs font-bold text-indigo-200">Writing the report</span>}
+              {l.status === "abandoned" && <span className={`rounded-full border px-2 py-0.5 text-2xs font-bold ${MUTED_CHIP}`}>Ended early</span>}
             </div>
             <p className="mt-0.5 text-xs text-slate-500">
               #{l.n} · {when(l)}
@@ -111,12 +112,12 @@ function Row({ l, canDelete, onDelete }: { l: LoopSummary; canDelete: boolean; o
         <div role="alertdialog" aria-label={`Delete interview ${l.n}`} className="relative z-10 mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-400/30 bg-rose-500/10 p-3">
           <p className="min-w-0 text-xs text-rose-100">Delete interview #{l.n}, its recordings and its report note? This cannot be undone.</p>
           <span className="flex items-center rounded-lg border border-rose-300/30 p-0.5" role="group" aria-label="Confirm delete">
-            <button type="button" onClick={() => { setConfirming(false); setError(null); }} disabled={busy} className="rounded-md px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-white/10 disabled:opacity-50">
+            <Button variant="ghost" size="sm" onClick={() => { setConfirming(false); setError(null); }} disabled={busy}>
               Keep it
-            </button>
-            <button type="button" onClick={() => void remove()} disabled={busy} className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold text-rose-200 hover:bg-rose-500/20 disabled:opacity-50">
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => void remove()} disabled={busy}>
               {busy ? <Loader2 size={13} className="animate-spin" aria-hidden /> : <Trash2 size={13} aria-hidden />} Delete
-            </button>
+            </Button>
           </span>
           {error && (
             <p role="alert" className="w-full text-xs text-rose-200">
@@ -130,6 +131,7 @@ function Row({ l, canDelete, onDelete }: { l: LoopSummary; canDelete: boolean; o
 }
 
 export function HistoryList({ loops, canDelete, onDeleted }: { loops: LoopSummary[]; canDelete: boolean; onDeleted: (n: number) => void }) {
+  const feed = useInfinite(loops.length, 6); // the newest few; older ones arrive as you scroll
   async function remove(n: number): Promise<string | null> {
     try {
       const res = await fetch(`/api/interview/${n}`, { method: "DELETE" });
@@ -141,10 +143,13 @@ export function HistoryList({ loops, canDelete, onDeleted }: { loops: LoopSummar
     }
   }
   return (
-    <ul className="stagger mt-2 space-y-3">
-      {loops.map((l) => (
-        <Row key={l.n} l={l} canDelete={canDelete} onDelete={remove} />
-      ))}
-    </ul>
+    <>
+      <ul className="stagger mt-2 space-y-3">
+        {loops.slice(0, feed.shown).map((l) => (
+          <Row key={l.n} l={l} canDelete={canDelete} onDelete={remove} />
+        ))}
+      </ul>
+      <LoadMore more={feed.more} shown={feed.shown} total={loops.length} sentinel={feed.sentinel} onMore={feed.showMore} />
+    </>
   );
 }

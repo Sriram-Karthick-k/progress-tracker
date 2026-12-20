@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Hourglass, Lightbulb, Repeat2, Send } from "lucide-react";
+import { Button, IconButton } from "@/components/ui";
 
 const BUTTONS = [
   { id: "hint", label: "Hint", key: "H", Icon: Lightbulb },
@@ -58,7 +59,7 @@ export function QuickActions({
             disabled={disabled}
             onClick={run[id]}
             title={key ? `${labels?.[id] ?? label} (${key})` : (labels?.[id] ?? label)}
-            className={`flex min-w-0 flex-col items-center gap-1 px-2 py-2.5 text-[11px] font-semibold text-slate-300 transition hover:bg-white/[0.07] hover:text-white disabled:opacity-40 ${i > 0 ? "border-l border-white/10" : ""}`}
+            className={`flex min-w-0 flex-col items-center gap-1 px-2 py-2.5 text-2xs font-semibold text-slate-300 transition hover:bg-white/[0.07] hover:text-white disabled:opacity-40 ${i > 0 ? "border-l border-white/10" : ""}`}
           >
             <Icon size={16} aria-hidden />
             <span className="truncate">
@@ -69,9 +70,9 @@ export function QuickActions({
         ))}
       </div>
 
-      <button type="button" onClick={() => setTyping((v) => !v)} aria-expanded={typing} className="self-start text-xs font-medium text-slate-400 transition hover:text-white">
+      <Button variant="link" size="sm" onClick={() => setTyping((v) => !v)} aria-expanded={typing} className="self-start">
         Type instead {typing ? "▴" : "▾"}
-      </button>
+      </Button>
       {typing && (
         <form
           onSubmit={(e) => {
@@ -88,9 +89,9 @@ export function QuickActions({
             aria-label="Type your answer"
             className="min-w-0 flex-1 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-indigo-400/60 focus:outline-none disabled:opacity-40"
           />
-          <button type="submit" disabled={disabled || !text.trim()} aria-label="Send" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-indigo-500 text-onaccent transition hover:bg-indigo-400 disabled:opacity-40">
+          <IconButton label="Send" size="sm" type="submit" disabled={disabled || !text.trim()} className="shrink-0">
             <Send size={15} />
-          </button>
+          </IconButton>
         </form>
       )}
     </div>

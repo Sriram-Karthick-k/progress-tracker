@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { NOTES_EDITABLE } from "./editable";
+import { IconButton, toast } from "@/components/ui";
 
 // git add -A && commit (dated) && push, via /api/sync (local/editable builds only).
 
@@ -68,9 +69,12 @@ export function useNotesSync() {
       const res = await fetch("/api/sync", { method: "POST" });
       const j = await res.json();
       flash(j.message || j.error || "Done", !!j.error);
+      if (j.error) toast.error("Notes were not synced", { description: j.error });
+      else toast.success(j.message || "Notes synced");
       window.dispatchEvent(new CustomEvent("prep-sync", { detail: { message: j.message, auto: false } }));
     } catch (e) {
       flash((e as Error).message, true);
+      toast.error("Notes were not synced", { description: (e as Error).message });
     } finally {
       setSyncing(false);
     }
@@ -82,14 +86,8 @@ export function useNotesSync() {
 /** Icon-only sync button (the label and result sit next to it in the sidebar footer). */
 export function SyncButton({ syncing, onClick }: { syncing: boolean; onClick: () => void }) {
   return (
-    <button
-      onClick={onClick}
-      disabled={syncing}
-      title="Sync now: git commit (dated) + push"
-      aria-label="Sync notes now"
-      className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-slate-400 transition hover:bg-white/[0.06] hover:text-white disabled:opacity-60"
-    >
+    <IconButton label="Sync notes now" size="sm" onClick={onClick} disabled={syncing} className="shrink-0">
       <RefreshCw size={14} className={syncing ? "animate-spin" : ""} />
-    </button>
+    </IconButton>
   );
 }

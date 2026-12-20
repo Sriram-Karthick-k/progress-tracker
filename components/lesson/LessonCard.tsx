@@ -19,8 +19,8 @@ export function LessonCard({ entry, editable = false }: { entry: LessonEntry; ed
         <div className="flex items-start gap-3">
           <AlertTriangle size={18} className="mt-0.5 shrink-0 text-rose-300" aria-hidden />
           <div className="min-w-0 flex-1">
-            <h2 className="break-all text-[15px] font-semibold text-white">{slug}.json has problems</h2>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px] text-slate-400">
+            <h2 className="break-all text-sm font-semibold text-white">{slug}.json has problems</h2>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-slate-400">
               {errors.slice(0, 6).map((e, i) => (
                 <li key={i}>{e}</li>
               ))}
@@ -37,22 +37,22 @@ export function LessonCard({ entry, editable = false }: { entry: LessonEntry; ed
       <div data-testid="lesson-card" className="flex flex-1 flex-col">
         <LessonThumb lesson={lesson} minutes={lessonMinutes(lesson)} />
         <div className="flex-1 p-4 pb-3">
-          <h2 className="text-[15px] font-semibold leading-snug text-white">
+          <h2 className="text-sm font-semibold leading-snug text-white">
             <Link href={`/lessons/${slug}`} className={`line-clamp-2 ${STRETCH}`}>
               {lesson.title}
             </Link>
           </h2>
-          <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-slate-400">{lesson.summary}</p>
+          <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-400">{lesson.summary}</p>
         </div>
       </div>
       <div className="flex min-h-[52px] items-center justify-between gap-2 border-t border-white/[0.07] py-2 pl-4 pr-2">
         <div className="flex min-w-0 flex-wrap items-center gap-1.5">
           {chips.slice(0, 3).map((c) => (
-            <span key={c} className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[11px] font-medium text-slate-300">
+            <span key={c} className="rounded-full bg-white/[0.06] px-2 py-0.5 text-2xs font-medium text-slate-300">
               {c}
             </span>
           ))}
-          {chips.length > 3 && <span className="text-[11px] text-slate-500">+{chips.length - 3}</span>}
+          {chips.length > 3 && <span className="text-2xs text-slate-500">+{chips.length - 3}</span>}
         </div>
         {editable && <DeleteButton variant="quiet" target={{ kind: "lesson", slug, title: lesson.title }} />}
       </div>
@@ -75,7 +75,7 @@ export function FolderTile({ folder, editable = false }: { folder: FolderCard; e
           <Folder size={20} fill="currentColor" fillOpacity={0.22} aria-hidden />
         </span>
         <span className="min-w-0">
-          <span className="block truncate text-[15px] font-semibold text-white">{folder.name}</span>
+          <span className="block truncate text-sm font-semibold text-white">{folder.name}</span>
           <span className="block truncate text-xs text-slate-500">
             {count(folder.lessons, "video")}
             {folder.folders > 0 && ` · ${count(folder.folders, "folder")}`}

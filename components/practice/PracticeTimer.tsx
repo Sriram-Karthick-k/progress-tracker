@@ -56,7 +56,7 @@ export function PracticeTimer({ n, minutes }: { n: number; minutes: number | nul
 
   return (
     <Card className="p-5">
-      <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+      <div className="flex items-center gap-2 text-2xs font-bold uppercase tracking-wider text-slate-500">
         <Timer size={14} /> Timer {minutes ? `· ${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, "0")}m box` : ""}
       </div>
       <div className={`mt-2 text-center text-5xl font-bold tabular-nums tracking-tight ${tone}`} aria-live="off">

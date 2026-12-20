@@ -11,6 +11,7 @@ import { MicControl } from "./MicControl";
 import { Orb } from "./Orb";
 import { QuickActions } from "./QuickActions";
 import { TranscriptDrawer, type TranscriptLine } from "./TranscriptDrawer";
+import { Button } from "@/components/ui";
 
 const PERSONA_LINE: Record<Persona, string> = { friendly: "Friendly interviewer", neutral: "Neutral interviewer", tough: "Tough interviewer" };
 
@@ -101,18 +102,13 @@ export function InterviewerPanel({
       <div className="flex items-center justify-between gap-3">
         <div>
           <h2 className="text-sm font-bold text-white">{name}</h2>
-          <p className="text-[11px] text-slate-500">{role ?? PERSONA_LINE[persona]}</p>
+          <p className="text-2xs text-slate-500">{role ?? PERSONA_LINE[persona]}</p>
         </div>
-        <button
-          type="button"
-          onClick={() => onDrawer(true)}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-white/[0.06] hover:text-white"
-          title="Open the transcript (T)"
-        >
+        <Button size="sm" onClick={() => onDrawer(true)} title="Open the transcript (T)">
           <ScrollText size={14} aria-hidden />
           Transcript
-          <kbd className="rounded bg-white/[0.08] px-1 text-[10px] text-slate-400">T</kbd>
-        </button>
+          <kbd className="rounded bg-white/[0.08] px-1 text-2xs text-slate-400">T</kbd>
+        </Button>
       </div>
 
       <Orb mode={live.mode} level={level} label={status} />
@@ -123,18 +119,18 @@ export function InterviewerPanel({
       {live.error && (
         <div role="alert" className="rounded-lg border border-amber-400/30 bg-amber-500/10 p-3 text-xs text-amber-100">
           <p>{live.error}</p>
-          <button type="button" onClick={onRetryReply} className="mt-2 rounded-md border border-amber-300/40 px-2.5 py-1 font-semibold hover:bg-amber-500/20">
+          <Button variant="ghost" size="sm" onClick={onRetryReply} className="mt-2">
             Try again
-          </button>
+          </Button>
         </div>
       )}
 
       {speechError && (
         <div role="alert" className="rounded-lg border border-rose-400/30 bg-rose-500/10 p-3 text-xs text-rose-200">
           <p>{speechError}</p>
-          <button type="button" onClick={onRetrySpeech} className="mt-2 rounded-md border border-rose-300/40 px-2.5 py-1 font-semibold hover:bg-rose-500/20">
+          <Button variant="danger" size="sm" onClick={onRetrySpeech} className="mt-2">
             Retry
-          </button>
+          </Button>
         </div>
       )}
 

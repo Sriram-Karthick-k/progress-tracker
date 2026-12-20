@@ -12,7 +12,7 @@ export function MobileContents({ headings }: { headings: Heading[] }) {
         <span>On this page · {headings.length} sections</span>
         <span className="text-slate-400 transition group-open:rotate-180">▾</span>
       </summary>
-      <ul className="max-h-[60vh] overflow-y-auto border-t border-white/10 py-1 text-[15px]">
+      <ul className="max-h-[60vh] overflow-y-auto border-t border-white/10 py-1 text-sm">
         {headings.map((h) => (
           <li key={h.slug}>
             <a
@@ -75,14 +75,14 @@ export function TableOfContents({ headings }: { headings: Heading[] }) {
     <aside className="hidden w-60 shrink-0 xl:block">
       {/* sticky + capped to the viewport: the header stays put and only the list scrolls */}
       <nav aria-label="On this page" className="sticky top-8 flex max-h-[calc(100vh-6.5rem)] flex-col">
-        <div className="mb-3 flex shrink-0 items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+        <div className="mb-3 flex shrink-0 items-center justify-between text-2xs font-semibold uppercase tracking-wider text-slate-500">
           On this page
           <span className="tabular-nums normal-case tracking-normal">{Math.round(progress * 100)}%</span>
         </div>
         <div className="mb-3 h-0.5 shrink-0 overflow-hidden rounded-full bg-white/10">
           <div className="h-full bg-indigo-400 transition-[width] duration-150" style={{ width: `${progress * 100}%` }} />
         </div>
-        <ul ref={listRef} className="min-h-0 flex-1 space-y-0.5 overflow-y-auto overscroll-contain border-l border-white/10 pr-1 text-[13px] [scrollbar-width:thin]">
+        <ul ref={listRef} className="min-h-0 flex-1 space-y-0.5 overflow-y-auto overscroll-contain border-l border-white/10 pr-1 text-xs [scrollbar-width:thin]">
           {headings.map((h) => {
             const on = h.slug === active;
             return (

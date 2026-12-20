@@ -45,7 +45,7 @@ export function RoadmapView({ roadmapKey }: { roadmapKey: string }) {
 
   return (
     <div className={`flex h-[calc(100dvh-3.25rem)] flex-col lg:h-screen ${PAGE}`}>
-      <BackLink href="/roadmap">All roadmaps</BackLink>
+      <BackLink phoneOnly href="/roadmap">All roadmaps</BackLink>
 
       <div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-3">
         <div className="flex items-center gap-3">
@@ -53,8 +53,8 @@ export function RoadmapView({ roadmapKey }: { roadmapKey: string }) {
             <Icon size={20} />
           </div>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-white">{roadmap.name} roadmap</h1>
-            <p className="text-xs text-slate-500">Follow it top to bottom · click a node to open the work · drag to pan, scroll to zoom</p>
+            <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">{roadmap.name} roadmap</h1>
+            <p className="text-xs text-slate-500">Follow it top to bottom · click a topic to open the work · scroll to move, Ctrl + scroll to zoom</p>
           </div>
         </div>
 

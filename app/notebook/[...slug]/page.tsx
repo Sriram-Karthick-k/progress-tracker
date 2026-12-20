@@ -1,6 +1,26 @@
-import { getNotesTree, getNote } from "@/lib/notes";
+import { Suspense } from "react";
+import { getNotesTree, getNote, type NoteNode } from "@/lib/notes";
 import { NotebookShell } from "@/components/notebook/NotebookShell";
 import { NoteArticle } from "@/components/notebook/NoteArticle";
+import { ArticleSkeleton } from "@/components/notebook/ArticleSkeleton";
+import type { Metadata } from "next";
+
+/** A note's title from the tree (a title read, not a render), so the page's title never waits for the note to be drawn. */
+function titleIn(tree: NoteNode[], slug: string[]): string | null {
+  const want = slug.join("/");
+  for (const n of tree) {
+    if (n.type === "note" && n.slug.join("/") === want) return n.title;
+    if (n.type === "folder") {
+      const found = titleIn(n.children, slug);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
+export function generateMetadata({ params }: { params: { slug: string[] } }): Metadata {
+  return { title: titleIn(getNotesTree(), params.slug) ?? "Notebook" };
+}
 
 // No generateStaticParams: notes are edited on disk (in-app editor, or
 // externally e.g. by an AI) after the build. force-dynamic alone doesn't
@@ -9,23 +29,23 @@ import { NoteArticle } from "@/components/notebook/NoteArticle";
 export const dynamic = "force-dynamic";
 export const dynamicParams = true;
 
-export default async function NotePage({ params }: { params: { slug: string[] } }) {
-  const tree = getNotesTree();
-  const note = await getNote(params.slug);
-  const active = params.slug.join("/");
+/** The note itself: reading and drawing the markdown (diagrams, code, tables) is the slow part, so it streams in on its own. */
+async function Note({ slug }: { slug: string[] }) {
+  const note = await getNote(slug);
   const editable = process.env.NEXT_PUBLIC_NOTES_READONLY !== "1";
+  if (!note) return <div className="text-slate-400">Note not found.</div>;
+  return <NoteArticle note={note} editable={editable} />;
+}
 
-  if (!note) {
-    return (
-      <NotebookShell tree={tree} active={active}>
-        <div className="text-slate-400">Note not found.</div>
-      </NotebookShell>
-    );
-  }
-
+// The tree and the frame are on screen at once; only the note area waits (and shows its own skeleton).
+export default function NotePage({ params }: { params: { slug: string[] } }) {
+  const tree = getNotesTree();
+  const active = params.slug.join("/");
   return (
     <NotebookShell tree={tree} active={active}>
-      <NoteArticle note={note} editable={editable} />
+      <Suspense key={active} fallback={<ArticleSkeleton />}>
+        <Note slug={params.slug} />
+      </Suspense>
     </NotebookShell>
   );
 }

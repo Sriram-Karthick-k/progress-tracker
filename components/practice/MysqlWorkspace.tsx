@@ -24,7 +24,7 @@ function Grid({ grid, empty }: { grid: GridData | null; empty: string }) {
   if (!grid || !grid.columns.length) return <div className="px-4 py-6 text-center text-sm text-slate-500">{empty}</div>;
   return (
     <div className="max-h-72 overflow-auto">
-      <table className="w-full border-collapse text-left font-mono text-[12.5px]">
+      <table className="w-full border-collapse text-left font-mono text-xs">
         <thead className="sticky top-0 bg-slate-900">
           <tr>
             {grid.columns.map((c, i) => (
@@ -54,7 +54,7 @@ function DiffRows({ title, tone, rows, columns }: { title: string; tone: "rose" 
     <div className="mb-3">
       <div className="mb-1 text-xs font-semibold text-slate-400">{title}</div>
       <div className={`overflow-auto rounded-lg border ${cls}`}>
-        <table className="w-full font-mono text-[12.5px]">
+        <table className="w-full font-mono text-xs">
           <thead>
             <tr>{columns.map((c, i) => <th key={i} className="whitespace-nowrap px-3 py-1 text-left font-semibold opacity-70">{c}</th>)}</tr>
           </thead>
@@ -332,7 +332,7 @@ export function MysqlWorkspace({ session, statements, drafts, reviews, prev, nex
             <PracticeTimer n={session.n} minutes={session.timeBoxMinutes} />
           )}
           <Card className="p-4">
-            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <div className="flex items-center gap-2 text-2xs font-bold uppercase tracking-wider text-slate-500">
               <Trophy size={14} /> Score
             </div>
             <div className="mt-1.5 flex items-baseline gap-2">
@@ -379,7 +379,7 @@ export function MysqlWorkspace({ session, statements, drafts, reviews, prev, nex
           </Card>
 
           <Card className="p-5">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Tables</div>
+            <div className="text-2xs font-bold uppercase tracking-wider text-slate-500">Tables</div>
             {!ready ? (
               <div className="mt-2 text-sm text-slate-500">Start MySQL to see the tables and their rows.</div>
             ) : preview === undefined ? (
@@ -397,7 +397,7 @@ export function MysqlWorkspace({ session, statements, drafts, reviews, prev, nex
                       <span className="text-xs text-slate-500">{t.total} rows</span>
                     </div>
                     <div className="overflow-auto rounded-lg border border-white/10">
-                      <table className="w-full border-collapse text-left font-mono text-[12px]">
+                      <table className="w-full border-collapse text-left font-mono text-2xs">
                         <thead className="bg-white/[0.03]">
                           <tr>
                             {t.columns.map((c) => (
@@ -429,7 +429,7 @@ export function MysqlWorkspace({ session, statements, drafts, reviews, prev, nex
         <section className="min-w-0 space-y-4">
           <Card className="p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Query · {task.q}</div>
+              <div className="text-2xs font-bold uppercase tracking-wider text-slate-500">Query · {task.q}</div>
               <div className="flex items-center gap-2">
                 <button
                   disabled={!ready || !!busy || !sql.trim()}
@@ -461,7 +461,7 @@ export function MysqlWorkspace({ session, statements, drafts, reviews, prev, nex
                 {out?.status === "Solved" && <span className="ml-auto text-xs text-emerald-300">Solved +{task.points}</span>}
               </div>
             )}
-            {out?.error && <div className="border-b border-rose-500/30 bg-rose-500/10 px-4 py-2.5 font-mono text-[12.5px] text-rose-200">{out.error}</div>}
+            {out?.error && <div className="border-b border-rose-500/30 bg-rose-500/10 px-4 py-2.5 font-mono text-xs text-rose-200">{out.error}</div>}
             {verdict?.namesDiffer && verdict.ok && <div className="border-b border-white/10 px-4 py-1.5 text-xs text-amber-300">The column names differ from the expected ones. The values match, so it passes.</div>}
             <div className="flex items-center gap-1 border-b border-white/10 px-2 py-1.5">
               {tabBtn("yours", "Your output")}

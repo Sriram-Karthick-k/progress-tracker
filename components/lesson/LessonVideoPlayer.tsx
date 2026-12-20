@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, Loader2, Maximize, Mic, Minimize, Pause, Play } from "lucide-react";
 import { Player, type PlayerRef, type RenderFullscreenButton, type RenderPlayPauseButton } from "@remotion/player";
-import { Card } from "@/components/ui";
+import { Card, Button } from "@/components/ui";
 import { FPS, HEIGHT, WIDTH, compileTimeline, type StepMedia } from "@/lib/lesson/timeline";
 import type { Lesson } from "@/lib/lesson/types";
 import type { MediaStatus } from "@/lib/lessonMedia";
@@ -215,9 +215,9 @@ function Preparing({ phase, onSkip }: { phase: Phase; onSkip: () => void }) {
               <p className="mt-2 text-xs text-slate-400">
                 {phase.done} of {phase.total} lines. This happens once; the voice-over is saved for next time.
               </p>
-              <button type="button" onClick={onSkip} className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-3.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10">
+              <Button size="sm" onClick={onSkip} className="mt-4">
                 <Play size={13} fill="currentColor" aria-hidden /> Play without the voice
-              </button>
+              </Button>
             </>
           )}
         </div>

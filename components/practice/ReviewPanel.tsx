@@ -6,7 +6,7 @@
 
 import { useEffect, useState } from "react";
 import { ArrowRight, Check, ChevronDown, ChevronRight, Loader2, OctagonAlert, Sparkles, TriangleAlert } from "lucide-react";
-import { Card } from "@/components/ui";
+import { Card, Button } from "@/components/ui";
 import type { Review, ReviewVerdict } from "@/lib/practiceAnswers";
 
 const QUESTION_MAX = 600;
@@ -36,7 +36,7 @@ function ReviewBody({ r, quiet }: { r: Review; quiet?: boolean }) {
       <p className={`mt-2 text-sm leading-relaxed ${quiet ? "text-slate-400" : "text-slate-200"}`}>{r.summary}</p>
       {r.good.length > 0 && (
         <div className="mt-3">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">What works</div>
+          <div className="text-2xs font-bold uppercase tracking-wider text-emerald-400">What works</div>
           <ul className="mt-1 space-y-1 text-sm text-slate-300">
             {r.good.map((g, i) => (
               <li key={i} className="flex gap-2">
@@ -48,7 +48,7 @@ function ReviewBody({ r, quiet }: { r: Review; quiet?: boolean }) {
       )}
       {r.issues.length > 0 && (
         <div className="mt-3">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-amber-400">What to fix</div>
+          <div className="text-2xs font-bold uppercase tracking-wider text-amber-400">What to fix</div>
           <ul className="mt-1 space-y-1 text-sm text-slate-300">
             {r.issues.map((g, i) => (
               <li key={i} className="flex gap-2">
@@ -139,7 +139,7 @@ export function ReviewPanel({
   const blocked = busy || empty || off;
   return (
     <Card className="p-4">
-      <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+      <div className="flex items-center gap-2 text-2xs font-bold uppercase tracking-wider text-slate-500">
         <Sparkles size={14} className="text-indigo-400" /> Ask Claude
       </div>
       <p className="mt-1.5 text-xs text-slate-400">Claude reads what you have written for {q} and says whether your approach holds up. It points at problems; it does not hand over the answer.</p>
@@ -161,13 +161,9 @@ export function ReviewPanel({
         <span className="min-w-0 text-xs text-slate-500">
           {off ? "The claude command was not found on this PC." : empty ? emptyHint : busy ? `Claude is reading your work… ${seconds}s (about 20 to 60 seconds)` : "Optional: ask about something specific. Ctrl+Enter sends."}
         </span>
-        <button
-          onClick={ask}
-          disabled={blocked}
-          className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-indigo-500 px-4 text-sm font-semibold text-onaccent transition hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-50"
-        >
+        <Button variant="primary" size="sm" onClick={ask} disabled={blocked} className="shrink-0">
           {busy ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />} {question.trim() ? "Ask Claude" : "Check my approach"}
-        </button>
+        </Button>
       </div>
       {error && <div className="mt-3 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">{error}</div>}
 
@@ -178,9 +174,9 @@ export function ReviewPanel({
       )}
       {older.length > 0 && (
         <div className="mt-4 border-t border-white/10 pt-3">
-          <button onClick={() => setShowOlder((s) => !s)} aria-expanded={showOlder} className="flex items-center gap-1 text-xs font-semibold text-slate-400 transition hover:text-white">
+          <Button variant="link" size="sm" onClick={() => setShowOlder((s) => !s)} aria-expanded={showOlder}>
             {showOlder ? <ChevronDown size={14} /> : <ChevronRight size={14} />} Earlier checks ({older.length})
-          </button>
+          </Button>
           {showOlder && (
             <div className="mt-3 space-y-4">
               {older.map((r, i) => (

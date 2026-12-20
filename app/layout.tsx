@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import "@fontsource-variable/inter";
 import "./globals.css";
@@ -13,11 +13,17 @@ import { NoteEditorHost } from "@/components/notebook/NoteEditorHost";
 import { AutoSync } from "@/components/notebook/AutoSync";
 import { LeetCodeSync } from "@/components/LeetCodeSync";
 import { RouteResume } from "@/components/RouteResume";
+import NextTopLoader from "nextjs-toploader";
+import { ConfirmProvider, Toaster, TooltipProvider } from "@/components/ui";
 
 export const metadata: Metadata = {
-  title: "Interview Prep Tracker",
+  // every page names itself ("Practice · Interview Prep"); a page that does not shows the default
+  title: { default: "Interview Prep", template: "%s · Interview Prep" },
   description: "Track learning across all interview rounds.",
 };
+
+// the browser bar and the installed app take the dark page colour, and forms and scrollbars follow the theme
+export const viewport: Viewport = { themeColor: "#070a12", colorScheme: "dark light" };
 
 export default function RootLayout({
   children,
@@ -35,14 +41,20 @@ export default function RootLayout({
         <ThemeProvider>
           <AppearanceProvider>
             <ProgressProvider>
-              <Suspense fallback={null}>
-                <RouteResume />
-              </Suspense>
-              <AppShell>{children}</AppShell>
-              <CommandPalette />
-              <NoteEditorHost />
-              <AutoSync />
-              <LeetCodeSync />
+              <TooltipProvider>
+                <ConfirmProvider>
+                  <NextTopLoader color="rgb(var(--c-indigo-400))" height={2} showSpinner={false} shadow={false} crawlSpeed={160} speed={260} />
+                  <Suspense fallback={null}>
+                    <RouteResume />
+                  </Suspense>
+                  <AppShell>{children}</AppShell>
+                  <CommandPalette />
+                  <NoteEditorHost />
+                  <AutoSync />
+                  <LeetCodeSync />
+                  <Toaster />
+                </ConfirmProvider>
+              </TooltipProvider>
             </ProgressProvider>
           </AppearanceProvider>
         </ThemeProvider>

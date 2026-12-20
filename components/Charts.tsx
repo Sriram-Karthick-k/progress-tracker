@@ -37,7 +37,7 @@ export function StatusDonut({
       <div className="pointer-events-none absolute inset-0 grid place-items-center text-center">
         <div>
           <div className="text-3xl font-extrabold text-white">{centerLabel}</div>
-          <div className="text-[11px] uppercase tracking-wider text-slate-400">
+          <div className="text-2xs uppercase tracking-wider text-slate-400">
             {centerSub}
           </div>
         </div>

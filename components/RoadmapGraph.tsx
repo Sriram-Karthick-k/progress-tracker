@@ -80,7 +80,7 @@ function RootNode({ data }: NodeProps) {
   const d = data as unknown as RootData;
   return (
     <div
-      className={`flex items-center justify-center rounded-xl bg-gradient-to-br px-4 text-center text-[15px] font-bold text-onaccent shadow-card ${d.accent}`}
+      className={`flex items-center justify-center rounded-xl bg-gradient-to-br px-4 text-center text-sm font-bold text-onaccent shadow-card ${d.accent}`}
       style={{ width: ROOT_W, height: ROOT_H }}
     >
       <Handle type="source" position={Position.Bottom} className="!bg-white/40" />
@@ -105,7 +105,7 @@ function SectionNode({ data }: NodeProps) {
           {d.index}
         </span>
         <span className="min-w-0 flex-1 truncate text-sm font-bold text-white">{d.title}</span>
-        <span className="shrink-0 text-[11px] tabular-nums text-slate-400">{d.done}/{d.total}</span>
+        <span className="shrink-0 text-2xs tabular-nums text-slate-400">{d.done}/{d.total}</span>
         <span className={`h-3 w-3 shrink-0 rounded-full ${dotColor(d.pct)}`} />
       </div>
       {/* topic chips */}
@@ -124,8 +124,8 @@ function SectionNode({ data }: NodeProps) {
           >
             <div className="flex items-center gap-1.5">
               <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotColor(t.pct)}`} />
-              <span className="min-w-0 flex-1 truncate text-[12px] font-medium text-slate-100">{t.label}</span>
-              <span className="shrink-0 text-[9px] tabular-nums text-slate-500">
+              <span className="min-w-0 flex-1 truncate text-2xs font-medium text-slate-100">{t.label}</span>
+              <span className="shrink-0 text-2xs tabular-nums text-slate-500">
                 {t.multi ? `${t.done}/${t.total}` : `${t.pct}%`}
               </span>
             </div>
@@ -201,6 +201,10 @@ export function RoadmapGraph({ roadmap }: { roadmap: Roadmap }) {
     });
   }, [layout, map, roadmap]);
 
+  // It opens on the top of the roadmap at a size you can read (the first few sections), not shrunk to fit all of it: a long roadmap
+  // fitted into one screen is a column of unreadable specks. The mouse wheel moves it up and down; zoom with Ctrl + wheel or a pinch.
+  const firstView = useMemo(() => ({ nodes: layout.nodes.slice(0, 4).map((n) => ({ id: n.id })), padding: 0.1, minZoom: 0.75, maxZoom: 1.1 }), [layout]);
+
   // clicking a section's blank area (not a chip) is a no-op; chips handle their own nav
   const onNodeClick = useCallback(
     (_: unknown, node: Node) => {
@@ -225,9 +229,13 @@ export function RoadmapGraph({ roadmap }: { roadmap: Roadmap }) {
         onNodeClick={onNodeClick}
         colorMode={mode}
         fitView
-        fitViewOptions={{ padding: 0.2 }}
-        minZoom={0.2}
+        fitViewOptions={firstView}
+        minZoom={0.3}
         maxZoom={1.6}
+        panOnScroll
+        zoomOnScroll={false}
+        zoomOnPinch
+        zoomActivationKeyCode="Control"
         nodesDraggable={false}
         nodesConnectable={false}
         elementsSelectable={false}

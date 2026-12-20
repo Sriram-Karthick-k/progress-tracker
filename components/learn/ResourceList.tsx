@@ -12,7 +12,7 @@ import { StatusToggle } from "@/components/StatusToggle";
 import { RevisitFlag } from "@/components/RevisitFlag";
 import { openNoteEditor } from "@/components/notebook/noteClient";
 import { NOTES_EDITABLE } from "@/components/notebook/editable";
-import { Card } from "@/components/ui";
+import { Card, IconButton } from "@/components/ui";
 
 const KIND_META: Record<ResourceKind, { icon: typeof FileText; label: string; cls: string }> = {
   article: { icon: FileText, label: "Article", cls: "text-sky-300 border-sky-500/30 bg-sky-500/10" },
@@ -38,9 +38,9 @@ function ResourceLink({ r }: { r: Resource }) {
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm text-slate-200 group-hover:text-white">{r.label}</span>
-        {r.by && <span className="block truncate text-[11px] text-slate-500">{r.by}</span>}
+        {r.by && <span className="block truncate text-2xs text-slate-500">{r.by}</span>}
       </span>
-      <span className="shrink-0 rounded border border-white/10 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-slate-500">
+      <span className="shrink-0 rounded border border-white/10 px-1.5 py-0.5 text-2xs uppercase tracking-wide text-slate-500">
         {meta.label}
       </span>
       <ExternalLink size={13} className="shrink-0 text-slate-600 group-hover:text-indigo-300" />
@@ -54,7 +54,7 @@ export function ResourceDomainView({ domain }: { domain: ResourceDomain }) {
       {domain.sections.map((section) => (
         <section key={section.id}>
           <div className="mb-3">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-slate-400">{section.title}</h2>
+            <h2 className="text-base font-semibold tracking-tight text-white">{section.title}</h2>
             {section.desc && <p className="mt-0.5 text-sm text-slate-500">{section.desc}</p>}
           </div>
           <div className="stagger space-y-3">
@@ -69,14 +69,9 @@ export function ResourceDomainView({ domain }: { domain: ResourceDomain }) {
                     </div>
                     <div className="flex items-center gap-2">
                     {NOTES_EDITABLE && (
-                      <button
-                        onClick={() => openNoteEditor([domain.key, topic.id], topic.title)}
-                        title={`Take notes on ${topic.title}`}
-                        aria-label="Take notes"
-                        className="grid h-8 w-8 place-items-center rounded-lg border border-slate-700 text-slate-500 transition hover:border-indigo-400/60 hover:text-indigo-300"
-                      >
+                      <IconButton label="Take notes" variant="secondary" size="sm" onClick={() => openNoteEditor([domain.key, topic.id], topic.title)} >
                         <NotebookPen size={14} />
-                      </button>
+                      </IconButton>
                     )}
                     <StatusToggle id={pid} />
                     <RevisitFlag id={pid} />

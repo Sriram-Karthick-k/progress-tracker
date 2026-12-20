@@ -3,6 +3,9 @@ import { listWeeks, readPlan, readSettings } from "@/lib/plan";
 import { getSessions, nextSessionNumber } from "@/lib/practice";
 import { dateString, isDateString, mondayOf } from "@/lib/planParse";
 import { publicSession } from "@/lib/practiceParse";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Weekly Plan" };
 
 // Plans are files (content/plans/<monday>.json), read fresh on every request.
 export const dynamic = "force-dynamic";

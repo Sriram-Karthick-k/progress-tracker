@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { X, ZoomIn, ZoomOut, Maximize2 } from "lucide-react";
+import { Button } from "@/components/ui";
 
 const MIN = 0.5;
 const MAX = 8;
@@ -267,20 +268,16 @@ export function DiagramLightbox({
         <header className="flex items-center gap-1 border-b border-white/10 px-3 py-1.5 sm:px-4 sm:py-2">
           <div className="mr-auto min-w-0">
             <div className="truncate text-sm font-semibold text-white">{title}</div>
-            {hint && <div className="truncate text-[11px] text-slate-400">{hint}</div>}
+            {hint && <div className="truncate text-2xs text-slate-400">{hint}</div>}
           </div>
           {zoomable && (
             <>
               <button className={btn} title="Zoom out (−)" aria-label="Zoom out" onClick={() => zoomAt(0.8)}>
                 <ZoomOut size={18} />
               </button>
-              <button
-                className="min-w-[3.25rem] rounded-md px-1.5 py-2 text-xs font-medium tabular-nums text-slate-300 hover:bg-white/10"
-                title="Fit to screen (0)"
-                onClick={reset}
-              >
+              <Button variant="ghost" title="Fit to screen (0)" onClick={reset} className="min-w-[3.25rem] tabular-nums">
                 {Math.round(view.scale * 100)}%
-              </button>
+              </Button>
               <button className={btn} title="Zoom in (+)" aria-label="Zoom in" onClick={() => zoomAt(1.25)}>
                 <ZoomIn size={18} />
               </button>

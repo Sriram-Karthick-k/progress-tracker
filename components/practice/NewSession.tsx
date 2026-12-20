@@ -8,6 +8,7 @@ import { ArrowRight, BookOpen, Boxes, Check, Code2, Copy, Database, Loader2, Min
 import type { JobView } from "@/lib/claudeJob";
 import { fillPrompt } from "@/lib/promptTemplate";
 import { CEILING_LABEL, MAX_BOX_MINUTES, MIN_BOX_MINUTES, MINUTES_PER_ITEM, SESSION_MAX, dueAt, formatTimeBox, isLongBox, type Ceiling, type SessionKind } from "@/lib/practiceParse";
+import { Select, Button, IconButton, ButtonLink } from "@/components/ui";
 
 export type Track = SessionKind;
 
@@ -80,9 +81,9 @@ function Progress({ job, now, onStop }: { job: JobView; now: number; onStop: () 
       </ul>
       <div className="mt-5 flex items-center justify-between gap-3 text-xs text-slate-500">
         <span>This takes a minute or two. You can close this window; it keeps going.</span>
-        <button onClick={onStop} className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 font-semibold text-slate-300 transition hover:border-rose-400/50 hover:text-rose-300">
+        <Button size="sm" onClick={onStop} className="shrink-0">
           <Square size={11} /> Stop
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -215,10 +216,10 @@ export function NewSessionButton({ next, preset: given, compact, onCreated }: { 
     <div className="fixed inset-0 z-50 grid place-items-center p-4">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setOpen(false)} />
       <div role="dialog" aria-modal="true" aria-label="New practice session" className="relative max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-white/10 bg-slate-900 p-6 shadow-2xl">
-        <button onClick={() => setOpen(false)} aria-label="Close" className="absolute right-4 top-4 rounded-md p-1 text-slate-500 transition hover:text-white">
+        <Button variant="link" onClick={() => setOpen(false)} aria-label="Close" className="absolute right-4 top-4">
           <X size={16} />
-        </button>
-        <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-300">Practice {next}</div>
+        </Button>
+        <div className="text-2xs font-bold uppercase tracking-wider text-indigo-300">Practice {next}</div>
         <h2 className="mt-1 text-xl font-bold tracking-tight text-white">New session</h2>
 
         {running && reported ? (
@@ -234,9 +235,9 @@ export function NewSessionButton({ next, preset: given, compact, onCreated }: { 
                   <div className="font-semibold text-white">Practice {finished.number} is ready</div>
                   <div className="truncate text-slate-400">{finished.title}</div>
                 </div>
-                <Link href={`/practice/${finished.number}`} onClick={() => setOpen(false)} className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-500 px-3.5 py-2 text-sm font-semibold text-onaccent transition hover:bg-indigo-400">
+                <ButtonLink variant="primary" href={`/practice/${finished.number}`} onClick={() => setOpen(false)}>
                   Open <ArrowRight size={14} />
-                </Link>
+                </ButtonLink>
               </div>
             ) : (
               <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-sm">
@@ -247,9 +248,9 @@ export function NewSessionButton({ next, preset: given, compact, onCreated }: { 
                 </div>
               </div>
             )}
-            <button onClick={() => setHidden(finished.id)} className="mt-4 text-sm font-medium text-indigo-300 transition hover:text-indigo-200">
+            <Button variant="link" onClick={() => setHidden(finished.id)} className="mt-4">
               {finished.state === "done" ? "Create another" : "Try again"}
-            </button>
+            </Button>
           </div>
         ) : (
           <>
@@ -267,9 +268,9 @@ export function NewSessionButton({ next, preset: given, compact, onCreated }: { 
                 <div className="text-xs text-slate-500">up to {max} in one session</div>
               </div>
               <div className="flex items-center gap-1">
-                <button onClick={() => setCount((c) => Math.max(1, c - 1))} aria-label="Fewer" className="grid h-8 w-8 place-items-center rounded-lg border border-white/10 text-slate-300 transition hover:border-white/25 hover:text-white">
+                <IconButton label="Fewer" variant="secondary" size="sm" onClick={() => setCount((c) => Math.max(1, c - 1))} >
                   <Minus size={14} />
-                </button>
+                </IconButton>
                 <input
                   type="number"
                   min={1}
@@ -279,16 +280,16 @@ export function NewSessionButton({ next, preset: given, compact, onCreated }: { 
                   aria-label="How many"
                   className="w-12 bg-transparent text-center text-lg font-bold tabular-nums text-white outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
                 />
-                <button onClick={() => setCount((c) => Math.min(max, c + 1))} aria-label="More" className="grid h-8 w-8 place-items-center rounded-lg border border-white/10 text-slate-300 transition hover:border-white/25 hover:text-white">
+                <IconButton label="More" variant="secondary" size="sm" onClick={() => setCount((c) => Math.min(max, c + 1))} >
                   <Plus size={14} />
-                </button>
+                </IconButton>
               </div>
             </div>
 
             <div className="px-4 py-3">
               <div className="flex items-center justify-between gap-3">
                 <div className="text-sm font-semibold text-white">Difficulty</div>
-                <div className="hidden text-[11px] text-slate-500 sm:block">the hardest level in the session</div>
+                <div className="hidden text-2xs text-slate-500 sm:block">the hardest level in the session</div>
               </div>
               <div role="radiogroup" aria-label="Difficulty" className="mt-2.5 grid grid-cols-3 gap-1.5">
                 {LEVELS.map((l) => (
@@ -311,7 +312,7 @@ export function NewSessionButton({ next, preset: given, compact, onCreated }: { 
             <div className="px-4 py-3">
               <div className="flex items-center justify-between gap-3">
                 <div className="text-sm font-semibold text-white">Time box</div>
-                <div className="hidden text-[11px] text-slate-500 sm:block">a day or more is a deadline, like a weekly challenge</div>
+                <div className="hidden text-2xs text-slate-500 sm:block">a day or more is a deadline, like a weekly challenge</div>
               </div>
               <div role="radiogroup" aria-label="Time box" className="mt-2.5 grid grid-cols-3 gap-1.5 sm:grid-cols-5">
                 {PRESETS.map((p) => (
@@ -338,18 +339,7 @@ export function NewSessionButton({ next, preset: given, compact, onCreated }: { 
                     aria-label="Time box amount"
                     className="w-20 rounded-lg border border-white/10 bg-slate-950/70 px-2.5 py-1.5 text-sm font-semibold tabular-nums text-white outline-none focus:border-indigo-400/60"
                   />
-                  <select
-                    value={customUnit}
-                    onChange={(e) => setCustomUnit(e.target.value as Unit)}
-                    aria-label="Time box unit"
-                    className="rounded-lg border border-white/10 bg-slate-950/70 px-2.5 py-1.5 text-sm font-semibold text-white outline-none focus:border-indigo-400/60"
-                  >
-                    {(["minutes", "hours", "days", "weeks"] as const).map((u) => (
-                      <option key={u} value={u}>
-                        {u}
-                      </option>
-                    ))}
-                  </select>
+                  <Select label="Time box unit" size="sm" className="w-32" value={customUnit} onValueChange={(v) => setCustomUnit(v as Unit)} options={(["minutes", "hours", "days", "weeks"] as const).map((u) => ({ value: u, label: u }))} />
                 </div>
               )}
               <div className={`mt-2.5 text-xs ${boxBad ? "text-rose-400" : "text-slate-400"}`}>{hint}</div>
@@ -357,9 +347,9 @@ export function NewSessionButton({ next, preset: given, compact, onCreated }: { 
             </div>
 
             {available ? (
-              <button onClick={generate} disabled={boxBad} className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-500 px-4 py-3 text-sm font-semibold text-onaccent transition hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-50">
+              <Button variant="primary" size="lg" onClick={generate} disabled={boxBad} className="mt-5 w-full">
                 <Sparkles size={15} /> Generate with Claude
-              </button>
+              </Button>
             ) : (
               <div className="mt-5 rounded-xl border border-amber-500/30 bg-amber-500/[0.06] px-4 py-3 text-sm text-slate-300">
                 The <code className="text-slate-200">claude</code> command was not found on this PC, so use the prompt below in Claude Code.
@@ -378,9 +368,9 @@ export function NewSessionButton({ next, preset: given, compact, onCreated }: { 
           </div>
           <div className="flex items-center gap-2">
             <code className="min-w-0 flex-1 rounded-lg border border-white/10 bg-slate-950/70 px-3 py-2 text-xs text-slate-300 [overflow-wrap:anywhere]">{prompt}</code>
-            <button onClick={copy} aria-label="Copy the prompt" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-white/10 text-slate-300 transition hover:border-white/25 hover:text-white">
+            <IconButton label="Copy the prompt" variant="secondary" size="sm" onClick={copy} className="shrink-0">
               {copied ? <Check size={15} className="text-emerald-400" /> : <Copy size={15} />}
-            </button>
+            </IconButton>
           </div>
         </div>
       </div>
@@ -391,13 +381,9 @@ export function NewSessionButton({ next, preset: given, compact, onCreated }: { 
     <>
       <div className="flex items-center gap-2">
         {finished?.state === "done" && (
-          <Link
-            href={`/practice/${finished.number}`}
-            onClick={() => setHidden(finished.id)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-sm font-semibold text-emerald-300 transition hover:bg-emerald-500/15"
-          >
+          <ButtonLink variant="success" href={`/practice/${finished.number}`} onClick={() => setHidden(finished.id)}>
             <Check size={14} /> Practice {finished.number} is ready
-          </Link>
+          </ButtonLink>
         )}
         <button
           onClick={() => setOpen(true)}

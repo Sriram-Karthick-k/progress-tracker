@@ -7,6 +7,7 @@ import { ArrowRight, Check, Loader2, Minus, Plus, Sparkles, Square, X } from "lu
 import type { PlanJobView } from "@/lib/planJob";
 import { WEEKDAYS, addDays, mondayOf, weekLabel } from "@/lib/planParse";
 import type { PlanSettings } from "@/lib/plan";
+import { Button, IconButton } from "@/components/ui";
 
 const MAX_FOCUS = 300;
 
@@ -33,9 +34,9 @@ function Progress({ job, now, onStop }: { job: PlanJobView; now: number; onStop:
       </ul>
       <div className="mt-5 flex items-center justify-between gap-3 text-xs text-slate-500">
         <span>This takes a minute or two. You can close this window; it keeps going.</span>
-        <button onClick={onStop} className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 font-semibold text-slate-300 transition hover:border-rose-400/50 hover:text-rose-300">
+        <Button size="sm" onClick={onStop} className="shrink-0">
           <Square size={11} /> Stop
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -130,10 +131,10 @@ export function PlanButton({ week, today, settings, planned }: { week: string; t
     <div className="fixed inset-0 z-50 grid place-items-center p-4">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setOpen(false)} />
       <div role="dialog" aria-modal="true" aria-label="Plan a week" className="relative max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-white/10 bg-slate-900 p-6 shadow-2xl">
-        <button onClick={() => setOpen(false)} aria-label="Close" className="absolute right-4 top-4 rounded-md p-1 text-slate-500 transition hover:text-white">
+        <Button variant="link" onClick={() => setOpen(false)} aria-label="Close" className="absolute right-4 top-4">
           <X size={16} />
-        </button>
-        <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-400">Weekly plan</div>
+        </Button>
+        <div className="text-2xs font-bold uppercase tracking-wider text-indigo-400">Weekly plan</div>
         <h2 className="mt-1 text-xl font-bold tracking-tight text-white">Plan a week with Claude</h2>
         <p className="mt-1 text-sm text-slate-400">Claude reads your progress and notes, then decides what to learn, revise and practise.</p>
 
@@ -147,15 +148,12 @@ export function PlanButton({ week, today, settings, planned }: { week: string; t
               <div className="flex items-center gap-3 rounded-xl border border-emerald-500/40 bg-emerald-500/[0.07] p-4 text-sm">
                 <Check size={18} className="text-emerald-400" />
                 <div className="min-w-0 flex-1 font-semibold text-white">The plan for {weekLabel(finished.week)} is ready</div>
-                <button
-                  onClick={() => {
+                <Button variant="primary" onClick={() => {
                     setOpen(false);
                     router.push(`/plan?week=${finished.week}`);
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-500 px-3.5 py-2 text-sm font-semibold text-onaccent transition hover:bg-indigo-400"
-                >
+                  }}>
                   Open <ArrowRight size={14} />
-                </button>
+                </Button>
               </div>
             ) : (
               <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-sm">
@@ -166,9 +164,9 @@ export function PlanButton({ week, today, settings, planned }: { week: string; t
                 </div>
               </div>
             )}
-            <button onClick={() => setHidden(finished.id)} className="mt-4 text-sm font-medium text-indigo-500 transition hover:text-indigo-400">
+            <Button variant="link" onClick={() => setHidden(finished.id)} className="mt-4">
               {finished.state === "done" ? "Plan another week" : "Try again"}
-            </button>
+            </Button>
           </div>
         ) : (
           <>
@@ -196,13 +194,13 @@ export function PlanButton({ week, today, settings, planned }: { week: string; t
                 <div className="text-xs text-slate-500">about {Math.round(hours * studyDays * 10) / 10} hours across {studyDays} {studyDays === 1 ? "day" : "days"}</div>
               </div>
               <div className="flex items-center gap-1">
-                <button onClick={() => setHours((h) => Math.max(0.5, h - 0.5))} aria-label="Less time" className="grid h-8 w-8 place-items-center rounded-lg border border-white/10 text-slate-300 transition hover:border-white/25 hover:text-white">
+                <IconButton label="Less time" variant="secondary" size="sm" onClick={() => setHours((h) => Math.max(0.5, h - 0.5))} >
                   <Minus size={14} />
-                </button>
+                </IconButton>
                 <div className="w-14 text-center text-lg font-bold tabular-nums text-white">{hours} h</div>
-                <button onClick={() => setHours((h) => Math.min(10, h + 0.5))} aria-label="More time" className="grid h-8 w-8 place-items-center rounded-lg border border-white/10 text-slate-300 transition hover:border-white/25 hover:text-white">
+                <IconButton label="More time" variant="secondary" size="sm" onClick={() => setHours((h) => Math.min(10, h + 0.5))} >
                   <Plus size={14} />
-                </button>
+                </IconButton>
               </div>
             </div>
 
@@ -227,7 +225,7 @@ export function PlanButton({ week, today, settings, planned }: { week: string; t
                 <label htmlFor="plan-focus" className="text-sm font-semibold text-white">
                   Focus <span className="font-normal text-slate-500">(optional)</span>
                 </label>
-                <span className="text-[11px] tabular-nums text-slate-600">
+                <span className="text-2xs tabular-nums text-slate-600">
                   {focus.length}/{MAX_FOCUS}
                 </span>
               </div>
@@ -244,9 +242,9 @@ export function PlanButton({ week, today, settings, planned }: { week: string; t
 
             {replacing && <div className="mt-3 text-xs text-amber-500">This replaces the plan for {weekLabel(target)}. Days that have passed are kept as they are.</div>}
             {available ? (
-              <button onClick={generate} className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-500 px-4 py-3 text-sm font-semibold text-onaccent transition hover:bg-indigo-400">
+              <Button variant="primary" size="lg" onClick={generate} className="mt-5 w-full">
                 <Sparkles size={15} /> {replacing ? "Plan again" : "Plan the week"}
-              </button>
+              </Button>
             ) : (
               <div className="mt-5 rounded-xl border border-amber-500/30 bg-amber-500/[0.06] px-4 py-3 text-sm text-slate-300">
                 The <code className="text-slate-200">claude</code> command was not found on this PC, so a plan cannot be made from here.
@@ -261,10 +259,7 @@ export function PlanButton({ week, today, settings, planned }: { week: string; t
 
   return (
     <>
-      <button
-        onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-2 rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-onaccent shadow-lg shadow-indigo-500/20 transition hover:bg-indigo-400"
-      >
+      <Button variant="primary" onClick={() => setOpen(true)}>
         {running && reported ? (
           <>
             <Loader2 size={15} className="animate-spin" /> Planning · {clock(now - reported.startedAt)}
@@ -274,7 +269,7 @@ export function PlanButton({ week, today, settings, planned }: { week: string; t
             <Sparkles size={15} /> {hasPlan ? "Re-plan with Claude" : "Plan with Claude"}
           </>
         )}
-      </button>
+      </Button>
       {mounted && open && createPortal(dialog, document.body)}
     </>
   );

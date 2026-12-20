@@ -3,7 +3,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { GitBranch, Boxes } from "lucide-react";
-import { PageHeader, PAGE } from "@/components/ui";
+import { PageHeader, PAGE, ButtonLink } from "@/components/ui";
 import { ProblemsClient } from "@/components/ProblemsClient";
 import { LeetCodeStatus } from "@/components/LeetCodeSync";
 import { PROBLEMS } from "@/lib/seed-data";
@@ -23,12 +23,12 @@ export default function ProblemsPage() {
         subtitle={`${solved} of ${all.length} solved · filter by company, pattern, difficulty or status.`}
         actions={
           <>
-            <Link href="/roadmap/dsa" className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-3 text-sm font-medium text-slate-300 transition hover:border-white/20 hover:text-white">
+            <ButtonLink size="sm" href="/roadmap/dsa">
               <GitBranch size={15} /> DSA roadmap
-            </Link>
-            <Link href="/resources/ds-algo" className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-3 text-sm font-medium text-slate-300 transition hover:border-white/20 hover:text-white">
+            </ButtonLink>
+            <ButtonLink size="sm" href="/resources/ds-algo">
               <Boxes size={15} /> Data Structures
-            </Link>
+            </ButtonLink>
           </>
         }
       />

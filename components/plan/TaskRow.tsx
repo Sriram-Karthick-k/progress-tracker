@@ -7,6 +7,7 @@ import { WEEKDAYS, addDays, minutesText, weekdayOf, type PlanTask, type TaskStat
 import { formatTimeBox } from "@/lib/practiceParse";
 import { NewSessionButton } from "@/components/practice/NewSession";
 import { KIND } from "./kinds";
+import { IconButton } from "@/components/ui";
 
 /** The tick: filled when done, a ring with a dot when started, empty when not. Auto-ticked ones cannot be un-ticked here. */
 function Tick({ st, onClick }: { st: TaskState; onClick: () => void }) {
@@ -37,12 +38,12 @@ function MoveMenu({ week, from, today, onMove }: { week: string; from: string; t
   }, [open]);
   return (
     <div ref={box} className="relative">
-      <button onClick={() => setOpen((o) => !o)} aria-label="Move to another day" title="Move to another day" className="grid h-7 w-7 place-items-center rounded-md text-slate-500 transition hover:bg-white/[0.06] hover:text-slate-200">
+      <IconButton label="Move to another day" size="sm" onClick={() => setOpen((o) => !o)} >
         <CalendarDays size={14} />
-      </button>
+      </IconButton>
       {open && (
         <div className="absolute right-0 top-8 z-20 w-56 rounded-xl border border-white/10 bg-slate-900 p-2.5 shadow-2xl">
-          <div className="mb-1.5 px-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">Move to</div>
+          <div className="mb-1.5 px-0.5 text-2xs font-bold uppercase tracking-wider text-slate-500">Move to</div>
           <div className="grid grid-cols-4 gap-1">
             {Array.from({ length: 7 }, (_, i) => addDays(week, i)).map((d) => {
               const gone = d < today;
@@ -103,7 +104,7 @@ export function TaskRow({
       <Tick st={st} onClick={onTick} />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className={`shrink-0 rounded-md border px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${k.chip}`}>{k.label}</span>
+          <span className={`shrink-0 rounded-md border px-1.5 py-0.5 text-2xs font-bold uppercase tracking-wide ${k.chip}`}>{k.label}</span>
           {href ? (
             <Link href={href} className={`min-w-0 text-sm font-medium transition hover:text-indigo-300 ${finished ? "text-slate-500 line-through decoration-slate-600" : "text-slate-100"}`}>
               {task.title}
@@ -111,7 +112,7 @@ export function TaskRow({
           ) : (
             <span className={`min-w-0 text-sm font-medium ${finished ? "text-slate-500 line-through decoration-slate-600" : "text-slate-100"}`}>{task.title}</span>
           )}
-          {missed && <span className="rounded-md bg-rose-500/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-rose-500">missed</span>}
+          {missed && <span className="rounded-md bg-rose-500/15 px-1.5 py-0.5 text-2xs font-bold uppercase tracking-wide text-rose-500">missed</span>}
         </div>
         {(task.why || sub || needsSession) && (
           <div className="mt-0.5 text-xs leading-relaxed text-slate-500">

@@ -144,7 +144,7 @@ export function DsaSession({ session, prev, next }: { session: DsaSessionData; p
             <PracticeTimer n={session.n} minutes={session.timeBoxMinutes} />
           )}
           <Card className="p-5">
-            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <div className="flex items-center gap-2 text-2xs font-bold uppercase tracking-wider text-slate-500">
               <Trophy size={14} /> Score
             </div>
             <div className="mt-2 flex items-baseline gap-2">

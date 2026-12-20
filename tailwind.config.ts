@@ -14,6 +14,21 @@ const config: Config = {
       fontFamily: {
         sans: ["var(--font-sans)"],
       },
+
+      // The type scale: 12px is the floor (2xs, for chips and meta), 13px is secondary text, 15px is the body, then a real
+      // step up for titles. Nothing in the app sets a font size in pixels any more; use these names.
+      fontSize: {
+        "2xs": ["0.75rem", { lineHeight: "1rem" }],
+        xs: ["0.8125rem", { lineHeight: "1.125rem" }],
+        sm: ["0.9375rem", { lineHeight: "1.375rem" }],
+        base: ["1rem", { lineHeight: "1.5rem" }],
+        lg: ["1.125rem", { lineHeight: "1.65rem" }],
+        xl: ["1.3125rem", { lineHeight: "1.8rem" }],
+        "2xl": ["1.625rem", { lineHeight: "2.05rem", letterSpacing: "-0.012em" }],
+        "3xl": ["2rem", { lineHeight: "2.4rem", letterSpacing: "-0.018em" }],
+        "4xl": ["2.5rem", { lineHeight: "2.85rem", letterSpacing: "-0.022em" }],
+        "5xl": ["3.25rem", { lineHeight: "1.05", letterSpacing: "-0.03em" }],
+      },
       // Every rounded-* corner scales with --radius-k (1 = Tailwind's own sizes), so Appearance > Corners changes the
       // whole app at once. rounded-full is left alone.
       borderRadius: {

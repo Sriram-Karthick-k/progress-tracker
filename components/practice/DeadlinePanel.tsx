@@ -52,7 +52,7 @@ export function DeadlinePanel({ day, minutes, solved, total, finished, completed
 
   return (
     <Card className="p-5">
-      <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+      <div className="flex items-center gap-2 text-2xs font-bold uppercase tracking-wider text-slate-500">
         <CalendarClock size={14} /> Time box · {formatTimeBox(minutes)}
       </div>
       {info ? (

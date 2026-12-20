@@ -6,6 +6,11 @@ import { renderMarkdown } from "@/lib/notes";
 import { getSessions } from "@/lib/practice";
 import { drafts, reviewsOf, works } from "@/lib/practiceAnswers";
 import { publicSession } from "@/lib/practiceParse";
+import type { Metadata } from "next";
+
+export function generateMetadata({ params }: { params: { n: string } }): Metadata {
+  return { title: `Practice ${params.n}` };
+}
 
 export const dynamic = "force-dynamic";
 

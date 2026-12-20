@@ -6,6 +6,11 @@ import { publicLoop, store } from "@/lib/interview";
 import { loopNumber } from "@/lib/interviewRoute";
 import { vocabFor } from "@/lib/interviewVocab";
 import { isLocalHost } from "@/lib/localOnly";
+import type { Metadata } from "next";
+
+export function generateMetadata({ params }: { params: { n: string } }): Metadata {
+  return { title: `Interview ${params.n} · live` };
+}
 
 export const dynamic = "force-dynamic";
 

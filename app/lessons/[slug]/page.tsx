@@ -5,6 +5,11 @@ import { DeleteButton } from "@/components/lesson/DeleteButton";
 import { LessonBack, folderHref } from "@/components/lesson/LessonCrumbs";
 import { LessonView } from "@/components/lesson/LessonView";
 import { getLesson } from "@/lib/lessons";
+import type { Metadata } from "next";
+
+export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
+  return { title: getLesson(params.slug)?.lesson?.title ?? "Video lesson" };
+}
 
 export const dynamic = "force-dynamic";
 const EDITABLE = process.env.NEXT_PUBLIC_NOTES_READONLY !== "1";
@@ -42,8 +47,8 @@ export default function LessonPage({ params }: { params: { slug: string } }) {
             </div>
             {lesson.recap && (
             <Card className="mt-5 p-5 2xl:sticky 2xl:top-6 2xl:mt-0">
-              <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Summary</h2>
-              <ul className="mt-3 space-y-2.5 text-[15px] leading-relaxed text-slate-200">
+              <h2 className="text-base font-semibold tracking-tight text-white">Summary</h2>
+              <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-slate-200">
                 {lesson.recap.map((point, i) => (
                   <li key={i} className="flex gap-3">
                     <span className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-400" aria-hidden />

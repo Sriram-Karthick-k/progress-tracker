@@ -8,6 +8,7 @@ import { useState } from "react";
 import { AlertTriangle, Check, ChevronDown, ChevronRight, Download, Loader2, Mic, RotateCw } from "lucide-react";
 import type { VoiceStatus } from "@/lib/voiceEngine";
 import { STEP_LABEL } from "@/lib/voiceSetupParse";
+import { Button } from "@/components/ui";
 
 const button = "inline-flex h-9 items-center gap-2 rounded-lg px-4 text-sm font-semibold transition";
 const primary = `${button} bg-gradient-to-r from-indigo-500 to-violet-600 text-onaccent hover:brightness-110`;
@@ -57,14 +58,14 @@ export function EnginePill({ engine, onSetup, onRestart }: { engine: VoiceStatus
           <div className="h-full rounded-full bg-gradient-to-r from-indigo-400 to-violet-500 transition-[width] duration-500" style={{ width: `${Math.max(3, pct)}%` }} />
         </div>
         <p className="mt-2 text-xs text-slate-300">{s?.step ? STEP_LABEL[s.step] : "Starting"}</p>
-        {s?.message && <p className="truncate text-[11px] text-slate-500">{s.message}</p>}
-        <p className="mt-2 text-[11px] text-slate-500">This runs once. You can leave this page; it carries on.</p>
+        {s?.message && <p className="truncate text-2xs text-slate-500">{s.message}</p>}
+        <p className="mt-2 text-2xs text-slate-500">This runs once. You can leave this page; it carries on.</p>
         {s && s.log.length > 0 && (
           <>
-            <button type="button" onClick={() => setDetails((d) => !d)} aria-expanded={details} className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400 hover:text-white">
+            <Button variant="link" onClick={() => setDetails((d) => !d)} aria-expanded={details} className="mt-2">
               {details ? <ChevronDown size={12} /> : <ChevronRight size={12} />} Details
-            </button>
-            {details && <pre className="mt-1 max-h-32 overflow-auto rounded-lg bg-black/30 p-2 text-[10px] leading-snug text-slate-400">{s.log.join("\n")}</pre>}
+            </Button>
+            {details && <pre className="mt-1 max-h-32 overflow-auto rounded-lg bg-black/30 p-2 text-2xs leading-snug text-slate-400">{s.log.join("\n")}</pre>}
           </>
         )}
       </div>
@@ -115,10 +116,10 @@ export function EnginePill({ engine, onSetup, onRestart }: { engine: VoiceStatus
       </div>
       {failedSetup && engine.setup && engine.setup.log.length > 0 && (
         <>
-          <button type="button" onClick={() => setDetails((d) => !d)} aria-expanded={details} className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-amber-200/80 hover:text-white">
+          <Button variant="link" onClick={() => setDetails((d) => !d)} aria-expanded={details} className="mt-2">
             {details ? <ChevronDown size={12} /> : <ChevronRight size={12} />} Details
-          </button>
-          {details && <pre className="mt-1 max-h-32 overflow-auto rounded-lg bg-black/30 p-2 text-[10px] leading-snug text-slate-300">{engine.setup.log.join("\n")}</pre>}
+          </Button>
+          {details && <pre className="mt-1 max-h-32 overflow-auto rounded-lg bg-black/30 p-2 text-2xs leading-snug text-slate-300">{engine.setup.log.join("\n")}</pre>}
         </>
       )}
     </div>

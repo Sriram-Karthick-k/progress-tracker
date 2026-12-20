@@ -38,7 +38,7 @@ export function RoundView({ roundKey }: { roundKey: string }) {
       <div className="mb-7 flex flex-wrap items-center gap-6">
         <StatusDonut data={donutData} centerLabel={`${pct}%`} centerSub="Complete" />
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold tracking-tight text-white">{round.name}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">{round.name}</h1>
           <p className="mt-1 max-w-2xl text-sm text-slate-400">{round.description}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {STATUSES.map((s) => (

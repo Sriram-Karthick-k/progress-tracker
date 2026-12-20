@@ -24,7 +24,7 @@ import { useVoiceEngine } from "./hooks/useVoiceEngine";
 import { CodeWorkspace } from "./workspaces/CodeWorkspace";
 import { DesignWorkspace } from "./workspaces/DesignWorkspace";
 import { WhiteboardWorkspace } from "./workspaces/WhiteboardWorkspace";
-import { BackLink } from "@/components/ui";
+import { Button, IconButton } from "@/components/ui";
 
 type Phase = "ready" | "live" | "paused" | "ended";
 type PatchResult = { ok: true } | { ok: false; error: string };
@@ -326,12 +326,9 @@ function Room({ loop, roundIndex, words, autoStart }: RoomProps) {
     <div className="flex min-h-[calc(100dvh-3.5rem)] flex-col gap-3 px-3 py-3 sm:px-4 lg:h-screen lg:min-h-0">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-4">
-          <BackLink href="/interview" flush>
-            Interview
-          </BackLink>
           <div className="min-w-0">
             <h1 className="truncate text-sm font-bold text-white">{round.type === "final" ? ROUND_LABEL.final : `${ROUND_LABEL[round.type]} round`}</h1>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-2xs text-slate-500">
               Interview #{n} · {total} min · with {name}
             </p>
           </div>
@@ -347,27 +344,27 @@ function Room({ loop, roundIndex, words, autoStart }: RoomProps) {
             {confirmEnd ? (
               <>
                 <span className="px-2.5 text-xs text-slate-300">End this round for good?</span>
-                <button type="button" onClick={() => void endRound("manual")} className="inline-flex items-center gap-1.5 rounded-md bg-rose-500/20 px-3 py-1.5 text-xs font-semibold text-rose-100 hover:bg-rose-500/30">
+                <Button variant="ghost" size="sm" onClick={() => void endRound("manual")}>
                   <Check size={14} /> End round
-                </button>
-                <button type="button" onClick={() => setConfirmEnd(false)} aria-label="Keep going" className="grid h-8 w-8 place-items-center rounded-md text-slate-400 hover:text-white">
+                </Button>
+                <IconButton label="Keep going" size="sm" onClick={() => setConfirmEnd(false)} >
                   <X size={14} />
-                </button>
+                </IconButton>
               </>
             ) : (
               <>
                 {phase === "live" ? (
-                  <button type="button" onClick={() => void pauseRound()} className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-white/[0.08]">
+                  <Button variant="ghost" size="sm" onClick={() => void pauseRound()}>
                     <Pause size={14} /> Pause
-                  </button>
+                  </Button>
                 ) : (
-                  <button type="button" onClick={() => void resumeRound()} className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-white/[0.08]">
+                  <Button variant="ghost" size="sm" onClick={() => void resumeRound()}>
                     <Play size={14} /> Resume
-                  </button>
+                  </Button>
                 )}
-                <button type="button" onClick={() => setConfirmEnd(true)} className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-white/[0.08] hover:text-white">
+                <Button variant="ghost" size="sm" onClick={() => setConfirmEnd(true)}>
                   <Square size={13} /> End round
-                </button>
+                </Button>
               </>
             )}
           </div>
@@ -381,19 +378,15 @@ function Room({ loop, roundIndex, words, autoStart }: RoomProps) {
             {voice.info?.state === "starting" ? "The voice engine is restarting." : "The voice engine stopped."} The round carries on: type your answers until it is back.
           </span>
           <span className="flex items-center rounded-lg border border-amber-300/30 p-0.5" role="group" aria-label="Voice engine stopped">
-            <button
-              type="button"
-              onClick={() => {
+            <Button variant="ghost" size="sm" onClick={() => {
                 setTab("talk");
                 setTypeRequest((t) => t + 1);
-              }}
-              className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-semibold hover:bg-amber-500/20"
-            >
+              }}>
               <Keyboard size={13} aria-hidden /> Type instead
-            </button>
-            <button type="button" onClick={() => void restartEngine()} disabled={restarting || voice.info?.state === "starting"} className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-semibold hover:bg-amber-500/20 disabled:opacity-50">
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => void restartEngine()} disabled={restarting || voice.info?.state === "starting"}>
               {restarting || voice.info?.state === "starting" ? <Loader2 size={13} className="animate-spin" aria-hidden /> : <RotateCw size={13} aria-hidden />} Restart engine
-            </button>
+            </Button>
           </span>
         </div>
       )}
@@ -401,9 +394,9 @@ function Room({ loop, roundIndex, words, autoStart }: RoomProps) {
       {banner && (
         <div role="alert" className="flex items-start justify-between gap-3 rounded-lg border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-100">
           <span>{banner}</span>
-          <button type="button" onClick={() => setBanner(null)} aria-label="Dismiss" className="text-amber-200 hover:text-white">
+          <Button variant="link" onClick={() => setBanner(null)} aria-label="Dismiss">
             <X size={14} />
-          </button>
+          </Button>
         </div>
       )}
 
@@ -492,16 +485,11 @@ function Room({ loop, roundIndex, words, autoStart }: RoomProps) {
                     {startError ?? mic.error}
                   </p>
                 )}
-                <button
-                  type="button"
-                  onClick={() => void startOrContinue()}
-                  disabled={starting || !voice.ready}
-                  className="mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 text-sm font-semibold text-onaccent transition hover:brightness-110 disabled:opacity-50"
-                >
+                <Button variant="primary" onClick={() => void startOrContinue()} disabled={starting || !voice.ready} className="mt-5 w-full">
                   {starting ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Play size={16} aria-hidden />}
                   {hasTurns ? "Continue" : "Start the round"}
-                </button>
-                <p className="mt-2 text-center text-[11px] text-slate-500">The browser will ask for the microphone.</p>
+                </Button>
+                <p className="mt-2 text-center text-2xs text-slate-500">The browser will ask for the microphone.</p>
               </div>
             )}
 
@@ -509,9 +497,9 @@ function Room({ loop, roundIndex, words, autoStart }: RoomProps) {
               <div className="w-full max-w-xs rounded-2xl border border-white/10 bg-slate-900 p-6 text-center shadow-2xl">
                 <h2 className="text-base font-bold text-white">Paused</h2>
                 <p className="mt-1 text-xs text-slate-400">The clock is stopped and {name} is not listening.</p>
-                <button type="button" onClick={() => void resumeRound()} className="mt-4 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 text-sm font-semibold text-onaccent hover:brightness-110">
+                <Button variant="primary" onClick={() => void resumeRound()} className="mt-4 w-full">
                   <Play size={15} aria-hidden /> Resume
-                </button>
+                </Button>
               </div>
             )}
 

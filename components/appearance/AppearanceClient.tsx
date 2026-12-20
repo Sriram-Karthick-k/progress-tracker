@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Check, Monitor, Play, RotateCcw, Sparkles } from "lucide-react";
-import { Card, PageHeader, SectionTitle, PAGE } from "@/components/ui";
+import { Card, PageHeader, SectionTitle, PAGE, Button } from "@/components/ui";
 import { Ring } from "@/components/Ring";
 import { ProgressBar } from "@/components/ProgressBar";
 import { CountUp } from "@/components/CountUp";
@@ -110,36 +110,23 @@ export function AppearanceClient() {
         title="Appearance"
         subtitle="Make the app yours. Changes apply the moment you pick them and stay on this device."
         actions={
-          <button
-            type="button"
-            onClick={reset}
-            disabled={!changed}
-            className="inline-flex h-9 items-center gap-2 rounded-lg border border-white/10 px-3.5 text-sm font-semibold text-slate-300 transition hover:border-white/25 hover:text-white disabled:pointer-events-none disabled:opacity-40"
-          >
+          <Button size="sm" onClick={reset} disabled={!changed}>
             <RotateCcw size={14} /> Reset
-          </button>
+          </Button>
         }
       />
 
       {/* ---- preview: real components, so what you see here is what the app does ---- */}
       <Card className="mb-5 p-5 sm:p-6">
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">Preview</h3>
+          <h3 className="text-base font-semibold tracking-tight text-white">Preview</h3>
           <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setReplay((n) => n + 1)}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/10 px-3 text-xs font-semibold text-slate-300 transition hover:border-white/25 hover:text-white"
-            >
+            <Button size="sm" onClick={() => setReplay((n) => n + 1)}>
               <Play size={12} /> Replay
-            </button>
-            <button
-              type="button"
-              onClick={(e) => celebrate(e.currentTarget)}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/10 px-3 text-xs font-semibold text-slate-300 transition hover:border-white/25 hover:text-white"
-            >
+            </Button>
+            <Button size="sm" onClick={(e) => celebrate(e.currentTarget)}>
               <Sparkles size={12} /> Celebrate
-            </button>
+            </Button>
           </div>
         </div>
         <div key={replay} className="stagger grid gap-5 md:grid-cols-[auto_1fr] md:items-center [&>*]:min-w-0">
@@ -147,7 +134,7 @@ export function AppearanceClient() {
             <Ring pct={72} size={88}>
               <div className="text-lg font-bold tabular-nums text-white">
                 <CountUp value="72" />
-                <span className="text-[10px] font-medium text-slate-500">%</span>
+                <span className="text-2xs font-medium text-slate-500">%</span>
               </div>
             </Ring>
             <div className="md:hidden">
@@ -160,8 +147,8 @@ export function AppearanceClient() {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-base font-semibold text-white">Idempotent consumers</span>
-              <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">Easy</span>
-              <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[11px] font-semibold text-slate-300">3 pts</span>
+              <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-2xs font-semibold text-emerald-300">Easy</span>
+              <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-2xs font-semibold text-slate-300">3 pts</span>
             </div>
             <ProgressBar className="mt-3" total={4} counts={{ TODO: 1, ATTEMPTED: 1, LEARNING: 1, DONE: 1 }} />
             <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -202,7 +189,7 @@ export function AppearanceClient() {
           </button>
           {(["dark", "light"] as const).map((mode) => (
             <div key={mode}>
-              <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">{mode === "dark" ? "Dark" : "Light"}</div>
+              <div className="mb-2 text-2xs font-bold uppercase tracking-wider text-slate-500">{mode === "dark" ? "Dark" : "Light"}</div>
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                 {names
                   .filter((n) => THEME_MODE[n] === mode)
@@ -242,7 +229,7 @@ export function AppearanceClient() {
                       >
                         {on && <Check size={16} strokeWidth={3} className={o.swatch ? "text-white" : "text-slate-200"} />}
                       </span>
-                      <span className={`text-[11px] font-medium ${on ? "text-white" : "text-slate-500 group-hover:text-slate-300"}`}>{o.label}</span>
+                      <span className={`text-2xs font-medium ${on ? "text-white" : "text-slate-500 group-hover:text-slate-300"}`}>{o.label}</span>
                     </button>
                   );
                 })}

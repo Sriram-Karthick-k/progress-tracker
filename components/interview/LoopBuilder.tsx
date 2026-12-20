@@ -10,7 +10,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Loader2, Plus, Sparkles } from "lucide-react";
-import { PageHeader, PAGE, BackLink } from "@/components/ui";
+import { PageHeader, PAGE, BackLink, Button } from "@/components/ui";
 import { EngineLine } from "./EngineLine";
 import { RoundRow, type TopicOptions } from "./RoundRow";
 import { useMediaQuery } from "./hooks/useMediaQuery";
@@ -31,7 +31,7 @@ const PERSONA_NOTE: Record<Persona, string> = { friendly: "Warm, patient", neutr
 const CEILING_LABEL: Record<Ceiling, string> = { easy: "Easy", medium: "Medium", hard: "Hard" };
 
 const field = "w-full rounded-lg border border-white/10 bg-white/[0.04] px-3 text-sm text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-indigo-400/60 disabled:opacity-60";
-const smallLabel = "mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-500";
+const smallLabel = "mb-1 block text-2xs font-semibold uppercase tracking-wider text-slate-500";
 
 type Row = { id: number; spec: RoundSpec };
 /** What Claude made of the job, and the exact text it read (so Start sends what the rounds were planned from). */
@@ -136,7 +136,7 @@ export function LoopBuilder({ options, initialPreset, persona: savedPersona, cei
 
   return (
     <div className={PAGE}>
-      <BackLink href="/interview">Interview</BackLink>
+      <BackLink phoneOnly href="/interview">Interview</BackLink>
       <PageHeader title="New interview" subtitle="Choose the rounds, or let them be planned from a job description. Each one is a spoken round with its own workspace and its own part of the report." />
 
       <div className="space-y-6">
@@ -156,7 +156,7 @@ export function LoopBuilder({ options, initialPreset, persona: savedPersona, cei
                   {p === "auto" && <Sparkles size={14} className="text-indigo-300" aria-hidden />}
                   {PRESET_LABEL[p]}
                 </span>
-                <span className="mt-0.5 block text-[11px] leading-snug text-slate-400">{PRESET_NOTE[p]}</span>
+                <span className="mt-0.5 block text-2xs leading-snug text-slate-400">{PRESET_NOTE[p]}</span>
               </button>
             ))}
           </div>
@@ -164,7 +164,7 @@ export function LoopBuilder({ options, initialPreset, persona: savedPersona, cei
 
         {auto && (
           <section aria-label="The job" className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">The job</h2>
+            <h2 className="text-base font-semibold tracking-tight text-white">The job</h2>
             <div className="mt-3 space-y-3">
               <div>
                 <label className={smallLabel} htmlFor="job-company">
@@ -185,22 +185,17 @@ export function LoopBuilder({ options, initialPreset, persona: savedPersona, cei
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Paste the whole posting: what the team builds, the stack, what the role asks for."
                 />
-                <p className="mt-1 text-[11px] text-slate-500">
+                <p className="mt-1 text-2xs text-slate-500">
                   {cleanDescription.length < JOB_MIN ? `At least ${JOB_MIN} characters, so there is enough to plan from. ` : ""}
                   {cleanDescription.length.toLocaleString()} / {JOB_MAX.toLocaleString()}
                 </p>
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => void planIt()}
-              disabled={!canPlan}
-              className="mt-4 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-indigo-400/40 bg-indigo-500/15 px-5 text-sm font-semibold text-white transition hover:bg-indigo-500/25 disabled:opacity-50 sm:w-auto"
-            >
+            <Button variant="ghost" onClick={() => void planIt()} disabled={!canPlan} className="mt-4 w-full sm:w-auto">
               {planning ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <Sparkles size={15} aria-hidden />}
               {planning ? "Reading the job description…" : planned ? "Plan again" : "Plan my interview"}
-            </button>
+            </Button>
             {planning && (
               <p role="status" className="mt-2 text-xs text-slate-400">
                 Claude is choosing the rounds for this job. This takes up to a minute.
@@ -217,17 +212,17 @@ export function LoopBuilder({ options, initialPreset, persona: savedPersona, cei
 
         {auto && planned && (
           <section aria-label="Plan" className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">{planned.company ? `The plan for ${planned.company}` : "The plan"}</h2>
+            <h2 className="text-base font-semibold tracking-tight text-white">{planned.company ? `The plan for ${planned.company}` : "The plan"}</h2>
             {planned.summary && <p className="mt-2 text-sm leading-relaxed text-slate-200">{planned.summary}</p>}
             <div className="mt-3 flex flex-wrap items-center gap-1.5">
-              {planned.level && <span className="rounded-md bg-indigo-500/20 px-2 py-0.5 text-[11px] font-semibold text-indigo-100">{planned.level}</span>}
+              {planned.level && <span className="rounded-md bg-indigo-500/20 px-2 py-0.5 text-2xs font-semibold text-indigo-100">{planned.level}</span>}
               {planned.skills.map((s) => (
-                <span key={s} className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[11px] text-slate-300">
+                <span key={s} className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 text-2xs text-slate-300">
                   {s}
                 </span>
               ))}
             </div>
-            <p className="mt-3 text-[11px] text-slate-500">These are only a proposal. Change the type, the time or the order below, or remove a round.</p>
+            <p className="mt-3 text-2xs text-slate-500">These are only a proposal. Change the type, the time or the order below, or remove a round.</p>
           </section>
         )}
 
@@ -257,23 +252,18 @@ export function LoopBuilder({ options, initialPreset, persona: savedPersona, cei
                 ))}
               </ol>
             )}
-            <button
-              type="button"
-              disabled={working || rows.length >= ROUNDS_MAX}
-              onClick={() => edit([...rows, { id: nextId.current++, spec: { type: "dsa", timeBoxMin: DEFAULT_TIME_BOX.dsa, topic: { kind: "auto" } } }])}
-              className="mt-3 inline-flex h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 text-sm font-semibold text-slate-200 transition hover:bg-white/[0.08] disabled:opacity-40"
-            >
+            <Button disabled={working || rows.length >= ROUNDS_MAX} onClick={() => edit([...rows, { id: nextId.current++, spec: { type: "dsa", timeBoxMin: DEFAULT_TIME_BOX.dsa, topic: { kind: "auto" } } }])} className="mt-3">
               <Plus size={15} aria-hidden /> Add round
               <span className="text-xs font-normal text-slate-500">
                 {rows.length}/{ROUNDS_MAX}
               </span>
-            </button>
+            </Button>
           </section>
         )}
 
         <section aria-label="Interviewer" className="divide-y divide-white/10 rounded-2xl border border-white/10 bg-white/[0.03]">
           <div className="p-4">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">Interviewer</h2>
+            <h2 className="text-base font-semibold tracking-tight text-white">Interviewer</h2>
             <div role="radiogroup" aria-label="Interviewer" className="mt-3 grid grid-cols-3 gap-2">
               {PERSONAS.map((p) => (
                 <button
@@ -286,13 +276,13 @@ export function LoopBuilder({ options, initialPreset, persona: savedPersona, cei
                   className={`rounded-lg border px-2.5 py-2 text-left transition ${persona === p ? "border-indigo-400/50 bg-indigo-500/15" : "border-white/10 hover:bg-white/[0.05]"}`}
                 >
                   <span className="block text-sm font-semibold text-white">{INTERVIEWER_NAMES[p]}</span>
-                  <span className="block text-[11px] leading-snug text-slate-400">{PERSONA_NOTE[p]}</span>
+                  <span className="block text-2xs leading-snug text-slate-400">{PERSONA_NOTE[p]}</span>
                 </button>
               ))}
             </div>
           </div>
           <div className="p-4">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">Hardest coding problem</h2>
+            <h2 className="text-base font-semibold tracking-tight text-white">Hardest coding problem</h2>
             <p className="mt-1 text-xs text-slate-500">Only for coding rounds left on Auto. A problem you pick yourself is used as it is.</p>
             <div role="radiogroup" aria-label="Hardest coding problem" className="mt-3 inline-flex rounded-lg border border-white/10 bg-white/[0.03] p-0.5">
               {CEILING_VALUES.map((c) => (
@@ -342,15 +332,10 @@ export function LoopBuilder({ options, initialPreset, persona: savedPersona, cei
               Preparing your questions{designRounds > 0 ? ". The design questions are written fresh for you, so this takes a few seconds" : ""}…
             </p>
           )}
-          <button
-            type="button"
-            onClick={() => void start()}
-            disabled={!canStart}
-            className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 text-sm font-semibold text-onaccent transition hover:brightness-110 disabled:opacity-50 sm:w-auto sm:px-8"
-          >
+          <Button variant="primary" onClick={() => void start()} disabled={!canStart} className="mt-4 w-full sm:w-auto">
             {busy ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <ArrowRight size={16} aria-hidden />}
             {busy ? "Preparing…" : "Start the interview"}
-          </button>
+          </Button>
         </section>
       </div>
     </div>

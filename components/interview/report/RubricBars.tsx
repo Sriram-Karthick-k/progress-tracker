@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { SCORE_MAX, type ScoredDimension } from "@/lib/interviewTypes";
 import { scoreFill } from "./style";
+import { Button } from "@/components/ui";
 
 /** One bar per rubric dimension, scored 1 to 5, with the comment and the quotes that back it under each. */
 export function RubricBars({ dimensions }: { dimensions: ScoredDimension[] }) {
@@ -29,20 +30,15 @@ export function RubricBars({ dimensions }: { dimensions: ScoredDimension[] }) {
             <p className="mt-2 text-sm leading-relaxed text-slate-300">{d.comment}</p>
             {d.evidence.length > 0 && (
               <>
-                <button
-                  type="button"
-                  onClick={() => setOpen(expanded ? null : d.key)}
-                  aria-expanded={expanded}
-                  className="mt-1.5 inline-flex min-h-[32px] items-center gap-1 rounded-md text-xs font-semibold text-indigo-300 hover:text-indigo-200"
-                >
+                <Button variant="link" size="sm" onClick={() => setOpen(expanded ? null : d.key)} aria-expanded={expanded} className="mt-1.5 min-h-[32px]">
                   What I based this on ({d.evidence.length})
                   <ChevronDown size={14} className={`transition ${expanded ? "rotate-180" : ""}`} aria-hidden />
-                </button>
+                </Button>
                 {expanded && (
                   <ul className="mt-1 space-y-1.5 border-l-2 border-white/10 pl-3">
                     {d.evidence.map((e, i) => (
                       <li key={i} className="text-sm text-slate-300">
-                        <span className="mr-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">Turn {e.k + 1}</span>
+                        <span className="mr-1.5 text-2xs font-semibold uppercase tracking-wide text-slate-500">Turn {e.k + 1}</span>
                         “{e.quote}”
                       </li>
                     ))}

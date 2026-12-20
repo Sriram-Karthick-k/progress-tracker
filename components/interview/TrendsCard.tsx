@@ -26,9 +26,9 @@ const day = (iso: string) => new Intl.DateTimeFormat(undefined, { day: "numeric"
 function Stat({ label, value, note, tone = "text-slate-400" }: { label: string; value: string; note?: string; tone?: string }) {
   return (
     <div className="min-w-0 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5">
-      <p className="truncate text-[11px] font-semibold uppercase tracking-wider text-slate-500">{label}</p>
+      <p className="truncate text-2xs font-semibold uppercase tracking-wider text-slate-500">{label}</p>
       <p className="mt-1 text-2xl font-extrabold leading-none tabular-nums text-white"><CountUp value={value} /></p>
-      <p className={`mt-1 truncate text-[11px] ${tone}`}>{note ?? " "}</p>
+      <p className={`mt-1 truncate text-2xs ${tone}`}>{note ?? " "}</p>
     </div>
   );
 }
@@ -46,7 +46,7 @@ export function TrendsCard({ points, stats }: { points: TrendPoint[]; stats: Pro
 
   return (
     <section aria-label="Progress" className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-      <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">Progress</h2>
+      <h2 className="text-base font-semibold tracking-tight text-white">Progress</h2>
       <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
         <Stat label="Finished" value={String(stats.finished)} note={stats.finished === 1 ? "interview" : "interviews"} />
         <Stat label="Latest" value={stats.latest ? String(stats.latest.score) : "—"} note={d === null ? (stats.latest ? "first one" : undefined) : d === 0 ? "same as before" : `${d > 0 ? "+" : "−"}${Math.abs(d)} since before`} tone={d === null || d === 0 ? "text-slate-400" : d > 0 ? "text-emerald-400" : "text-amber-400"} />
@@ -102,7 +102,7 @@ export function TrendsCard({ points, stats }: { points: TrendPoint[]; stats: Pro
           </ResponsiveContainer>
         </div>
       )}
-      <p className="mt-2 text-[11px] text-slate-500">
+      <p className="mt-2 text-2xs text-slate-500">
         {m.hint}
         {points.length === 1 ? " The line appears after your second interview." : ""}
       </p>

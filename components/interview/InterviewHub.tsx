@@ -14,7 +14,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BarChart3, Code2, Layers, Network, Play, SlidersHorizontal, Sparkles, type LucideIcon } from "lucide-react";
-import { PageHeader, PAGE } from "@/components/ui";
+import { PageHeader, PAGE, ButtonLink, toast } from "@/components/ui";
 import { EnginePill } from "./EnginePill";
 import { HistoryList } from "./HistoryList";
 import { TrendsCard } from "./TrendsCard";
@@ -31,7 +31,7 @@ const FIXED: { preset: Exclude<Preset, "auto">; note: string; Icon: LucideIcon }
   { preset: "custom", note: "Choose up to eight rounds and their order.", Icon: SlidersHorizontal },
 ];
 
-const label = "text-xs font-bold uppercase tracking-wider text-slate-500";
+const label = "text-base font-semibold tracking-tight text-white";
 
 /** "Round 2 of 4 · LLD · paused" for the card of an interview that is not finished. */
 function progress(l: LoopSummary): string {
@@ -67,12 +67,14 @@ export function InterviewHub() {
   const gate = (preset: Preset) => ({
     href: engineReady ? `/interview/new?preset=${preset}` : "#",
     "aria-disabled": !engineReady,
-    tabIndex: engineReady ? undefined : -1,
-    onClick: (e: React.MouseEvent) => !engineReady && e.preventDefault(),
-    title: engineReady ? undefined : "Waiting for the voice engine",
+    onClick: (e: React.MouseEvent) => {
+      if (engineReady) return;
+      e.preventDefault();
+      toast("The voice engine is still starting", { description: "It takes a few seconds. Try again in a moment." });
+    },
   });
-  // a tile that cannot be opened yet does not rise under the pointer
-  const gated = engineReady ? "" : "cursor-not-allowed opacity-50";
+  // a tile that cannot be opened yet stays fully visible (it is only a few seconds): it does not rise, and a click says why nothing happened
+  const gated = engineReady ? "" : "cursor-progress";
   const rise = engineReady ? "lift" : "";
 
   return (
@@ -102,9 +104,9 @@ export function InterviewHub() {
                 </p>
                 <p className="text-xs text-slate-300">{progress(resume)}</p>
               </div>
-              <Link href={`/interview/${resume.n}/live`} className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 px-5 text-sm font-semibold text-onaccent hover:brightness-110 sm:w-auto">
+              <ButtonLink variant="primary" href={`/interview/${resume.n}/live`} className="w-full sm:w-auto">
                 <Play size={15} aria-hidden /> {["live", "paused"].includes(resume.status) ? "Resume" : "Open"}
-              </Link>
+              </ButtonLink>
             </div>
             {others.length > 0 && (
               <ul aria-label="Also not finished" className="mt-3 divide-y divide-white/10 border-t border-white/10">
@@ -151,11 +153,11 @@ export function InterviewHub() {
                     <span className="mt-2 block text-xs leading-snug text-slate-400">{note}</span>
                     <span className="mt-auto flex flex-wrap items-center gap-1 pt-2">
                       {rounds.map((r, i) => (
-                        <span key={i} className="rounded bg-white/[0.06] px-1.5 py-0.5 text-[10px] font-semibold text-slate-300">
+                        <span key={i} className="rounded bg-white/[0.06] px-1.5 py-0.5 text-2xs font-semibold text-slate-300">
                           {r.type === "final" ? "Final" : ROUND_LABEL[r.type]}
                         </span>
                       ))}
-                      <span className="ml-auto text-[11px] text-slate-500">{rounds.length ? `${totalMinutes(rounds)} min` : "1–8 rounds"}</span>
+                      <span className="ml-auto text-2xs text-slate-500">{rounds.length ? `${totalMinutes(rounds)} min` : "1–8 rounds"}</span>
                     </span>
                   </Link>
                 );

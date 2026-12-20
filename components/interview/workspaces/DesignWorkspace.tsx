@@ -8,6 +8,7 @@ import { ChevronDown, ChevronRight, Wand2 } from "lucide-react";
 import { SKETCH_STARTER, diagramOf } from "@/lib/interviewSketch";
 import { CodeEditor } from "@/components/CodeEditor";
 import { useDiagram } from "./useDiagram";
+import { Button } from "@/components/ui";
 
 export function DesignWorkspace({ initial, problem, readOnly, onChange, hideQuestion }: { initial: string; problem: string; readOnly: boolean; onChange: (content: string) => void; /** The page already shows the question (a practice task), so its own "Question as asked" is left out. */ hideQuestion?: boolean }) {
   const [text, setText] = useState(initial);
@@ -33,10 +34,10 @@ export function DesignWorkspace({ initial, problem, readOnly, onChange, hideQues
         </div>
         <span className="hidden text-xs font-semibold text-slate-400 xl:inline">Notes and class sketch</span>
         {!hideQuestion && (
-          <button type="button" onClick={() => setShowQuestion((s) => !s)} aria-expanded={showQuestion} className="flex items-center gap-1 text-xs font-semibold text-slate-400 transition hover:text-white">
+          <Button variant="link" size="sm" onClick={() => setShowQuestion((s) => !s)} aria-expanded={showQuestion}>
             {showQuestion ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
             Question as asked
-          </button>
+          </Button>
         )}
       </div>
       {!hideQuestion && showQuestion && <p className="max-h-40 overflow-y-auto border-b border-white/10 bg-white/[0.02] px-4 py-3 text-sm leading-relaxed text-slate-300">{problem || "The interviewer has not asked the question yet."}</p>}
@@ -54,9 +55,9 @@ export function DesignWorkspace({ initial, problem, readOnly, onChange, hideQues
             />
           </div>
           {!text.trim() && !readOnly && (
-            <button type="button" onClick={() => set(SKETCH_STARTER)} className="mx-4 mb-4 inline-flex w-fit items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-white/[0.08]">
+            <Button size="sm" onClick={() => set(SKETCH_STARTER)} className="mx-4 mb-4 w-fit">
               <Wand2 size={14} aria-hidden /> Start from a template
-            </button>
+            </Button>
           )}
         </div>
 

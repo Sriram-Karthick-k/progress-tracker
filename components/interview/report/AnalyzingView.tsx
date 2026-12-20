@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, Check, Loader2 } from "lucide-react";
 import { useAnalysis, type AnalysisInfo } from "./useAnalysis";
+import { Button, ButtonLink } from "@/components/ui";
 
 const STEPS: { id: NonNullable<AnalysisInfo["step"]>; label: string }[] = [
   { id: "delivery", label: "Counting pace, pauses and fillers" },
@@ -64,21 +65,17 @@ export function AnalyzingView({ n }: { n: number }) {
 
         <div className="mt-6 flex justify-center gap-2">
           {failed && (
-            <button
-              type="button"
-              onClick={() => {
+            <Button variant="primary" onClick={() => {
                 setStuck(false);
                 refreshed.current = 0;
                 void analysis.start();
-              }}
-              className="inline-flex h-10 items-center rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 px-5 text-sm font-semibold text-onaccent hover:brightness-110"
-            >
+              }}>
               Try again
-            </button>
+            </Button>
           )}
-          <Link href="/interview" className="inline-flex h-10 items-center rounded-xl border border-white/10 bg-white/[0.04] px-4 text-sm font-semibold text-slate-200 hover:bg-white/[0.08]">
+          <ButtonLink href="/interview">
             Back to Interview
-          </Link>
+          </ButtonLink>
         </div>
       </div>
     </div>

@@ -11,6 +11,7 @@ import { ArrowRight, Check, Coffee, Loader2, LogOut, Play, SkipForward, Timer } 
 import { ActionMenu } from "@/components/ActionMenu";
 import { useAnalysis } from "./report/useAnalysis";
 import { ROUND_LABEL, WPM_BAND, type DeliveryMetrics, type PublicLoop, type PublicRound, type WorkspaceKind } from "@/lib/interviewTypes";
+import { Button, ButtonLink } from "@/components/ui";
 
 const STEP_TEXT = { delivery: "Counting pace, pauses and fillers", affect: "Reading how you came across", rubric: "Scoring the round", report: "Writing the report" } as const;
 const WORKSPACE_NOTE: Record<WorkspaceKind, string> = { code: "with a code editor", text: "with a class sketch and notes", canvas: "with a whiteboard", none: "a conversation, no workspace" };
@@ -30,9 +31,9 @@ function Numbers({ m }: { m: DeliveryMetrics }) {
     <dl className="mt-4 grid grid-cols-2 gap-2">
       {cells.map((c) => (
         <div key={c.label} className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-left">
-          <dt className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{c.label}</dt>
+          <dt className="text-2xs font-bold uppercase tracking-wider text-slate-500">{c.label}</dt>
           <dd className={`text-lg font-bold tabular-nums ${c.tone}`}>{c.value}</dd>
-          <dd className="text-[11px] text-slate-500">{c.unit}</dd>
+          <dd className="text-2xs text-slate-500">{c.unit}</dd>
         </div>
       ))}
     </dl>
@@ -124,15 +125,15 @@ export function BreakScreen({
 
       {next ? (
         <div className="mt-4 rounded-xl border border-indigo-400/25 bg-indigo-500/10 p-3 text-left">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-indigo-200">Next</p>
+          <p className="text-2xs font-bold uppercase tracking-wider text-indigo-200">Next</p>
           <p className="mt-0.5 text-sm font-bold text-white">
             {ROUND_LABEL[next.type]} · {next.timeBoxMin} min
           </p>
           <p className="text-xs text-slate-300">{WORKSPACE_NOTE[next.workspace.kind]}</p>
           <div className="mt-3 flex items-center gap-2">
-            <button type="button" onClick={onStart} disabled={skipping} className="inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 text-sm font-semibold text-onaccent hover:brightness-110 disabled:opacity-60">
+            <Button variant="primary" onClick={onStart} disabled={skipping} className="min-w-0 flex-1">
               <Play size={15} aria-hidden /> Start now
-            </button>
+            </Button>
             <ActionMenu
               label="More choices"
               className="!h-10 !w-10 border-white/10"
@@ -144,17 +145,17 @@ export function BreakScreen({
           </div>
           <div className="mt-3 border-t border-white/10 pt-3">
             {leftSec === null ? (
-              <button type="button" onClick={() => setLeftSec(BREAK_SEC)} className="inline-flex items-center gap-2 text-xs font-semibold text-slate-300 hover:text-white">
+              <Button variant="link" size="sm" onClick={() => setLeftSec(BREAK_SEC)}>
                 <Coffee size={14} aria-hidden /> Take a 5-minute break
-              </button>
+              </Button>
             ) : (
               <div className="flex items-center justify-between gap-2 text-xs">
                 <span className={`inline-flex items-center gap-2 font-semibold tabular-nums ${leftSec === 0 ? "text-emerald-300" : "text-slate-200"}`}>
                   <Timer size={14} aria-hidden /> {leftSec === 0 ? "Break over. Start when you are ready." : `Break: ${fmt(leftSec)}`}
                 </span>
-                <button type="button" onClick={() => setLeftSec(null)} className="font-semibold text-slate-400 hover:text-white">
+                <Button variant="link" onClick={() => setLeftSec(null)}>
                   {leftSec === 0 ? "Clear" : "Cancel"}
-                </button>
+                </Button>
               </div>
             )}
           </div>
@@ -166,12 +167,12 @@ export function BreakScreen({
         </div>
       ) : (
         <div className="mt-4 space-y-2">
-          <Link href={`/interview/${n}`} className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 text-sm font-semibold text-onaccent hover:brightness-110">
+          <ButtonLink variant="primary" href={`/interview/${n}`} className="w-full">
             See your report <ArrowRight size={15} aria-hidden />
-          </Link>
-          <Link href="/interview" className="inline-flex h-10 w-full items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] text-sm font-semibold text-slate-100 hover:bg-white/[0.09]">
+          </ButtonLink>
+          <ButtonLink href="/interview" className="w-full">
             Back to Interview
-          </Link>
+          </ButtonLink>
         </div>
       )}
     </div>

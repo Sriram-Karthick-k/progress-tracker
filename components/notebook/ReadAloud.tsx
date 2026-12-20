@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pause, Play, SlidersHorizontal, Square, Volume2, VolumeX } from "lucide-react";
+import { Select, Button } from "@/components/ui";
 
 // Read aloud, with the words highlighted as they are spoken.
 //
@@ -413,19 +414,15 @@ export function ReadAloud() {
           <label className="mb-1 block text-xs text-slate-400" htmlFor="ra-voice">
             Voice
           </label>
-          <select
+          <Select
             id="ra-voice"
+            label="Voice"
+            className="mb-3"
+            contentAttrs={{ "data-ra-ui": "" }}
             value={prefs.voice}
-            onChange={(e) => update({ voice: e.target.value })}
-            className="mb-3 w-full rounded-lg border border-white/10 bg-slate-950 px-2 py-1.5 text-slate-200"
-          >
-            <option value="">Automatic (best English voice)</option>
-            {sorted.map((v) => (
-              <option key={v.name} value={v.name}>
-                {v.name} ({v.lang})
-              </option>
-            ))}
-          </select>
+            onValueChange={(v) => update({ voice: v })}
+            options={[{ value: "", label: "Automatic (best English voice)" }, ...sorted.map((v) => ({ value: v.name, label: `${v.name} (${v.lang})` }))]}
+          />
           <label className="mb-1 flex justify-between text-xs text-slate-400" htmlFor="ra-rate">
             <span>Speed</span>
             <span className="tabular-nums">{prefs.rate.toFixed(1)}×</span>
@@ -449,12 +446,9 @@ export function ReadAloud() {
               Your browser lists no voices. In Brave, Shields can hide them (lion icon, Advanced view, Block fingerprinting: set it to Standard or Disabled for this site). The default voice is still used.
             </p>
           )}
-          <button
-            onClick={sample}
-            className="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-slate-200 transition hover:border-indigo-400/50 hover:text-white"
-          >
+          <Button size="sm" onClick={sample}>
             Test voice
-          </button>
+          </Button>
           <p className="mt-3 text-xs leading-relaxed text-slate-500">
             Select text in a note to hear it, or press play to read the whole note from where you are. Double-click a word to hear just that word. Esc stops.
           </p>

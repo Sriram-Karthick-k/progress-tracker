@@ -109,7 +109,7 @@ export function DesignSession({ session, statements, work, reviews, prev, next }
             <PracticeTimer n={session.n} minutes={session.timeBoxMinutes} />
           )}
           <Card className="p-4">
-            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <div className="flex items-center gap-2 text-2xs font-bold uppercase tracking-wider text-slate-500">
               <Trophy size={14} /> Score
             </div>
             <div className="mt-1.5 flex items-baseline gap-2">

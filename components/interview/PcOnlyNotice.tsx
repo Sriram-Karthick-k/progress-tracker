@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Monitor } from "lucide-react";
+import { ButtonLink } from "@/components/ui";
 
 /** Live voice rounds need the microphone and the speech engine, which only exist on the PC the app runs on. */
 export function PcOnlyNotice({
@@ -21,9 +22,9 @@ export function PcOnlyNotice({
         </div>
         <h1 className="mt-4 text-lg font-bold text-white">{title}</h1>
         <p className="mt-2 text-sm text-slate-400">{text}</p>
-        <Link href={href} className="mt-5 inline-flex h-9 items-center rounded-lg border border-white/10 bg-white/[0.04] px-4 text-sm font-semibold text-slate-200 transition hover:bg-white/[0.08]">
+        <ButtonLink size="sm" href={href} className="mt-5">
           {label}
-        </Link>
+        </ButtonLink>
       </div>
     </div>
   );
