@@ -112,7 +112,7 @@ test("writeLesson: gives up after the last rejected answer, saying what was wron
   assert.equal(calls, MAX_TRIES);
   assert.ok(!r.ok);
   assert.match(!r.ok ? r.error : "", /after 4 tries/);
-  assert.match(!r.ok ? r.error : "", /JSON object/);
+  assert.match(!r.ok ? r.error : "", /sections format/);
 });
 
 test("writeLesson: Claude failing is not retried; a refusal is sent back until a lesson comes; a stop ends it", async () => {

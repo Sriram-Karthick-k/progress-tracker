@@ -105,3 +105,53 @@ export const LIMITS = {
   /** Characters the voice reads badly (or aloud as "equals", "slash"…): write them in words. */
   unspeakable: /[=<>×÷*`/\\{}[\]_|#~^]/,
 } as const;
+
+// ---- slides (version 2): every step is a picture the model designs itself ------------------------------------------------------
+// A slide is HTML, CSS and inline SVG for a 1280 by 540 stage. The player shows it in a sandboxed frame without scripts and moves
+// its CSS animations to the right moment of the voice-over (components/lesson/video/SlideStage.tsx), so seeking still works.
+// The authoring rules are in content/lessons/AUTHORING-SLIDES.md.
+
+export type SlideStep = {
+  /** Said aloud and shown as the caption, exactly as in a version 1 lesson. */
+  say: string;
+  /** The picture: HTML, CSS (a `<style>` element) and inline SVG. */
+  slide: string;
+  /** Phrases of `say`. The slide can start something when each one is spoken: `animation-delay: var(--c0)` for the first. */
+  cues?: string[];
+};
+
+export type SlideLesson = {
+  version: 2;
+  id: string;
+  title: string;
+  summary: string;
+  chips?: string[];
+  recap?: string[];
+  /** CSS shared by every slide of the lesson (classes, keyframes), so a slide only holds what is special about it. */
+  style?: string;
+  /** SVG `<symbol>`s and gradients shared by every slide, used with `<use href="#id"/>`. */
+  defs?: string;
+  /** Pictures the lesson drew itself, each a whole `<svg viewBox>`: a slide puts one on the stage with `<asset name="…">`. */
+  assets?: Record<string, string>;
+  steps: SlideStep[];
+};
+
+/** A lesson of either kind. Both have `steps` with a `say`, so the voice-over and the timeline treat them the same. */
+export type AnyLesson = Lesson | SlideLesson;
+export const isSlides = (l: AnyLesson): l is SlideLesson => l.version === 2;
+
+export const SLIDE = {
+  width: 1280,
+  /** The stage is the part of the video between the title bar and the captions. */
+  top: 66,
+  height: 540,
+  maxSlide: 22_000,
+  maxStyle: 16_000,
+  maxDefs: 14_000,
+  maxAssets: 14,
+  maxAsset: 12_000,
+  maxCues: 12,
+  maxCue: 48,
+  /** A smaller size cannot be read once the video is shown on a phone. */
+  minFont: 20,
+} as const;

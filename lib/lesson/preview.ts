@@ -5,7 +5,7 @@
 import { canvasWeight, cellCentre, centreOfNode, gridOf, nodeRadius, pointAt, sizeOf } from "./canvas";
 import { GRID, centreOf } from "./diagram";
 import { allScenes, boxesOf, cellsOf, componentsOf, edgesOf, linksOf, nodesOf, shapesOf } from "./scene";
-import type { Icon, Lesson, NodeShape, Tone } from "./types";
+import type { Icon, Lesson, NodeShape, SlideLesson, Tone } from "./types";
 
 export type PreviewBox = { h: number; tone: Tone };
 export type PreviewPart = { x: number; y: number; tone: Tone; count: number; icon: Icon };
@@ -23,9 +23,18 @@ export type Preview =
   | { kind: "bars"; bars: PreviewBox[] }
   | { kind: "diagram"; view: { x: number; y: number; w: number; h: number }; parts: PreviewPart[]; links: PreviewLink[] }
   | ({ kind: "canvas" } & PreviewCanvas)
+  | { kind: "slide"; index: number }
   | { kind: "none" };
 
-export function previewOf(lesson: Pick<Lesson, "steps">): Preview {
+const isSlideLesson = (l: Pick<Lesson, "steps"> | SlideLesson): l is SlideLesson => (l as { version?: number }).version === 2;
+
+export function previewOf(lesson: Pick<Lesson, "steps"> | SlideLesson): Preview {
+  // a slide lesson shows its fullest slide: the one with the most in it is the one worth seeing on a card
+  if (isSlideLesson(lesson)) {
+    let best = 0;
+    lesson.steps.forEach((s, i) => s.slide.length > lesson.steps[best].slide.length && (best = i));
+    return { kind: "slide", index: best };
+  }
   const scenes = allScenes(lesson);
   let best = 0;
   let at = -1;

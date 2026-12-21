@@ -254,6 +254,6 @@ against what the script writes, so change the script and rerun it instead of edi
 
 Check every lesson with `npm run lessons:check`. Each problem comes back as one sentence that says where it is.
 
-The **Generate video** button on the Lessons page asks Claude to write a lesson from a request, using everything above the
-line `humans` in this file as its instructions, and saves it only when it passes the same check. Claude is never allowed to
-refuse a topic: if the checker rejects a lesson, the reasons go back to Claude and it fixes the lesson.
+This file describes the original format (`version: 1`: diagram parts such as boxes, components and canvas nodes). It still plays, and
+its generator scripts and tests still work. The **Generate video** button now asks Claude for the newer format, slides it designs
+itself (`version: 2`), using `AUTHORING-SLIDES.md` in this folder.

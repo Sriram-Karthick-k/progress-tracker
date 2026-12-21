@@ -9,7 +9,7 @@ import { writeLesson } from "./lessonGen";
 import { mediaStatus, startBuild, type MediaStatus } from "./lessonMedia";
 import { LESSONS_DIR, matchFolder, readTree, saveLesson } from "./lessons";
 import { MAX_REQUEST, MIN_REQUEST, folderLabel, parseFolder } from "./lessonPath";
-import type { Lesson } from "./lesson/types";
+import type { AnyLesson as Lesson } from "./lesson/types";
 
 export type VoiceView = { state: "building" | "ready" | "error"; done: number; total: number; error?: string };
 export type LessonJobView = {
@@ -37,13 +37,13 @@ export type JobDeps = {
 };
 
 const realDeps: JobDeps = {
-  ask: (prompt, signal) => claudeAsk(prompt, { maxMinutes: 8, effort: "medium", signal }),
+  ask: (prompt, signal) => claudeAsk(prompt, { maxMinutes: 15, effort: "medium", signal }),
   build: startBuild,
   status: mediaStatus,
   claudeFound: () => !!findClaude(),
   authoring: () => {
     try {
-      return fs.readFileSync(path.join(LESSONS_DIR, "AUTHORING.md"), "utf8");
+      return fs.readFileSync(path.join(LESSONS_DIR, "AUTHORING-SLIDES.md"), "utf8");
     } catch {
       return null;
     }
@@ -99,7 +99,7 @@ async function run(j: LessonJobView, request: string, current: string, port: num
   };
   try {
     const authoring = deps.authoring();
-    if (!authoring) return fail("content/lessons/AUTHORING.md is missing, so there are no rules to give Claude.");
+    if (!authoring) return fail("content/lessons/AUTHORING-SLIDES.md is missing, so there are no rules to give Claude.");
     const tree = readTree(deps.root);
     const result = await writeLesson({
       input: { request, folders: tree.folders, current, authoring },

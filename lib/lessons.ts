@@ -7,7 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { FOLDER_NAME, MAX_DEPTH, folderNameProblem, folderPath, parseFolder } from "./lessonPath";
 import { serializeLesson } from "./lesson/serialize";
-import { LIMITS, type Lesson } from "./lesson/types";
+import { LIMITS, type AnyLesson as Lesson } from "./lesson/types";
 import { validateLesson } from "./lesson/validate";
 
 export const LESSONS_DIR = path.join(process.cwd(), "content", "lessons");

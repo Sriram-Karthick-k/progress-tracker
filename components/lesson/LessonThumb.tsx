@@ -2,7 +2,8 @@ import { Clock, Play } from "lucide-react";
 import { ICONS } from "@/components/lesson/lessonIcons";
 import { GRID } from "@/lib/lesson/diagram";
 import { previewOf, type Preview } from "@/lib/lesson/preview";
-import type { Lesson, Tone } from "@/lib/lesson/types";
+import { SlideThumb } from "./SlideThumb";
+import type { AnyLesson as Lesson, Tone } from "@/lib/lesson/types";
 
 // The picture on a lesson's card: the lesson's own busiest scene on the video's dark background, with the length in a corner.
 // Fixed colours (like the video), so it looks the same in the light and the dark theme.
@@ -17,7 +18,7 @@ const LOOK: Record<Tone, { fill: string; opacity: number; edge: string }> = {
 };
 
 function Picture({ p }: { p: Preview }) {
-  if (p.kind === "none") return null;
+  if (p.kind === "none" || p.kind === "slide") return null;
   if (p.kind === "bars") {
     const n = p.bars.length;
     const x0 = 200;
@@ -127,7 +128,11 @@ export function LessonThumb({ lesson, minutes }: { lesson: Lesson; minutes: numb
     <div className="relative aspect-video overflow-hidden bg-[#070a14]" data-testid="lesson-thumb">
       <div className="absolute inset-0 bg-[radial-gradient(60%_80%_at_15%_0%,rgba(99,102,241,0.32),transparent_65%),radial-gradient(55%_70%_at_95%_100%,rgba(168,85,247,0.22),transparent_65%)]" />
       <div className="absolute inset-0 opacity-[0.07] [background-image:radial-gradient(#fff_1px,transparent_1px)] [background-size:18px_18px]" />
-      <Picture p={previewOf(lesson)} />
+      {(() => {
+        const p = previewOf(lesson);
+        if (p.kind === "slide" && lesson.version === 2) return <SlideThumb slide={lesson.steps[p.index].slide} style={lesson.style} defs={lesson.defs} assets={lesson.assets} />;
+        return <Picture p={p} />;
+      })()}
       <span className="absolute bottom-2.5 left-2.5 grid h-8 w-8 place-items-center rounded-full bg-indigo-500/90 text-white shadow-lg shadow-indigo-500/30 transition duration-200 group-hover:scale-110 group-hover:bg-indigo-400">
         <Play size={14} fill="currentColor" className="ml-0.5" aria-hidden />
       </span>

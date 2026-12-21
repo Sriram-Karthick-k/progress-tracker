@@ -6,9 +6,10 @@ import { CANVAS, centreOfNode, nearOnSegment, nodeRadius } from "./canvas";
 import { centreOf, GRID, linkLength } from "./diagram";
 import { route } from "./graph";
 import { applyOp, cellsOf, componentsOf, edgesOf, emptyScene, linksOf, nodesOf, packetsOf, PROPS, refsOf, shapesOf } from "./scene";
-import { ICONS, KINDS, LIMITS, NODE_SHAPES, SHAPES, TONES, type Kind, type Lesson, type Op, type Scene } from "./types";
+import { validateSlides } from "./slideValidate";
+import { ICONS, KINDS, LIMITS, NODE_SHAPES, SHAPES, TONES, type AnyLesson, type Kind, type Lesson, type Op, type Scene, type SlideLesson } from "./types";
 
-export type LessonCheck = { ok: true; lesson: Lesson } | { ok: false; errors: string[] };
+export type LessonCheck = { ok: true; lesson: AnyLesson } | { ok: false; errors: string[] };
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const isText = (v: unknown, max: number): v is string => typeof v === "string" && v.trim().length > 0 && v.length <= max;
@@ -18,7 +19,9 @@ export function validateLesson(input: unknown): LessonCheck {
   const bad = (msg: string) => errors.length < 30 && errors.push(msg);
 
   if (!isObj(input)) return { ok: false, errors: ["The lesson must be a JSON object."] };
-  if (input.version !== 1) bad("`version` must be 1.");
+  // a slide lesson is made usable rather than refused (lib/lesson/slideValidate.ts)
+  if (input.version === 2) return validateSlides(input);
+  if (input.version !== 1 && input.version !== 2) bad("`version` must be 2 (slides) or 1 (diagram steps).");
   if (typeof input.id !== "string" || !LIMITS.slugPattern.test(input.id)) bad("`id` must be a slug of lower-case words joined by dashes, the same as the file name.");
   if (!isText(input.title, LIMITS.title)) bad(`\`title\` is required, at most ${LIMITS.title} characters.`);
   if (!isText(input.summary, LIMITS.summary)) bad(`\`summary\` is required, one sentence of at most ${LIMITS.summary} characters.`);

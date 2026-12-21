@@ -1,4 +1,4 @@
-notJson: The reply was not a single JSON object. Reply with only the JSON object, no commentary and no fence.
+notJson: The reply was not a lesson in the sections format. Reply with only the sections (@@ folder, @@ id, @@ title, @@ summary, @@ chips, @@ recap, @@ style, @@ defs, then @@ step with @@ say, @@ cues and @@ slide for every slide): no greeting, no commentary and no code fence.
 notObject: The reply must be a JSON object.
 refused: Do not refuse: every topic can be drawn (you said: "${said}"). Build the picture from node, edge, cell and shape, as the recipes in the format show, and reply with the complete lesson.
 noLesson: The reply needs a `lesson` object: {"folder": null, "lesson": { … }}.

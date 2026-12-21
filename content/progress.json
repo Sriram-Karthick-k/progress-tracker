@@ -2087,12 +2087,12 @@
       "touched": 1797607157000
     },
     "p-lc338": {
-      "status": "DONE",
+      "status": "TODO",
       "confidence": 0,
       "revisit": false,
       "notes": "",
       "attempts": 0,
-      "touched": 1797700086000
+      "touched": 1797790685644
     }
   },
   "activity": {
@@ -2155,9 +2155,10 @@
     "2026-12-13": 2,
     "2026-12-15": 2,
     "2026-12-18": 7,
-    "2026-12-19": 1
+    "2026-12-19": 1,
+    "2026-12-20": 1
   },
-  "lastRoute": "/lessons?folder=HLD",
+  "lastRoute": "/lessons/mysql-innodb-architecture",
   "scroll": {
     "/problems?pattern=Two+Pointers": 0,
     "/problems?pattern=Sliding%20Window": 0,
@@ -2215,7 +2216,7 @@
     "/rounds/behavioral": 0,
     "/topics/ds-algo": 3424,
     "/problems?q=680": 0,
-    "/notebook": 200,
+    "/notebook": 0,
     "/interview": 0,
     "/practice/6": 0,
     "/notebook/practice/overview": 0,
@@ -2229,7 +2230,7 @@
     "/resources/hld": 2312,
     "/practice/english": 0,
     "/practice/13": 0,
-    "/practice/15": 0,
+    "/practice/15": 111,
     "/lessons/container-with-most-water": 0,
     "/lessons?folder=DSA": 0,
     "/lessons?folder=HLD": 0,
@@ -2237,9 +2238,33 @@
     "/resources": 0,
     "/practice/12": 0,
     "/lessons/cqrs-command-query-responsibility-segregation": 0,
-    "/appearance": 0
+    "/appearance": 0,
+    "/lessons/postgresql-architecture-explained": 0,
+    "/lessons/mysql-innodb-architecture": 0
   },
   "events": [
+    {
+      "id": "ev-1797790685644-7zuk1n",
+      "ts": 1797790685644,
+      "itemId": "p-lc338",
+      "changes": {
+        "status": {
+          "from": "DONE",
+          "to": "TODO"
+        }
+      }
+    },
+    {
+      "id": "ev-1797790685643-k8j6ue",
+      "ts": 1797790685643,
+      "itemId": "p-lc338",
+      "changes": {
+        "status": {
+          "from": "DONE",
+          "to": "TODO"
+        }
+      }
+    },
     {
       "id": "ev-1797700123432-u12y5e",
       "ts": 1797700086000,
@@ -6617,33 +6642,11 @@
           "to": "LEARNING"
         }
       }
-    },
-    {
-      "id": "ev-1787014375247-dsf64s",
-      "ts": 1787014375247,
-      "itemId": "p-lc173",
-      "changes": {
-        "status": {
-          "from": "TODO",
-          "to": "ATTEMPTED"
-        }
-      }
-    },
-    {
-      "id": "ev-1787014374776-exakfb",
-      "ts": 1787014374776,
-      "itemId": "p-lc173",
-      "changes": {
-        "confidence": {
-          "from": 0,
-          "to": 3
-        }
-      }
     }
   ],
   "leetcode": {
     "username": "user6175a",
-    "lastSync": 1797790051943,
+    "lastSync": 1797870757399,
     "lastAdded": 0
   }
 }

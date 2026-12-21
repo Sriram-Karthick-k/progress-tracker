@@ -1,5 +1,5 @@
 import { spring, useVideoConfig } from "remotion";
-import type { Lesson } from "@/lib/lesson/types";
+import type { AnyLesson as Lesson } from "@/lib/lesson/types";
 import { FONT, HEIGHT, MONO, WIDTH, clamp01 } from "./palette";
 
 // The title card the video opens with and the closing card it ends on.

@@ -5,7 +5,7 @@ import { AlertTriangle, Loader2, Maximize, Mic, Minimize, Pause, Play } from "lu
 import { Player, type PlayerRef, type RenderFullscreenButton, type RenderPlayPauseButton } from "@remotion/player";
 import { Card, Button } from "@/components/ui";
 import { FPS, HEIGHT, WIDTH, compileTimeline, type StepMedia } from "@/lib/lesson/timeline";
-import type { Lesson } from "@/lib/lesson/types";
+import type { AnyLesson as Lesson } from "@/lib/lesson/types";
 import type { MediaStatus } from "@/lib/lessonMedia";
 import { LessonVideo, type LessonVideoProps } from "./video/LessonVideo";
 

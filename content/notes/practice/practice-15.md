@@ -4,7 +4,7 @@
 |---|---|---|---|---|---|---|
 | Q1 | Variety made at each plant | Easy | 3 | | | Solved |
 | Q2 | Plan in force when each message was sent | Medium | 4 | | | Solved |
-| Q3 | Donations by size band | Medium | 4 | | | Not started |
+| Q3 | Donations by size band | Medium | 4 | | | Solved |
 | Q4 | Prescriptions filled within a day | Medium | 5 | | | Not started |
 | Q5 | Three-day average of billed hours | Medium | 6 | | | Not started |
 

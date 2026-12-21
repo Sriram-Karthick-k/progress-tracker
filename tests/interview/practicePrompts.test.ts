@@ -103,15 +103,15 @@ test("every prompt file holds only the prompt: no headings, tables, code fences 
     "english/lines.md", "english/partner.md", "english/recap-system.md", "english/recap.md", "english/turn.md",
     "interview/affect.md", "interview/analyst.md", "interview/design-question.md", "interview/history.md", "interview/interviewer.md", "interview/job.md",
     "interview/lines.md", "interview/plan-parts.md", "interview/plan.md", "interview/planner.md", "interview/pressure.md", "interview/rubric.md", "interview/summary-round.md", "interview/summary.md", "interview/turn.md", "interview/writer.md",
-    "lessons/feedback.md", "lessons/generate.md",
+    "lessons/feedback.md", "lessons/generate-slides.md",
     "plan/context.md", "plan/week.md",
     "practice/chat.md", "practice/draw.md", "practice/generate.md", "practice/review-parts.md", "practice/review-system.md", "practice/review.md",
     "shared/ask.md",
   ]);
   for (const f of files) {
     const text = fs.readFileSync(path.join(root, f), "utf8");
-    // lessons/generate.md is a prompt that itself uses "## ..." section headings (the lesson format it hands Claude is written that way)
-    assert.ok(!/^(#|\||```)/m.test(f === "lessons/generate.md" ? text.replace(/^## .*$/gm, "") : text), `${f} has a heading, a table or a code fence: only the prompt belongs in it`);
+    // lessons/generate-slides.md is a prompt that itself uses "## ..." section headings (the lesson format it hands Claude is written that way)
+    assert.ok(!/^(#|\||```)/m.test(f === "lessons/generate-slides.md" ? text.replace(/^## .*$/gm, "") : text), `${f} has a heading, a table or a code fence: only the prompt belongs in it`);
     assert.ok(!/^\s*\/\//m.test(text), `${f} has a note line: only the prompt belongs in it`);
   }
   for (const track of ["dsa", "mysql", "lld", "hld"] as const) assert.doesNotThrow(() => promptFor(track, 1, 1, 30, "medium", 1));

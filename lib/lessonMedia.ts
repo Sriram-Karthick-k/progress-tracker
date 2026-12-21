@@ -16,7 +16,7 @@ import path from "node:path";
 import { alignWords, estimateWords, type Heard, type WordTime } from "./lesson/align";
 import { masterTrack } from "./lesson/master";
 import { FPS, SECONDS, compileTimeline } from "./lesson/timeline";
-import type { Lesson } from "./lesson/types";
+import type { AnyLesson as Lesson } from "./lesson/types";
 import { decodeWav, durationSec, encodeWav, resample, voicedRange } from "./lesson/wav";
 import { needsStart, startVoice, voiceStatus } from "./voiceEngine";
 

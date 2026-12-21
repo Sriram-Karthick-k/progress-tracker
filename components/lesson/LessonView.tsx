@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import type { Lesson } from "@/lib/lesson/types";
+import type { AnyLesson as Lesson } from "@/lib/lesson/types";
 
 // A lesson is a video. The video engine is big, so it is loaded when a lesson is opened and not with the rest of the app
 // (and it only runs in the browser, hence a client component around it).
