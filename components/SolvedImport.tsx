@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { Check, ClipboardCopy, X } from "lucide-react";
-import { CONSOLE_SNIPPET } from "@/lib/leetcodeImport";
+import { useProgress } from "@/components/ProgressProvider";
+import { applySolvedLedger } from "@/components/solvedTracker";
+import { CONSOLE_SNIPPET, COPY_COMMAND } from "@/lib/leetcodeImport";
 
 // The Import panel on the Problems page: reads the whole list of problems you solved on LeetCode into the solved ledger
 // (lib/leetcodeSolved.ts), which the practice draw never picks from. LeetCode only shows that list to a signed-in browser and
@@ -10,11 +12,12 @@ import { CONSOLE_SNIPPET } from "@/lib/leetcodeImport";
 // result here. Only problem numbers reach the app (app/api/leetcode/solved/route.ts).
 
 type Summary = { total: number; updated: number; byHow: { import: number; sync: number; swap: number } };
-type Outcome = { ok: true; found: number; added: number; total: number } | { ok: false; error: string };
+type Outcome = { ok: true; found: number; added: number; total: number; marked: number } | { ok: false; error: string };
 
 const btn = "inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1 text-xs text-slate-300 transition hover:border-indigo-400/50 hover:text-white disabled:opacity-40";
 
 export function SolvedImport({ onClose }: { onClose: () => void }) {
+  const { backfillDone } = useProgress();
   const [summary, setSummary] = useState<Summary | null>(null);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -45,7 +48,8 @@ export function SolvedImport({ onClose }: { onClose: () => void }) {
       const res = await fetch("/api/leetcode/solved", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
       const j = await res.json().catch(() => ({}));
       if (res.ok && j.ok) {
-        setOutcome({ ok: true, found: j.found, added: j.added, total: j.total });
+        const marked = await applySolvedLedger(backfillDone); // the problems this app lists become Done in the tracker, quietly
+        setOutcome({ ok: true, found: j.found, added: j.added, total: j.total, marked });
         setText("");
       } else setOutcome({ ok: false, error: j.error || `The import failed (HTTP ${res.status}).` });
     } catch {
@@ -83,13 +87,16 @@ export function SolvedImport({ onClose }: { onClose: () => void }) {
         </li>
         <li>
           <div className="flex flex-wrap items-center gap-2">
-            <span>Paste and run this snippet (Chrome asks you to type allow pasting first):</span>
+            <span>Paste and run this snippet (Chrome asks you to type allow pasting first). It takes a few seconds:</span>
             <button onClick={copy} className={btn}>
               {copied ? <Check size={12} className="text-emerald-400" /> : <ClipboardCopy size={12} />} {copied ? "Copied" : "Copy snippet"}
             </button>
           </div>
           <pre className="mt-2 max-h-28 overflow-auto rounded-lg border border-white/10 bg-slate-950 p-2.5 text-2xs leading-relaxed text-slate-400">{CONSOLE_SNIPPET}</pre>
-          <p className="mt-1.5 text-slate-500">It runs in your own tab with your own login and copies a list of problem numbers. Nothing else leaves the browser.</p>
+          <p className="mt-1.5 text-slate-500">
+            It runs in your own tab with your own login and copies a list of problem numbers. Nothing else leaves the browser. If it says <span className="text-slate-300">Now run this one line</span>, run{" "}
+            <code className="rounded bg-slate-950 px-1.5 py-0.5 text-slate-200">{COPY_COMMAND}</code> as a second command.
+          </p>
         </li>
         <li>
           <label htmlFor="solved-paste" className="block">
@@ -108,7 +115,7 @@ export function SolvedImport({ onClose }: { onClose: () => void }) {
               {busy ? "Importing…" : "Import"}
             </button>
             <span aria-live="polite" className={outcome?.ok === false ? "text-amber-300" : "text-emerald-400"}>
-              {outcome?.ok === true && `Found ${outcome.found} solved problems: ${outcome.added} new, ${outcome.total} known now.`}
+              {outcome?.ok === true && `Found ${outcome.found} solved problems: ${outcome.added} new, ${outcome.total} known now. ${outcome.marked ? `${outcome.marked} marked Done in your tracker.` : "Your tracker already had them."}`}
               {outcome?.ok === false && outcome.error}
             </span>
           </div>

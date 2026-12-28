@@ -2087,12 +2087,48 @@
       "touched": 1797607157000
     },
     "p-lc338": {
-      "status": "TODO",
+      "status": "DONE",
       "confidence": 0,
       "revisit": false,
       "notes": "",
       "attempts": 0,
       "touched": 1797790685644
+    },
+    "p-lc2": {
+      "status": "DONE"
+    },
+    "p-lc9": {
+      "status": "DONE"
+    },
+    "p-lc14": {
+      "status": "DONE"
+    },
+    "p-lc24": {
+      "status": "DONE"
+    },
+    "p-lc36": {
+      "status": "DONE"
+    },
+    "p-lc53": {
+      "status": "DONE"
+    },
+    "p-lc55": {
+      "status": "DONE"
+    },
+    "p-lc64": {
+      "status": "DONE"
+    },
+    "p-lc121": {
+      "status": "DONE"
+    },
+    "p-lc231": {
+      "status": "DONE"
+    },
+    "p-lc404": {
+      "status": "DONE"
+    },
+    "p-lc986": {
+      "status": "DONE"
     }
   },
   "activity": {
@@ -2158,7 +2194,7 @@
     "2026-12-19": 1,
     "2026-12-20": 1
   },
-  "lastRoute": "/problems",
+  "lastRoute": "/practice",
   "scroll": {
     "/problems?pattern=Two+Pointers": 0,
     "/problems?pattern=Sliding%20Window": 0,
@@ -2241,7 +2277,8 @@
     "/appearance": 0,
     "/lessons/postgresql-architecture-explained": 0,
     "/lessons/mysql-innodb-architecture": 0,
-    "/practice/16": 0
+    "/practice/16": 0,
+    "/problems?q=sum+of+le": 0
   },
   "events": [
     {
@@ -6647,7 +6684,7 @@
   ],
   "leetcode": {
     "username": "user6175a",
-    "lastSync": 1798472078351,
+    "lastSync": 1798474342418,
     "lastAdded": 0
   }
 }

@@ -7,9 +7,9 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { addSolved, readCatalogue, solvedNumbers } from "./leetcodeSolved";
+import { addSolved, readCatalogue, solvedEntry, solvedNumbers } from "./leetcodeSolved";
 import { buildCandidates, makeRng, patternOf, weightedPick, type DsaCandidate, type Level } from "./practiceDraw";
-import { parseSession, setCompleted, setRowCells, type DesignSession, type DsaProblem, type DsaSession, type PracticeStatus, type Session, type SqlSession } from "./practiceParse";
+import { parseSession, publicSession, setCompleted, setRowCells, type DesignSession, type DsaProblem, type DsaSession, type PracticeStatus, type Session, type SqlSession } from "./practiceParse";
 import { PROBLEMS, type ProblemDef } from "./problems";
 
 // PRACTICE_NOTES_DIR points the app at another folder of session notes (the tests and checks of this app use it, so they never touch yours)
@@ -199,10 +199,21 @@ export function swapProblem(n: number, q: string): Swap {
   return { ok: true, session: parseSession(session.file, md) ?? session, swapped: { from: row.number, to: { number: next.number, title: next.title } } };
 }
 
-/** Which of these LeetCode numbers are in the solved ledger (the session page marks those rows "solved before"). */
-export function solvedBefore(numbers: number[]): number[] {
-  const ledger = solvedNumbers();
-  return numbers.filter((n) => ledger.has(n));
+/**
+ * A session as the browser gets it: `publicSession`, and every DSA row you solved before flagged `solvedBefore`. The pages then show
+ * "solved before" and never count the tracker's Done as a solve of the session (components/practice/shared.ts). Only what was
+ * imported or swapped out counts as before: a problem the background sync saw is one you just solved on LeetCode, and that stays
+ * credited to the session as it always was.
+ */
+export function browserSessions(sessions: Session[]): Session[] {
+  const before = new Set<number>();
+  const all = sessions.map(publicSession);
+  if (!all.some((s) => s.kind === "dsa")) return all;
+  for (const s of dsaSessions(all)) for (const p of s.items) if (p.number && !before.has(p.number)) {
+    const e = solvedEntry(p.number);
+    if (e && e.how !== "sync") before.add(p.number);
+  }
+  return all.map((s) => (s.kind === "dsa" ? { ...s, items: s.items.map((p) => (p.number && before.has(p.number) ? { ...p, solvedBefore: true } : p)) } : s));
 }
 
 /** Removes a session's note (the only place it lives). Like a status change, this bypasses the Notebook lock on purpose. */

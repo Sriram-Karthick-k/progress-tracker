@@ -4,7 +4,11 @@
 // snippet to run in the console of your own leetcode.com tab (it uses that tab's own session), and you paste what it copied.
 // The paste is read forgivingly: the snippet's output, the raw GraphQL answer, or just a list of numbers all work.
 
-/** Run in the DevTools console of a signed-in leetcode.com tab: asks LeetCode for your progress and copies the list. */
+/**
+ * Run in the DevTools console of a signed-in leetcode.com tab: asks LeetCode for your progress and copies the list.
+ * The console's copy() only exists while a command runs synchronously, so after the requests (await) it can be missing: then the list
+ * is kept in window.leetcodeProgress and COPY_COMMAND, one short line run on its own, copies it.
+ */
 export const CONSOLE_SNIPPET = `(async () => {
   const out = [];
   let skip = 0, total = 1;
@@ -25,8 +29,15 @@ export const CONSOLE_SNIPPET = `(async () => {
     d.questions.forEach((q) => out.push([Number(q.frontendId), q.questionStatus]));
     skip += d.questions.length;
   }
-  if (out.length) { copy(JSON.stringify({ leetcodeProgress: out })); console.log("Copied " + out.length + " problems. Paste them into the app."); }
+  if (!out.length) return;
+  window.leetcodeProgress = JSON.stringify({ leetcodeProgress: out });
+  console.log("Fetched " + out.length + " problems.");
+  try { copy(window.leetcodeProgress); console.log("Copied. Paste them into the app."); }
+  catch (e) { console.log("Now run this one line to copy them:  copy(leetcodeProgress)"); }
 })();`;
+
+/** The second command, only needed when the snippet says so. */
+export const COPY_COMMAND = "copy(leetcodeProgress)";
 
 export type ParsedSolved = { ok: true; solved: number[]; seen: number; statuses: Record<string, number> } | { ok: false; error: string };
 

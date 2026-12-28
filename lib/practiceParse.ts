@@ -41,6 +41,8 @@ export type DsaProblem = Row & {
   number: number | null; // LeetCode number
   url: string;
   slug: string; // LeetCode URL slug
+  /** Set by the server for the browser (lib/practice.ts browserSession): you solved this before (imported or swapped out), so the tracker's Done is not a solve of this session. */
+  solvedBefore?: boolean;
 };
 
 export type SqlTask = Row & {

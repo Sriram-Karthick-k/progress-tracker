@@ -52,17 +52,17 @@ function ProblemCard({ p, status, appDone, solvedBefore, busy, act, swap }: { p:
               <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-semibold ${STATUS_STYLE[status].pill}`}>
                 <span className={`h-1.5 w-1.5 rounded-full ${STATUS_STYLE[status].dot}`} /> {status}
               </span>
-              {appDone && status !== "Solved" && <span className="text-emerald-400" title="LeetCode shows this problem as solved">also solved on LeetCode</span>}
+              {appDone && status !== "Solved" && !solvedBefore && <span className="text-emerald-400" title="LeetCode shows this problem as solved">also solved on LeetCode</span>}
               {known && <span className="font-semibold text-amber-300" title="Your solved list has this problem, so it is not blind. Swap it for another one.">solved before</span>}
               {started && <span className="text-slate-500">started {started}</span>}
             </div>
           </div>
         </div>
 
-        <div className="mt-4 flex flex-col gap-2 border-t border-white/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             {p.url ? (
-              <a href={p.url} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-white/10 px-3.5 text-sm font-semibold text-slate-200 transition hover:border-indigo-400/50 hover:text-white">
+              <a href={p.url} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 flex-auto items-center justify-center gap-2 whitespace-nowrap sm:flex-none rounded-lg border border-white/10 px-3.5 text-sm font-semibold text-slate-200 transition hover:border-indigo-400/50 hover:text-white">
                 <ExternalLink size={14} /> Open on LeetCode
               </a>
             ) : null}
@@ -71,7 +71,7 @@ function ProblemCard({ p, status, appDone, solvedBefore, busy, act, swap }: { p:
                 disabled={busy}
                 onClick={() => setAsking(true)}
                 title="Already solved this one? Swap it for another problem of the same level; it is remembered, so no session picks it again"
-                className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition disabled:opacity-50 sm:text-sm ${known ? "border-amber-400/50 text-amber-300 hover:bg-amber-500/10" : "border-white/10 text-slate-400 hover:border-white/25 hover:text-white"}`}
+                className={`inline-flex h-9 flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-xs font-semibold transition disabled:opacity-50 sm:flex-none sm:text-sm ${known ? "border-amber-400/50 text-amber-300 hover:bg-amber-500/10" : "border-white/10 text-slate-400 hover:border-white/25 hover:text-white"}`}
               >
                 <Repeat2 size={14} /> Already solved? Swap
               </button>
@@ -95,7 +95,7 @@ function ProblemCard({ p, status, appDone, solvedBefore, busy, act, swap }: { p:
               </span>
             )}
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex w-full items-center gap-1.5 sm:ml-auto sm:w-auto">
             <div className="grid flex-1 grid-flow-col auto-cols-fr divide-x divide-white/10 overflow-hidden rounded-lg border border-white/10 sm:flex-none">
               {choices.map((c) => (
                 <button key={c.key} disabled={busy} onClick={c.run} className={`inline-flex h-9 items-center justify-center gap-1.5 px-3.5 text-xs font-semibold transition disabled:opacity-50 sm:text-sm ${c.tone}`}>
@@ -117,14 +117,13 @@ function ProblemCard({ p, status, appDone, solvedBefore, busy, act, swap }: { p:
 
 /* --------------------------------- the page --------------------------------- */
 
-export function DsaSession({ session, prev, next, solvedBefore }: { session: DsaSessionData; prev: number | null; next: number | null; solvedBefore: number[] }) {
+export function DsaSession({ session, prev, next }: { session: DsaSessionData; prev: number | null; next: number | null }) {
   const router = useRouter();
   const { get } = useProgress();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   useRecordLeetCodeSolves([session]);
-  const before = new Set(solvedBefore);
 
   const app = (id: string) => get(id).status;
   const sum = summarize(session, app);
@@ -193,7 +192,7 @@ export function DsaSession({ session, prev, next, solvedBefore }: { session: Dsa
                 p={p}
                 status={effectiveStatus(p, appStatus)}
                 appDone={appStatus === "DONE"}
-                solvedBefore={!!p.number && before.has(p.number)}
+                solvedBefore={!!p.solvedBefore}
                 busy={busy === p.q}
                 act={(status, start) => act(p.q, status, start)}
                 swap={() => swap(p.q)}

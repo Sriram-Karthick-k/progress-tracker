@@ -7,7 +7,8 @@ import path from "node:path";
 // content/notes/, committed by the same Sync button. Same gating as notes:
 // writes are ON by default; a public build sets NEXT_PUBLIC_NOTES_READONLY=1
 // and every write 403s (reads still serve the committed snapshot).
-const FILE = path.join(process.cwd(), "content", "progress.json");
+// PROGRESS_FILE points a test server at a copy, so a test never writes your progress
+const FILE = process.env.PROGRESS_FILE || path.join(process.cwd(), "content", "progress.json");
 const EDITABLE = process.env.NEXT_PUBLIC_NOTES_READONLY !== "1";
 
 // GET must not be prerendered at build time — it reads the live file.

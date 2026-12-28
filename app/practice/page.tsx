@@ -1,6 +1,5 @@
 import { PracticeHub } from "@/components/practice/PracticeHub";
-import { getSessions, nextSessionNumber } from "@/lib/practice";
-import { publicSession } from "@/lib/practiceParse";
+import { browserSessions, getSessions, nextSessionNumber } from "@/lib/practice";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Practice" };
@@ -9,5 +8,5 @@ export const metadata: Metadata = { title: "Practice" };
 export const dynamic = "force-dynamic";
 
 export default function PracticePage() {
-  return <PracticeHub sessions={getSessions().map(publicSession)} next={nextSessionNumber()} />;
+  return <PracticeHub sessions={browserSessions(getSessions())} next={nextSessionNumber()} />;
 }

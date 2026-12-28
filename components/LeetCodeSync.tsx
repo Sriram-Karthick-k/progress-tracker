@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Link2, RefreshCw, TriangleAlert } from "lucide-react";
 import { useProgress } from "@/components/ProgressProvider";
 import { SolvedImport } from "@/components/SolvedImport";
+import { applySolvedLedger } from "@/components/solvedTracker";
 import { getLeetCode, setLeetCode, type LeetCodeLink } from "@/lib/progress";
 import { PROBLEMS } from "@/lib/seed-data";
 
@@ -16,6 +17,9 @@ import { PROBLEMS } from "@/lib/seed-data";
 //
 // The server reads your PUBLIC profile (app/api/leetcode/route.ts), so there is no login and no
 // cookie; it only sees your latest ~20 accepted submissions, which is enough to keep up day by day.
+// The solved ledger (the list you import, lib/leetcodeSolved.ts) is handed to the tracker here too: when the app opens, after every
+// sync and after an import, every problem it lists that is still To do or Attempted is marked Done, once, quietly (no Activity Log
+// entry, no heatmap count: nobody knows the day). A status you change by hand afterwards is never put back.
 // Rules: a problem is only ever moved TO Done, and only if the accepted submission is newer than
 // your last change to that problem, so a status you set by hand afterwards is respected. The change
 // is dated to the submission (not to today), so your streak and activity log stay honest.
@@ -41,9 +45,9 @@ const EVERY_MS = 5 * 60_000;
 const WHEN_BACK_MS = 2 * 60_000; // returning to the tab syncs if the last sync is older than this
 
 export function LeetCodeSync() {
-  const { ready, get, update } = useProgress();
-  const refs = useRef({ get, update });
-  refs.current = { get, update };
+  const { ready, get, update, backfillDone } = useProgress();
+  const refs = useRef({ get, update, backfillDone });
+  refs.current = { get, update, backfillDone };
 
   useEffect(() => {
     if (!ready) return;
@@ -70,6 +74,7 @@ export function LeetCodeSync() {
           }
         }
         setLeetCode({ ...link, lastSync: Date.now(), lastAdded: added });
+        applySolvedLedger(refs.current.backfillDone); // the sync has just added what it saw to the ledger
         set({ last: { at: Date.now(), username: link.username, ok: true, added, unmatched: body.unmatched ?? 0, solved: body.solved } });
       } catch {
         fail("Could not reach the app server.");
@@ -80,6 +85,7 @@ export function LeetCodeSync() {
     };
 
     run();
+    applySolvedLedger(refs.current.backfillDone); // also without an account: the list you imported is the ledger
     const timer = window.setInterval(() => document.visibilityState === "visible" && run(), EVERY_MS);
     const back = () => document.visibilityState === "visible" && Date.now() - lastRun > WHEN_BACK_MS && run();
     document.addEventListener("visibilitychange", back);

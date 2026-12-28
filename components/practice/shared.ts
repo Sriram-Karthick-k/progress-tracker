@@ -33,6 +33,7 @@ export const isFinished = (s: PracticeStatus) => s === "Solved" || s === "Failed
  */
 export function effectiveStatus(p: PracticeItem, app: Status | undefined): PracticeStatus {
   if (isFinished(p.status)) return p.status;
+  if ("solvedBefore" in p && p.solvedBefore) app = undefined; // solved before this session: the tracker's Done is not a solve of it
   if (app === "DONE") return "Solved";
   if (p.status === "In progress" || app === "ATTEMPTED" || app === "LEARNING") return "In progress";
   return "Not started";
@@ -76,7 +77,7 @@ export function useRecordLeetCodeSolves(sessions: Session[]) {
       if (s.kind !== "dsa") continue;
       for (const p of s.items) {
         const key = `${s.n}:${p.q}`;
-        if (!p.number || sent.current.has(key)) continue;
+        if (!p.number || p.solvedBefore || sent.current.has(key)) continue;
         if ((p.status === "Not started" || p.status === "In progress") && get(appId(p)).status === "DONE") {
           sent.current.add(key);
           todo.push({ session: s.n, q: p.q });

@@ -1,8 +1,7 @@
 import { PlanView } from "@/components/plan/PlanView";
 import { listWeeks, readPlan, readSettings } from "@/lib/plan";
-import { getSessions, nextSessionNumber } from "@/lib/practice";
+import { browserSessions, getSessions, nextSessionNumber } from "@/lib/practice";
 import { dateString, isDateString, mondayOf } from "@/lib/planParse";
-import { publicSession } from "@/lib/practiceParse";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Weekly Plan" };
@@ -20,7 +19,7 @@ export default function PlanPage({ searchParams }: { searchParams: { week?: stri
       plan={readPlan(week)}
       today={today}
       weeks={listWeeks()}
-      sessions={getSessions().map(publicSession)}
+      sessions={browserSessions(getSessions())}
       next={nextSessionNumber()}
       settings={readSettings()}
     />

@@ -14,7 +14,8 @@ import fs from "node:fs";
 import path from "node:path";
 
 export type SolvedHow = "import" | "sync" | "swap";
-export type SolvedEntry = { at: number; how: SolvedHow };
+/** `tracked`: when the app first handed this problem to the tracker (lib/trackerBackfill.ts says what that allows afterwards). */
+export type SolvedEntry = { at: number; how: SolvedHow; tracked?: number };
 type LedgerFile = { updated: number; solved: Record<string, SolvedEntry> };
 
 /** Where the ledger lives; LEETCODE_SOLVED_FILE lets the tests (and the script) point it elsewhere. */
@@ -28,7 +29,7 @@ function read(): LedgerFile {
     const solved: Record<string, SolvedEntry> = {};
     for (const [k, v] of Object.entries(j?.solved ?? {})) {
       const e = v as Partial<SolvedEntry> | null;
-      if (/^\d+$/.test(k) && e && typeof e.at === "number" && HOWS.includes(e.how as SolvedHow)) solved[k] = { at: e.at, how: e.how as SolvedHow };
+      if (/^\d+$/.test(k) && e && typeof e.at === "number" && HOWS.includes(e.how as SolvedHow)) solved[k] = { at: e.at, how: e.how as SolvedHow, ...(typeof e.tracked === "number" && e.tracked > 0 ? { tracked: e.tracked } : {}) }; // an old `true` flag proved nothing was kept: ignored
     }
     return { updated: typeof j?.updated === "number" ? j.updated : 0, solved };
   } catch {
@@ -59,7 +60,11 @@ export function addSolved(numbers: Iterable<number>, how: SolvedHow, at: number 
     added++;
   }
   const total = Object.keys(ledger.solved).length;
-  if (!added) return { added, total };
+  if (added) save(ledger);
+  return { added, total };
+}
+
+function save(ledger: LedgerFile) {
   ledger.updated = Date.now();
   const file = solvedFile();
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -71,7 +76,26 @@ export function addSolved(numbers: Iterable<number>, how: SolvedHow, at: number 
     fs.rmSync(tmp, { force: true });
     fs.writeFileSync(file, JSON.stringify(ledger));
   }
-  return { added, total };
+}
+
+/** Every number of the ledger with the time it was first handed to the tracker (0: never). The app works out what still needs marking. */
+export function handoverList(): [number, number][] {
+  return Object.entries(read().solved).map(([k, e]) => [Number(k), e.tracked ?? 0]);
+}
+
+/** Records the time these problems were first handed to the tracker (the ones that have a time keep it). Returns how many changed. */
+export function markTracked(numbers: Iterable<number>, at = Date.now()): number {
+  const ledger = read();
+  let changed = 0;
+  for (const n of numbers) {
+    const e = ledger.solved[String(n)];
+    if (e && !e.tracked) {
+      e.tracked = at;
+      changed++;
+    }
+  }
+  if (changed) save(ledger);
+  return changed;
 }
 
 /** What the Import panel shows: how many problems, from where, and when the ledger last grew. */
