@@ -2129,6 +2129,14 @@
     },
     "p-lc986": {
       "status": "DONE"
+    },
+    "p-lc594": {
+      "status": "DONE",
+      "confidence": 0,
+      "revisit": false,
+      "notes": "",
+      "attempts": 0,
+      "touched": 1798475241000
     }
   },
   "activity": {
@@ -2192,9 +2200,10 @@
     "2026-12-15": 2,
     "2026-12-18": 7,
     "2026-12-19": 1,
-    "2026-12-20": 1
+    "2026-12-20": 1,
+    "2026-12-28": 1
   },
-  "lastRoute": "/practice",
+  "lastRoute": "/problems",
   "scroll": {
     "/problems?pattern=Two+Pointers": 0,
     "/problems?pattern=Sliding%20Window": 0,
@@ -2281,6 +2290,28 @@
     "/problems?q=sum+of+le": 0
   },
   "events": [
+    {
+      "id": "ev-1798475244575-dh86uq",
+      "ts": 1798475241000,
+      "itemId": "p-lc594",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1798475244576-wdxccg",
+      "ts": 1798475241000,
+      "itemId": "p-lc594",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
     {
       "id": "ev-1797790685644-7zuk1n",
       "ts": 1797790685644,
@@ -6658,33 +6689,11 @@
           "to": true
         }
       }
-    },
-    {
-      "id": "ev-1787014375606-uy1flb",
-      "ts": 1787014375606,
-      "itemId": "p-lc173",
-      "changes": {
-        "status": {
-          "from": "LEARNING",
-          "to": "DONE"
-        }
-      }
-    },
-    {
-      "id": "ev-1787014375428-qrxj75",
-      "ts": 1787014375428,
-      "itemId": "p-lc173",
-      "changes": {
-        "status": {
-          "from": "ATTEMPTED",
-          "to": "LEARNING"
-        }
-      }
     }
   ],
   "leetcode": {
     "username": "user6175a",
-    "lastSync": 1798474342418,
-    "lastAdded": 0
+    "lastSync": 1798475244576,
+    "lastAdded": 1
   }
 }
