@@ -118,3 +118,33 @@ test("camera: a world bigger than the stage, a view for each place, and the glid
   assert.match(off, /to\{translate:0px -\d+px;scale:4\}/, "the closest view is four times as close, and inside the world");
   assert.ok(!expandWorld(`<camera><view x="0" y="0"/></camera><div>x</div>`).includes("<camera"), "a camera with no world is removed");
 });
+
+test("layout: a line is never earlier than the boxes it joins, whatever moments the boxes were given", async () => {
+  const r = await resolveSlide(`<layout title="Pipeline">
+  <node id="src" shape="rounded" text="Source"/>
+  <node id="log" shape="document" text="Binary log" at="c0"/>
+  <node id="io" shape="hexagon" text="I/O thread" at="c2"/>
+  <link from="src" to="log" label="events"/>
+  <link from="log" to="io"/>
+  <link from="src" to="io" at="c5"/>
+</layout>`);
+  assert.deepEqual(r.problems, []);
+  const lines = [...r.html.matchAll(/<path class="ln[^"]*"[^>]*style="--delay:(max\([^"]*\))"/g)].map((m) => m[1]);
+  assert.equal(lines.length, 3);
+  // a line waits for the later of its two boxes (their own moments, plus a moment to arrive)
+  assert.match(lines[0], /calc\(var\(--c0\) \+ 0\.3s\)/, "src to log waits for log's c0");
+  assert.ok(/calc\(var\(--c0\) \+ 0\.3s\)/.test(lines[1]) && /calc\(var\(--c2\) \+ 0\.3s\)/.test(lines[1]), "log to io waits for both c0 and c2");
+  assert.match(lines[2], /^max\(var\(--c5\), /, "a line given its own moment keeps it, as a lower bound");
+  assert.match(lines[2], /calc\(var\(--c2\) \+ 0\.3s\)/, "and still waits for io");
+  // the label of a line arrives with its line
+  assert.match(r.html, /<g class="in-fade" style="--delay:max\(/);
+  // the placed slide is still one the checker accepts
+  const slideDoc = slideDocument({ slide: r.html });
+  assert.ok(slideDoc.includes("max("));
+});
+
+test("the kit knows in-up (a model guesses it from in-down): it rises like in, and the delay applies", () => {
+  const doc = slideDocument({ slide: `<div class="abs in-up" style="--delay:var(--c3)">x</div>` });
+  assert.match(doc, /\.in-up[,{]/, "in-up is one of the entrance classes");
+  assert.match(doc, /\.in-up[^{]*\{[^}]*animation-name:k-in\b|\.in,\.in-up|\.in-up,/, "and it plays k-in");
+});

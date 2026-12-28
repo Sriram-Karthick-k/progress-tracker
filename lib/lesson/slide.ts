@@ -95,7 +95,7 @@ const KEYFRAMES = `
 `;
 
 const ENTER = [
-  ["in", "k-in"], ["in-down", "k-in-down"], ["in-left", "k-in-left"], ["in-right", "k-in-right"], ["in-pop", "k-in-pop"], ["in-fade", "k-in-fade"],
+  ["in", "k-in"], ["in-up", "k-in"], ["in-down", "k-in-down"], ["in-left", "k-in-left"], ["in-right", "k-in-right"], ["in-pop", "k-in-pop"], ["in-fade", "k-in-fade"],
   ["in-blur", "k-in-blur"], ["in-zoom", "k-in-zoom"], ["out", "k-out"], ["wipe", "k-wipe"], ["draw", "k-draw"], ["grow-y", "k-grow-y"], ["grow-x", "k-grow-x"],
   ["type", "k-type"], ["count", "k-count"], ["enter-left", "k-enter-left"], ["enter-right", "k-enter-right"], ["shake", "k-shake"], ["slide-x", "k-slide-x"], ["slide-y", "k-slide-y"],
 ];

@@ -81,7 +81,7 @@ SVG: `ln` (a line or path: no fill, rounded; tones `indigo good warn bad cyan`) 
 
 Motion (add the class, set the timing with inline custom properties):
 
-- Arrivals: `enter-left` and `enter-right` (slide in from the side), `slide-x` and `slide-y` (cross the stage: `--x0` and `--x1`, for example `--x0:-600px;--x1:0px`), `shake` (a refusal or a failure), `in` (rise), `in-down`, `in-left`, `in-right`, `in-pop` (scale up), `in-fade`, `in-blur`, `in-zoom`, `wipe` (reveals left to right), `grow-y` (a bar grows up), `grow-x`, `type` (text appears), `out` (fades away), `draw` (a line or path draws itself).
+- Arrivals: `enter-left` and `enter-right` (slide in from the side), `slide-x` and `slide-y` (cross the stage: `--x0` and `--x1`, for example `--x0:-600px;--x1:0px`), `shake` (a refusal or a failure), `in` or `in-up` (rise), `in-down`, `in-left`, `in-right`, `in-pop` (scale up), `in-fade`, `in-blur`, `in-zoom`, `wipe` (reveals left to right), `grow-y` (a bar grows up), `grow-x`, `type` (text appears), `out` (fades away), `draw` (a line or path draws itself).
 - Loops: `flow` (dashes travel along a line: data flowing), `pulse`, `glow`, `float`, `spin`, `blink`.
 - `count`: a number that counts up. `<span class="count" style="--to:5000"></span>` shows a whole number (no commas; put units and text beside it). Optional `--from`.
 - `travel`: a packet that moves along a path. An absolutely placed element with `style="offset-path:path('M 120 200 L 520 200 L 520 340'); --dur:1.8s; --delay:var(--c1)"`. Coordinates are stage pixels; draw it as a 20 to 28px dot or a small labelled pill.

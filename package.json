@@ -8,6 +8,7 @@
     "start": "next start -p 7373",
     "verify": "tsx scripts/verify-data.ts",
     "lessons:check": "tsx scripts/lessons/check.ts",
+    "lessons:notes": "tsx scripts/lessons/notes.ts",
     "test:interview": "tsx --test tests/interview/*.test.ts"
   },
   "dependencies": {

@@ -175,6 +175,8 @@ export async function resolveLayout(b: { attrs: Record<string, string> ; inner: 
   const gap = num(b.attrs.gap, 0.22);
   const delayOf = (own: Record<string, string> | undefined, i: number, extra = 0) => (own?.at && MOMENT.test(own.at) ? at(own.at) : at(b.attrs.at, i * gap + extra));
   const index$ = new Map(used.nodes.map((n, i) => [n.id, i]));
+  // when each box arrives: its own `at` (a moment of the narration) or one after the other
+  const arrives = new Map(used.nodes.map((n, i) => [n.id, delayOf(n.attrs, i)]));
   let html = "";
   void index;
 
@@ -198,7 +200,8 @@ export async function resolveLayout(b: { attrs: Record<string, string> ; inner: 
     placed.edges.forEach((e) => {
       const from = index$.get(e.link.from)!;
       const to = index$.get(e.link.to)!;
-      const delay = delayOf(e.link.attrs, Math.max(from, to), 0.3);
+      // a line never comes before the boxes it joins: its own time, or a moment after the later of its two boxes
+      const delay = `max(${delayOf(e.link.attrs, Math.max(from, to), 0.3)}, calc(${arrives.get(e.link.from)} + 0.3s), calc(${arrives.get(e.link.to)} + 0.3s))`;
       const tone = e.link.tone;
       const marker = (side: "end" | "start") => (e.link.arrows === "none" || (side === "start" && e.link.arrows !== "both") ? "" : ` marker-${side}="url(#${id}-${tone})"`);
       svg += `<path class="ln ${tone === "neutral" ? "" : tone} ${e.link.dashed ? "in-fade" : "draw"}"${e.link.dashed ? ' stroke-dasharray="11 9"' : ""} style="--delay:${delay}"${marker("end")}${marker("start")} d="${rounded(e.pts)}"/>`;
@@ -214,7 +217,7 @@ export async function resolveLayout(b: { attrs: Record<string, string> ; inner: 
     const p = placed.nodes.get(n.id)!;
     const left = +(ox + p.x).toFixed(1);
     const top = +(oy + p.y).toFixed(1);
-    const delay = delayOf(n.attrs, i);
+    const delay = arrives.get(n.id)!;
     const box = `left:${left}px;top:${top}px;width:${n.w}px;height:${n.h}px;z-index:2;--delay:${delay}`;
     if (n.asset) {
       const text = n.lines.map((l, k) => `<div class="abs tc b" style="left:0;top:${14 + ICON_BOX.h + 8 + k * 30}px;width:${n.w}px;font-size:24px;line-height:30px">${esc(l)}</div>`).join("");

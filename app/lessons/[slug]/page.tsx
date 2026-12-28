@@ -3,8 +3,12 @@ import { AlertTriangle } from "lucide-react";
 import { Card, PAGE } from "@/components/ui";
 import { DeleteButton } from "@/components/lesson/DeleteButton";
 import { LessonBack, folderHref } from "@/components/lesson/LessonCrumbs";
+import { LessonNotes } from "@/components/lesson/LessonNotes";
+import { MoreVideos } from "@/components/lesson/MoreVideos";
 import { LessonView } from "@/components/lesson/LessonView";
-import { getLesson } from "@/lib/lessons";
+import { readNotes } from "@/lib/lessonNotes";
+import { getLesson, randomLessons } from "@/lib/lessons";
+import { renderMarkdown } from "@/lib/notes";
 import type { Metadata } from "next";
 
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
@@ -14,10 +18,15 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
 export const dynamic = "force-dynamic";
 const EDITABLE = process.env.NEXT_PUBLIC_NOTES_READONLY !== "1";
 
-export default function LessonPage({ params }: { params: { slug: string } }) {
+export default async function LessonPage({ params }: { params: { slug: string } }) {
   const entry = getLesson(params.slug);
   if (!entry) notFound();
   const { lesson, errors } = entry;
+  // the notes: a README under the video, drawn like a Notebook note. A video without notes shows the summary points it always had.
+  const notes = lesson ? readNotes(params.slug) : null;
+  const notesHtml = notes ? (await renderMarkdown(notes)).html : null;
+  const more = lesson ? randomLessons(params.slug, 4) : []; // beside the video: other videos to watch next
+  const rail = (!!lesson?.recap && !notesHtml) || more.length > 0;
 
   return (
     <div className={PAGE}>
@@ -40,23 +49,32 @@ export default function LessonPage({ params }: { params: { slug: string } }) {
               </div>
             )}
           </div>
-          {/* wide screens: the video, and the summary beside it; the video is never taller than the screen, so its controls stay in view */}
-          <div className="2xl:grid 2xl:grid-cols-[minmax(0,1fr)_22rem] 2xl:items-start 2xl:gap-6">
-            <div style={{ maxWidth: "calc((100dvh - 14rem) * 16 / 9)", minWidth: "min(100%, 20rem)" }}>
-              <LessonView slug={params.slug} lesson={lesson} />
+          {/* wide screens: the video with its notes under it, and beside them the summary points (a video without notes) and other
+              videos to watch; the video is never taller than the screen, so its controls stay in view. Narrower, the rail comes last. */}
+          <div className={rail ? "2xl:grid 2xl:grid-cols-[minmax(0,1fr)_22rem] 2xl:items-start 2xl:gap-6" : undefined}>
+            <div className="min-w-0">
+              <div style={{ maxWidth: "calc((100dvh - 14rem) * 16 / 9)", minWidth: "min(100%, 20rem)" }}>
+                <LessonView slug={params.slug} lesson={lesson} />
+              </div>
+              <LessonNotes slug={params.slug} html={notesHtml} editable={EDITABLE} />
             </div>
-            {lesson.recap && (
-            <Card className="mt-5 p-5 2xl:sticky 2xl:top-6 2xl:mt-0">
-              <h2 className="text-base font-semibold tracking-tight text-white">Summary</h2>
-              <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-slate-200">
-                {lesson.recap.map((point, i) => (
-                  <li key={i} className="flex gap-3">
-                    <span className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-400" aria-hidden />
-                    <span className="min-w-0">{point}</span>
-                  </li>
-                ))}
-              </ul>
-            </Card>
+            {rail && (
+              <aside aria-label="More to watch" className="mt-10 space-y-5 2xl:sticky 2xl:top-6 2xl:mt-0">
+                {lesson.recap && !notesHtml && (
+                  <Card className="p-5">
+                    <h2 className="text-base font-semibold tracking-tight text-white">Summary</h2>
+                    <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-slate-200">
+                      {lesson.recap.map((point, i) => (
+                        <li key={i} className="flex gap-3">
+                          <span className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-400" aria-hidden />
+                          <span className="min-w-0">{point}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </Card>
+                )}
+                <MoreVideos entries={more} />
+              </aside>
             )}
           </div>
         </div>

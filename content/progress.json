@@ -2203,7 +2203,7 @@
     "2026-12-20": 1,
     "2026-12-28": 1
   },
-  "lastRoute": "/problems",
+  "lastRoute": "/lessons?folder=HLD",
   "scroll": {
     "/problems?pattern=Two+Pointers": 0,
     "/problems?pattern=Sliding%20Window": 0,
@@ -6693,7 +6693,7 @@
   ],
   "leetcode": {
     "username": "user6175a",
-    "lastSync": 1798475251115,
+    "lastSync": 1798478974637,
     "lastAdded": 0
   }
 }

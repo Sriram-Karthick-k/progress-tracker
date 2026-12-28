@@ -6,6 +6,7 @@ import path from "node:path";
 import { claudeAsk } from "./claudeAsk";
 import { findClaude } from "./claudeRun";
 import { writeLesson } from "./lessonGen";
+import { notesJobView, startNotesJob, type NotesJobView } from "./lessonNotesJob";
 import { mediaStatus, startBuild, type MediaStatus } from "./lessonMedia";
 import { LESSONS_DIR, matchFolder, readTree, saveLesson } from "./lessons";
 import { MAX_REQUEST, MIN_REQUEST, folderLabel, parseFolder } from "./lessonPath";
@@ -24,6 +25,8 @@ export type LessonJobView = {
   /** Where it went and why, when that is not simply the folder that was open. */
   note: string | null;
   voice: VoiceView | null;
+  /** The notes (the README under the video), written after the video is saved. */
+  notes: NotesJobView | null;
 };
 
 export type JobDeps = {
@@ -32,6 +35,8 @@ export type JobDeps = {
   status: (slug: string, lesson: Lesson) => MediaStatus;
   claudeFound: () => boolean;
   authoring: () => string | null;
+  /** Starts the notes of a saved video. Left out, no notes are written (the tests that have no Claude). */
+  startNotes?: (slug: string) => void;
   root: string;
   pollMs: number;
 };
@@ -48,6 +53,7 @@ const realDeps: JobDeps = {
       return null;
     }
   },
+  startNotes: (slug) => void startNotesJob(slug),
   root: LESSONS_DIR,
   pollMs: 1500,
 };
@@ -55,7 +61,7 @@ const realDeps: JobDeps = {
 type Store = { job: LessonJobView | null; abort: AbortController | null; voiceTimer: NodeJS.Timeout | null };
 const g = ((globalThis as unknown as { __lessonJob?: Store }).__lessonJob ??= { job: null, abort: null, voiceTimer: null });
 
-export const lessonJobView = (): LessonJobView | null => (g.job ? { ...g.job, steps: g.job.steps.slice(-8) } : null);
+export const lessonJobView = (): LessonJobView | null => (g.job ? { ...g.job, steps: g.job.steps.slice(-8), notes: g.job.lesson ? notesJobView(g.job.lesson.slug) : null } : null);
 
 /** For tests: forget the last job. */
 export function clearLessonJob() {
@@ -125,6 +131,13 @@ async function run(j: LessonJobView, request: string, current: string, port: num
     j.state = "done";
     j.endedAt = Date.now();
 
+    // the notes, the README under the video, are written in the background while the voice-over is made
+    try {
+      deps.startNotes?.(saved.slug);
+    } catch {
+      /* the page has a button for the notes: a video is never lost over them */
+    }
+
     // the voice-over, so the first play does not wait for it
     push(j, "Making the voice-over");
     try {
@@ -152,7 +165,7 @@ export function startLessonJob(
   if (folder === null) return { ok: false, error: "That folder does not exist." };
   if (!deps.claudeFound()) return { ok: false, error: "The claude command was not found on this PC." };
 
-  const job: LessonJobView = { id: `${Date.now()}`, request, state: "running", startedAt: Date.now(), endedAt: null, steps: ["Starting Claude"], error: null, lesson: null, note: null, voice: null };
+  const job: LessonJobView = { id: `${Date.now()}`, request, state: "running", startedAt: Date.now(), endedAt: null, steps: ["Starting Claude"], error: null, lesson: null, note: null, voice: null, notes: null };
   const ctl = new AbortController();
   if (g.voiceTimer) clearInterval(g.voiceTimer);
   g.voiceTimer = null;

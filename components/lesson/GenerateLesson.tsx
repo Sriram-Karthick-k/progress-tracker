@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Check, Loader2, Mic, Sparkles, Square, X } from "lucide-react";
+import { ArrowRight, Check, FileText, Loader2, Mic, Sparkles, Square, X } from "lucide-react";
 import type { LessonJobView } from "@/lib/lessonJob";
 import { MAX_REQUEST, MIN_REQUEST } from "@/lib/lessonPath";
 import { Select, Button, ButtonLink } from "@/components/ui";
@@ -44,6 +44,14 @@ function Progress({ job, now, onStop }: { job: LessonJobView; now: number; onSto
       </div>
     </div>
   );
+}
+
+function Notes({ job }: { job: LessonJobView }) {
+  const n = job.notes;
+  if (!n) return null;
+  if (n.state === "running") return <p className="mt-2 flex items-center gap-2 text-xs text-slate-400" data-testid="gen-notes"><FileText size={13} aria-hidden /> Writing the notes (the README under the video): {n.steps[n.steps.length - 1]}</p>;
+  if (n.state === "done") return <p className="mt-2 flex items-center gap-2 text-xs text-slate-400"><FileText size={13} aria-hidden /> Notes ready under the video{n.diagrams ? `, with ${n.diagrams} diagram${n.diagrams === 1 ? "" : "s"}` : ""}.</p>;
+  return <p className="mt-2 flex items-start gap-2 text-xs text-amber-200"><FileText size={13} className="mt-0.5 shrink-0" aria-hidden /> The notes could not be written now. Open the video and press Write the notes.</p>;
 }
 
 function Voice({ job }: { job: LessonJobView }) {
@@ -97,15 +105,16 @@ export function GenerateLesson({ folder, folders, openOnLoad = false }: { folder
 
   const running = job?.state === "running";
   const voiceBuilding = job?.voice?.state === "building" && watched.current.has(job.id);
+  const notesWriting = job?.notes?.state === "running" && watched.current.has(job.id);
   useEffect(() => {
-    if (!running && !voiceBuilding) return;
+    if (!running && !voiceBuilding && !notesWriting) return;
     const a = window.setInterval(poll, 1500);
     const b = window.setInterval(() => setNow(Date.now()), 1000);
     return () => {
       window.clearInterval(a);
       window.clearInterval(b);
     };
-  }, [running, voiceBuilding, poll]);
+  }, [running, voiceBuilding, notesWriting, poll]);
   // when a video this page watched is saved, the list under the button gets it
   useEffect(() => {
     if (job?.state === "done" && watched.current.has(job.id) && refreshed.current !== job.id) {
@@ -171,6 +180,7 @@ export function GenerateLesson({ folder, folders, openOnLoad = false }: { folder
                 </div>
                 {finished.note && <p className="mt-3 text-xs text-slate-400">{finished.note}</p>}
                 <Voice job={finished} />
+                <Notes job={finished} />
               </>
             ) : (
               <div className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-sm">

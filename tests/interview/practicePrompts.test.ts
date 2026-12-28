@@ -103,7 +103,7 @@ test("every prompt file holds only the prompt: no headings, tables, code fences 
     "english/lines.md", "english/partner.md", "english/recap-system.md", "english/recap.md", "english/turn.md",
     "interview/affect.md", "interview/analyst.md", "interview/design-question.md", "interview/history.md", "interview/interviewer.md", "interview/job.md",
     "interview/lines.md", "interview/plan-parts.md", "interview/plan.md", "interview/planner.md", "interview/pressure.md", "interview/rubric.md", "interview/summary-round.md", "interview/summary.md", "interview/turn.md", "interview/writer.md",
-    "lessons/feedback.md", "lessons/generate-slides.md",
+    "lessons/feedback.md", "lessons/generate-slides.md", "lessons/notes.md",
     "plan/context.md", "plan/week.md",
     "practice/chat.md", "practice/draw.md", "practice/generate.md", "practice/review-parts.md", "practice/review-system.md", "practice/review.md",
     "shared/ask.md",

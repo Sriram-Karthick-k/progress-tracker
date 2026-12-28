@@ -100,6 +100,16 @@ export function getLesson(slug: string, root = LESSONS_DIR): LessonEntry | null 
   return readTree(root).lessons.find((l) => l.slug === slug) ?? null;
 }
 
+/** Up to `count` other valid videos, picked at random (the one being watched is never among them): what the lesson page offers next. */
+export function randomLessons(exceptSlug: string, count: number, root = LESSONS_DIR, random: () => number = Math.random): LessonEntry[] {
+  const pool = listLessons(root).filter((l) => l.lesson && l.slug !== exceptSlug);
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, Math.max(0, count));
+}
+
 /** The existing folder that a name means (ignoring case, as the file system does), or null. */
 export function matchFolder(tree: LessonTree, wanted: unknown): string | null {
   const names = parseFolder(wanted);
