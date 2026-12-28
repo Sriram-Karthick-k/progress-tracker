@@ -2158,7 +2158,7 @@
     "2026-12-19": 1,
     "2026-12-20": 1
   },
-  "lastRoute": "/lessons/mysql-innodb-architecture",
+  "lastRoute": "/problems",
   "scroll": {
     "/problems?pattern=Two+Pointers": 0,
     "/problems?pattern=Sliding%20Window": 0,
@@ -2240,7 +2240,8 @@
     "/lessons/cqrs-command-query-responsibility-segregation": 0,
     "/appearance": 0,
     "/lessons/postgresql-architecture-explained": 0,
-    "/lessons/mysql-innodb-architecture": 0
+    "/lessons/mysql-innodb-architecture": 0,
+    "/practice/16": 0
   },
   "events": [
     {
@@ -6646,7 +6647,7 @@
   ],
   "leetcode": {
     "username": "user6175a",
-    "lastSync": 1797874031704,
+    "lastSync": 1798472078351,
     "lastAdded": 0
   }
 }

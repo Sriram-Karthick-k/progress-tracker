@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, ExternalLink, Flag, RotateCcw, SkipForward, Trophy, X } from "lucide-react";
+import { Check, ExternalLink, Flag, Repeat2, RotateCcw, SkipForward, Trophy, X } from "lucide-react";
 import { Card, PAGE } from "@/components/ui";
 import { useProgress } from "@/components/ProgressProvider";
 import { isLongBox, type DsaProblem, type DsaSession as DsaSessionData, type PracticeStatus } from "@/lib/practiceParse";
@@ -13,8 +13,11 @@ import { LEVEL_COLOR, STATUS_STYLE, appId, effectiveStatus, isFinished, summariz
 
 /* ------------------------------ a problem card ------------------------------ */
 
-function ProblemCard({ p, status, appDone, busy, act }: { p: DsaProblem; status: PracticeStatus; appDone: boolean; busy: boolean; act: (status?: PracticeStatus, start?: boolean) => void }) {
+function ProblemCard({ p, status, appDone, solvedBefore, busy, act, swap }: { p: DsaProblem; status: PracticeStatus; appDone: boolean; solvedBefore: boolean; busy: boolean; act: (status?: PracticeStatus, start?: boolean) => void; swap: () => void }) {
   const done = isFinished(status);
+  const [asking, setAsking] = useState(false); // "swap this problem?" waits for a second click, so one slip never throws a problem away
+  const canSwap = !!p.number && (status === "Not started" || status === "In progress");
+  const known = solvedBefore && status === "Not started"; // the solved ledger knows you solved it before this session
   const started = [p.startDate, p.startTime].filter(Boolean).join(" ");
   // what you can do next, as one segmented control: Start / Solved / Failed / Skip, only the ones that make sense now
   const choices: { key: string; label: string; icon: React.ReactNode; tone: string; run: () => void }[] = [];
@@ -50,19 +53,48 @@ function ProblemCard({ p, status, appDone, busy, act }: { p: DsaProblem; status:
                 <span className={`h-1.5 w-1.5 rounded-full ${STATUS_STYLE[status].dot}`} /> {status}
               </span>
               {appDone && status !== "Solved" && <span className="text-emerald-400" title="LeetCode shows this problem as solved">also solved on LeetCode</span>}
+              {known && <span className="font-semibold text-amber-300" title="Your solved list has this problem, so it is not blind. Swap it for another one.">solved before</span>}
               {started && <span className="text-slate-500">started {started}</span>}
             </div>
           </div>
         </div>
 
         <div className="mt-4 flex flex-col gap-2 border-t border-white/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
-          {p.url ? (
-            <a href={p.url} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-white/10 px-3.5 text-sm font-semibold text-slate-200 transition hover:border-indigo-400/50 hover:text-white">
-              <ExternalLink size={14} /> Open on LeetCode
-            </a>
-          ) : (
-            <span />
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {p.url ? (
+              <a href={p.url} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-white/10 px-3.5 text-sm font-semibold text-slate-200 transition hover:border-indigo-400/50 hover:text-white">
+                <ExternalLink size={14} /> Open on LeetCode
+              </a>
+            ) : null}
+            {canSwap && !asking && (
+              <button
+                disabled={busy}
+                onClick={() => setAsking(true)}
+                title="Already solved this one? Swap it for another problem of the same level; it is remembered, so no session picks it again"
+                className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition disabled:opacity-50 sm:text-sm ${known ? "border-amber-400/50 text-amber-300 hover:bg-amber-500/10" : "border-white/10 text-slate-400 hover:border-white/25 hover:text-white"}`}
+              >
+                <Repeat2 size={14} /> Already solved? Swap
+              </button>
+            )}
+            {canSwap && asking && (
+              <span className="inline-flex flex-wrap items-center gap-2 text-xs text-slate-300">
+                Swap for another {p.level || ""} problem?
+                <button
+                  disabled={busy}
+                  onClick={() => {
+                    setAsking(false);
+                    swap();
+                  }}
+                  className="inline-flex h-9 items-center rounded-lg border border-amber-400/50 px-3 font-semibold text-amber-300 transition hover:bg-amber-500/10 disabled:opacity-50"
+                >
+                  Swap it
+                </button>
+                <button onClick={() => setAsking(false)} className="inline-flex h-9 items-center rounded-lg border border-white/10 px-3 font-semibold text-slate-400 transition hover:text-white">
+                  Keep
+                </button>
+              </span>
+            )}
+          </div>
           <div className="flex items-center gap-1.5">
             <div className="grid flex-1 grid-flow-col auto-cols-fr divide-x divide-white/10 overflow-hidden rounded-lg border border-white/10 sm:flex-none">
               {choices.map((c) => (
@@ -85,12 +117,14 @@ function ProblemCard({ p, status, appDone, busy, act }: { p: DsaProblem; status:
 
 /* --------------------------------- the page --------------------------------- */
 
-export function DsaSession({ session, prev, next }: { session: DsaSessionData; prev: number | null; next: number | null }) {
+export function DsaSession({ session, prev, next, solvedBefore }: { session: DsaSessionData; prev: number | null; next: number | null; solvedBefore: number[] }) {
   const router = useRouter();
   const { get } = useProgress();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   useRecordLeetCodeSolves([session]);
+  const before = new Set(solvedBefore);
 
   const app = (id: string) => get(id).status;
   const sum = summarize(session, app);
@@ -114,11 +148,40 @@ export function DsaSession({ session, prev, next }: { session: DsaSessionData; p
     }
   }
 
+  // "I have already solved this one": the problem is remembered as solved and the row gets another of the same level (lib/practice.ts swapProblem)
+  async function swap(q: string) {
+    setBusy(q);
+    setError("");
+    setNotice("");
+    try {
+      const res = await fetch("/api/practice", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ session: session.n, q, swap: true }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) setError(body.error || "Could not swap.");
+      else {
+        setNotice(`${q}: ${body.swapped.from} is remembered as solved. The new problem is ${body.swapped.to.number}. ${body.swapped.to.title}.`);
+        router.refresh();
+      }
+    } catch {
+      setError("Could not reach the app.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
   return (
     <div className={PAGE}>
       <SessionHeader session={session} kindLabel="DSA" accent="text-indigo-400" prev={prev} next={next} />
 
       {error && <div className="mb-4 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-sm text-rose-200">{error}</div>}
+      {notice && (
+        <div role="status" className="mb-4 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-sm text-emerald-200">
+          {notice}
+        </div>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="space-y-4">
@@ -130,8 +193,10 @@ export function DsaSession({ session, prev, next }: { session: DsaSessionData; p
                 p={p}
                 status={effectiveStatus(p, appStatus)}
                 appDone={appStatus === "DONE"}
+                solvedBefore={!!p.number && before.has(p.number)}
                 busy={busy === p.q}
                 act={(status, start) => act(p.q, status, start)}
+                swap={() => swap(p.q)}
               />
             );
           })}

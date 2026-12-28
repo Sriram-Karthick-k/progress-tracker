@@ -7,7 +7,9 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { parseSession, setCompleted, setRowCells, type DesignSession, type DsaSession, type PracticeStatus, type Session, type SqlSession } from "./practiceParse";
+import { addSolved, readCatalogue, solvedNumbers } from "./leetcodeSolved";
+import { buildCandidates, makeRng, patternOf, weightedPick, type DsaCandidate, type Level } from "./practiceDraw";
+import { parseSession, setCompleted, setRowCells, type DesignSession, type DsaProblem, type DsaSession, type PracticeStatus, type Session, type SqlSession } from "./practiceParse";
 import { PROBLEMS, type ProblemDef } from "./problems";
 
 // PRACTICE_NOTES_DIR points the app at another folder of session notes (the tests and checks of this app use it, so they never touch yours)
@@ -109,6 +111,98 @@ export function updateRow(n: number, q: string, opts: { status?: PracticeStatus;
   const err = writeNote(file, next);
   if (err) return { ok: false, error: err, code: 500 };
   return { ok: true, session: parseSession(session.file, next) ?? session };
+}
+
+/* ------------------------- "I have already solved this": the swap ------------------------- */
+
+const drawFile = () => process.env.PRACTICE_DRAW_FILE || path.join(process.cwd(), "data", "practice-draws.json");
+const progressFile = () => process.env.PRACTICE_PROGRESS_FILE || path.join(process.cwd(), "content", "progress.json");
+
+/** The slot of the saved draw of session `n` that holds `number` (its pick and the alternates drawn beside it), or null. */
+function drawnSlot(n: number, number: number): { pattern: string; picks: DsaCandidate[] } | null {
+  try {
+    const draws = JSON.parse(fs.readFileSync(drawFile(), "utf8"));
+    const d = Array.isArray(draws) ? draws.find((x) => x?.n === n && x?.kind === "dsa") : null;
+    const slot = d?.slots?.find((s: { picks?: DsaCandidate[] }) => s.picks?.some((p) => p.number === number));
+    return slot ? { pattern: slot.pattern, picks: slot.picks } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** LeetCode numbers of the built-in problems the tracker has as Done. */
+function trackerDone(): Set<number> {
+  let map: Record<string, { status?: string }> = {};
+  try {
+    map = JSON.parse(fs.readFileSync(progressFile(), "utf8")).progress ?? {};
+  } catch {
+    /* nothing saved yet */
+  }
+  return new Set(PROBLEMS.filter((p) => map[p.id]?.status === "DONE").map((p) => p.lcNumber));
+}
+
+/**
+ * A problem to put in place of `row`: the same level (so the points stay), preferably the same pattern, never one that is
+ * solved (the ledger, the tracker), premium, or in any session. The draw's own alternates for that row come first, then the
+ * well-liked problems of LeetCode's saved list. Null when nothing is left.
+ */
+function replacementFor(sessions: Session[], n: number, row: DsaProblem): DsaCandidate | null {
+  const exclude = new Set<number>([...solvedNumbers(), ...trackerDone()]);
+  for (const s of dsaSessions(sessions)) for (const p of s.items) if (p.number) exclude.add(p.number);
+  const catalogue = readCatalogue();
+  const paid = new Set((catalogue ?? []).filter((q) => q.paid).map((q) => q.id));
+  const fits = (c: { number: number; level: Level }) => !exclude.has(c.number) && !paid.has(c.number) && (!row.level || c.level === row.level);
+
+  const slot = row.number ? drawnSlot(n, row.number) : null;
+  const alternate = slot?.picks.find(fits);
+  if (alternate) return alternate;
+
+  const curated = PROBLEMS.map((p) => ({ number: p.lcNumber, slug: p.url.split("/problems/")[1]?.split("/")[0] ?? "", title: p.title, level: p.difficulty as Level, pattern: p.pattern }));
+  const all = buildCandidates({ curated, catalogue, exclude }).filter(fits);
+  const pattern = slot?.pattern ?? PROBLEMS.find((p) => p.lcNumber === row.number)?.pattern ?? patternOf(catalogue?.find((q) => q.id === row.number)?.tags ?? []);
+  const samePattern = pattern ? all.filter((c) => c.pattern === pattern) : [];
+  const bag = samePattern.length ? samePattern : all;
+  return weightedPick(bag, (x) => (x.curated ? 4 : Math.min(4, Math.max(1, (x.likes ?? 0) / 1500))), makeRng(Date.now() % 2_147_483_647));
+}
+
+type Swap = { ok: true; session: Session; swapped: { from: number; to: { number: number; title: string } } } | { ok: false; error: string; code: number };
+
+/**
+ * "I have already solved this one": the problem goes into the solved ledger (so no draw picks it again) and the row gets another
+ * problem of the same level, Not started. Only a row that is not finished can be swapped. When nothing is left to swap in, the
+ * problem is still remembered as solved and the row stays as it was.
+ */
+export function swapProblem(n: number, q: string): Swap {
+  const sessions = getSessions();
+  const session = sessions.find((s) => s.n === n);
+  if (!session) return { ok: false, error: `Practice ${n} not found.`, code: 404 };
+  if (session.kind !== "dsa") return { ok: false, error: "Only a DSA problem can be swapped.", code: 400 };
+  const row = session.items.find((p) => p.q.toUpperCase() === q.toUpperCase());
+  if (!row) return { ok: false, error: `${q} is not in Practice ${n}.`, code: 404 };
+  if (!row.number) return { ok: false, error: `${row.q} has no LeetCode number, so it cannot be swapped.`, code: 422 };
+  if (row.status !== "Not started" && row.status !== "In progress") return { ok: false, error: `${row.q} is already ${row.status.toLowerCase()}: a finished problem stays.`, code: 409 };
+
+  addSolved([row.number], "swap");
+  const next = replacementFor(sessions, n, row);
+  if (!next) return { ok: false, error: `Remembered ${row.number} as solved, but no unsolved ${row.level ? row.level + " " : ""}problem is left to swap in.`, code: 409 };
+
+  const file = path.join(PRACTICE_DIR, session.file);
+  const md = setRowCells(fs.readFileSync(file, "utf8"), row.q, {
+    problem: `[${next.number} ${next.title}](https://leetcode.com/problems/${next.slug}/)`,
+    status: "Not started",
+    startDate: "",
+    startTime: "",
+  });
+  if (md === null) return { ok: false, error: "The table in the practice note has no matching row or column.", code: 422 };
+  const err = writeNote(file, md);
+  if (err) return { ok: false, error: err, code: 500 };
+  return { ok: true, session: parseSession(session.file, md) ?? session, swapped: { from: row.number, to: { number: next.number, title: next.title } } };
+}
+
+/** Which of these LeetCode numbers are in the solved ledger (the session page marks those rows "solved before"). */
+export function solvedBefore(numbers: number[]): number[] {
+  const ledger = solvedNumbers();
+  return numbers.filter((n) => ledger.has(n));
 }
 
 /** Removes a session's note (the only place it lives). Like a status change, this bypasses the Notebook lock on purpose. */

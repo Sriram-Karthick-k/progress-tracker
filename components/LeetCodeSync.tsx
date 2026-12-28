@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Link2, RefreshCw, TriangleAlert } from "lucide-react";
 import { useProgress } from "@/components/ProgressProvider";
+import { SolvedImport } from "@/components/SolvedImport";
 import { getLeetCode, setLeetCode, type LeetCodeLink } from "@/lib/progress";
 import { PROBLEMS } from "@/lib/seed-data";
 
@@ -106,6 +107,7 @@ export function LeetCodeStatus() {
   const { last, busy } = useSyncExternalStore(subscribe, () => state, () => state);
   const [link, setLink] = useState<LeetCodeLink | null>(null);
   const [editing, setEditing] = useState(false);
+  const [importing, setImporting] = useState(false); // the Import panel (everything you have solved, read once in your own browser)
   const [name, setName] = useState("user6175a"); // suggested for the first connect; "Change" fills in the current one
   const [, tick] = useState(0);
 
@@ -132,11 +134,23 @@ export function LeetCodeStatus() {
     syncLeetCodeNow();
   };
   const doneHere = PROBLEMS.filter((p) => get(p.id).status === "DONE").length;
-  const box = "mb-5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-xs text-slate-300";
+  const box = "flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-xs text-slate-300";
   const btn = "rounded-lg border border-white/10 px-2.5 py-1 text-xs text-slate-300 transition hover:border-indigo-400/50 hover:text-white";
 
+  const withImport = (inner: React.ReactNode) => (
+    <div className="mb-5 space-y-2">
+      {inner}
+      {importing && <SolvedImport onClose={() => setImporting(false)} />}
+    </div>
+  );
+  const importBtn = (
+    <button onClick={() => setImporting((v) => !v)} aria-expanded={importing} className={btn} title="Read everything you have solved on LeetCode, so practice sessions never pick it again">
+      Import solved
+    </button>
+  );
+
   if (!link || editing) {
-    return (
+    return withImport(
       <div className={box}>
         <Link2 size={14} className="text-slate-500" />
         <span>{link ? "LeetCode username:" : "Connect LeetCode to mark solved problems Done automatically (your profile must be public)."}</span>
@@ -167,12 +181,13 @@ export function LeetCodeStatus() {
             </button>
           </>
         )}
+        <span className="ml-auto">{importBtn}</span>
       </div>
     );
   }
 
   const mine = last && last.username === link.username ? last : null;
-  return (
+  return withImport(
     <div className={box} data-testid="leetcode-status">
       <Link2 size={14} className="text-emerald-400" />
       <a href={`https://leetcode.com/u/${link.username}/`} target="_blank" rel="noopener noreferrer" className="font-medium text-slate-100 hover:underline">
@@ -199,6 +214,7 @@ export function LeetCodeStatus() {
         <button onClick={syncLeetCodeNow} disabled={busy} className={`${btn} inline-flex items-center gap-1.5 disabled:opacity-50`}>
           <RefreshCw size={12} className={busy ? "animate-spin" : ""} /> Sync now
         </button>
+        {importBtn}
         <button
           onClick={() => {
             setName(link.username);

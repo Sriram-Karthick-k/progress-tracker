@@ -362,11 +362,14 @@ export function publicSession(s: Session): Session {
   return s;
 }
 
-/** Rewrites the Status / Start date / Start time cells of one row; returns the new markdown, or null if the row or column is missing. */
+/**
+ * Rewrites the Status / Start date / Start time cells of one row (and, with `problem`, its Problem cell: the markdown link of a
+ * swapped-in LeetCode problem); returns the new markdown, or null if the row or column is missing.
+ */
 export function setRowCells(
   markdown: string,
   q: string,
-  patch: { status?: PracticeStatus; startDate?: string; startTime?: string }
+  patch: { status?: PracticeStatus; startDate?: string; startTime?: string; problem?: string }
 ): string | null {
   const nl = markdown.includes("\r\n") ? "\r\n" : "\n";
   const lines = markdown.replace(/\r\n/g, "\n").split("\n");
@@ -384,6 +387,11 @@ export function setRowCells(
     return true;
   };
   if (!set("status", patch.status) || !set("start date", patch.startDate) || !set("start time", patch.startTime)) return null;
+  if (patch.problem !== undefined) {
+    const c = subjectCol(pt);
+    if (c < 0) return null;
+    cells[c] = ` ${patch.problem.replace(/\|/g, "\\|")} `;
+  }
   lines[row.line] = "|" + cells.join("|") + "|";
   return lines.join(nl);
 }

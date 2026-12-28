@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { PROBLEMS } from "@/lib/seed-data";
+import { addSolved, readCatalogue } from "@/lib/leetcodeSolved";
 import { dsaSessions, getSessions } from "@/lib/practice";
 
 // GET /api/leetcode?u=<username>
@@ -70,6 +71,22 @@ export async function GET(req: NextRequest) {
   // practice problems that are not in the built-in list count as problems of this app too
   const bySlug = new Map(BY_SLUG);
   for (const s of dsaSessions(getSessions())) for (const p of s.items) if (p.slug && p.number && !bySlug.has(p.slug)) bySlug.set(p.slug, `p-lc${p.number}`);
+
+  // every accepted submission is remembered in the solved ledger, in this app's list or not: LeetCode only ever shows the last 20,
+  // so this is what lets the practice draw know about the problems you solved a while ago
+  try {
+    const numberOf = new Map<string, number>();
+    for (const q of readCatalogue() ?? []) numberOf.set(q.slug, q.id);
+    for (const [slug, id] of bySlug) numberOf.set(slug, Number(id.replace(/^p-lc/, "")));
+    const when = new Map<number, number>();
+    for (const s of json.data?.recentAcSubmissionList ?? []) {
+      const n = numberOf.get(s.titleSlug);
+      if (n) when.set(n, Math.max(when.get(n) ?? 0, Number(s.timestamp) * 1000));
+    }
+    addSolved(when.keys(), "sync", (n) => when.get(n) ?? Date.now());
+  } catch {
+    /* the ledger is a bonus: a sync never fails because of it */
+  }
 
   // newest accepted submission per problem that exists in this app
   const newest = new Map<string, number>();

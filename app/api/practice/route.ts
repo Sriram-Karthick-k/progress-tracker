@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { LOCAL_ONLY_MESSAGE, isLocalRequest } from "@/lib/localOnly";
 import { dropSessionDatabases } from "@/lib/mysqlEngine";
-import { blindProblems, deleteSession, getSessions, markCompleted, practiceExtras, practiceMembership, updateRow } from "@/lib/practice";
+import { blindProblems, deleteSession, getSessions, markCompleted, practiceExtras, practiceMembership, swapProblem, updateRow } from "@/lib/practice";
 import { deleteAnswers } from "@/lib/practiceAnswers";
 import { PRACTICE_STATUSES, publicSession, type PracticeStatus } from "@/lib/practiceParse";
 
@@ -13,6 +13,8 @@ import { PRACTICE_STATUSES, publicSession, type PracticeStatus } from "@/lib/pra
 //                        source of truth; see updateRow in lib/practice.ts.
 // POST /api/practice  -> { session, completed: boolean } marks the whole session completed, or reopens it
 //                        (rows untouched; see markCompleted).
+// POST /api/practice  -> { session, q, swap: true } "I have already solved this one": the problem goes into the solved
+//                        ledger and the row gets another problem of the same level (see swapProblem).
 
 export const dynamic = "force-dynamic";
 const EDITABLE = process.env.NEXT_PUBLIC_NOTES_READONLY !== "1";
@@ -56,6 +58,12 @@ export async function POST(req: NextRequest) {
   const status = body?.status as PracticeStatus | undefined;
   if (!Number.isInteger(n) || !/^Q\d{1,2}$/i.test(q)) return NextResponse.json({ error: "bad request" }, { status: 400 });
   if (status !== undefined && !PRACTICE_STATUSES.includes(status)) return NextResponse.json({ error: "unknown status" }, { status: 400 });
+
+  if (body?.swap === true) {
+    const s = swapProblem(n, q);
+    if (!s.ok) return NextResponse.json({ error: s.error }, { status: s.code });
+    return NextResponse.json({ ok: true, session: publicSession(s.session), swapped: s.swapped });
+  }
 
   const r = updateRow(n, q, { status, start: body?.start === true });
   if (!r.ok) return NextResponse.json({ error: r.error }, { status: r.code });

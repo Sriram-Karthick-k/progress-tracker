@@ -37,6 +37,9 @@ const imp = (rel) => import(pathToFileURL(path.join(ROOT, rel)).href);
 const { PROBLEMS, PATTERN_ORDER } = await imp("lib/problems.ts");
 const { parseSession, formatTimeBox, SESSION_MAX, MINUTES_PER_ITEM } = await imp("lib/practiceParse.ts");
 const { fillPrompt } = await imp("lib/promptTemplate.ts");
+// the solved ledger (data/leetcode-solved.json): every problem known to be solved, from the Import panel, the sync and the swap button
+process.env.LEETCODE_SOLVED_FILE ||= path.join(ROOT, "data", "leetcode-solved.json");
+const { solvedNumbers, solvedEntry, ledgerSummary } = await imp("lib/leetcodeSolved.ts");
 const { makeRng, unmatchedRows, patternOf, buildCandidates, drawDsa, drawSql, drawDesign, domainUsage, describeDraw, conceptsOf, primaryConcept, normalizeSql, SQL_CONCEPTS, conceptById } = await imp("lib/practiceDraw.ts");
 
 /* ------------------------------- shared helpers ------------------------------- */
@@ -57,7 +60,7 @@ const loadDsa = () => loadSessions().filter((x) => x.c.kind === "dsa");
 
 function loadProgress() {
   try {
-    return JSON.parse(fs.readFileSync(path.join(ROOT, "content", "progress.json"), "utf8")).progress ?? {};
+    return JSON.parse(fs.readFileSync(process.env.PRACTICE_PROGRESS_FILE || path.join(ROOT, "content", "progress.json"), "utf8")).progress ?? {};
   } catch {
     return {};
   }
@@ -217,7 +220,11 @@ async function pool() {
   const taken = fs.existsSync(PRACTICE_DIR) ? fs.readdirSync(PRACTICE_DIR).map((f) => Number(f.match(/^practice-(\d+)\.md$/i)?.[1])).filter(Boolean) : [];
   const next = Math.max(0, ...taken, ...loadSessions().map((x) => x.c.n)) + 1;
   console.log(`NEXT PRACTICE NUMBER: ${next}   (file: content/notes/practice/practice-<number>.md)`);
-  console.log(`PROBLEMS IN THE APP: ${PROBLEMS.length}   OPEN (not Done): ${PROBLEMS.filter(isOpen).length}   NEED REVISIT (Done, low confidence or flagged): ${PROBLEMS.filter(weak).length}\n`);
+  console.log(`PROBLEMS IN THE APP: ${PROBLEMS.length}   OPEN (not Done): ${PROBLEMS.filter(isOpen).length}   NEED REVISIT (Done, low confidence or flagged): ${PROBLEMS.filter(weak).length}`);
+  const ledger = ledgerSummary();
+  console.log(`SOLVED LEDGER: ${ledger.total} problems known solved (${ledger.byHow.import} imported, ${ledger.byHow.sync} seen on sync, ${ledger.byHow.swap} swapped out); the draw never picks one of them.`);
+  if (kind === "dsa" && ledger.byHow.import === 0) console.log("  The whole solved list was never imported (LeetCode's public data shows only the last 20 accepted), so a drawn problem may still be one the user solved long ago. Tell the user they can import it on the Problems page (Import solved), and to use the swap button on a row they have already solved.");
+  console.log("");
 
   // LeetCode's whole list is what a DSA draw falls back on; it is read (and kept two weeks) only when one is being made
   const catalogue = kind === "dsa" ? await loadCatalogue() : (readCatalogueFile()?.problems ?? null);
@@ -282,6 +289,7 @@ async function pool() {
     }
     const exclude = new Set(used);
     for (const p of PROBLEMS) if (!isOpen(p)) exclude.add(p.lcNumber);
+    for (const num of solvedNumbers()) exclude.add(num);
     const curated = PROBLEMS.map((p) => ({ number: p.lcNumber, slug: p.url.split("/problems/")[1].split("/")[0], title: p.title, level: p.difficulty, pattern: p.pattern }));
     slots = drawDsa({ count, ceiling, candidates: buildCandidates({ curated, catalogue, exclude }), usage: patternUse, rng, patterns: named });
   } else if (kind === "mysql") slots = drawSql({ count, ceiling, usage: conceptUse, domainUsage: domainUsage(loadDraws().filter((d) => d.n !== next)), rng });
@@ -419,6 +427,8 @@ async function checkDsa(n, c, md, ok, say, k) {
     ok(!!p.number && !!p.slug && p.url === `https://leetcode.com/problems/${p.slug}/`, `${p.q}: link looks right`, `${p.q}: the Problem cell must be [number Title](https://leetcode.com/problems/<slug>/)`);
     ok(!seen.has(p.number), `${p.q}: not used in an earlier session`, `${p.q}: ${p.number} was already in Practice ${seen.get(p.number)}`);
     const inApp = PROBLEMS.find((x) => x.lcNumber === p.number);
+    const known = solvedEntry(p.number);
+    if (known) say("warn", `${p.q}: ${p.number} is in your solved ledger (${known.how}), so this is not blind (fine only as a deliberate revisit). Use another problem of the same row from the draw`);
     if (inApp && progress[inApp.id]?.status === "DONE") say("warn", `${p.q}: ${p.number} is already Done in your tracker, so this is not blind (fine only as a deliberate revisit)`);
   }
   ok(new Set(c.items.map((p) => p.number)).size === k, "no duplicate problems in this session", "the same problem appears twice");
@@ -573,9 +583,11 @@ async function solved(items) {
     const where = contests.flatMap(({ c }) => c.items.filter((p) => (inApp && p.number === inApp.lcNumber) || (slug && p.slug === slug)).map((p) => `Practice ${c.n} ${p.q}`));
     const onLeet = slug && recent.list?.find((s) => s.slug === slug);
     const app = inApp ? `${progress[inApp.id]?.status ?? "TODO"}${progress[inApp.id]?.revisit ? " (flagged revisit)" : ""}` : "not in the app's list";
-    const leet = recent.error ? `unknown (${recent.error})` : onLeet ? `accepted ${onLeet.date}` : "not among the last 20 accepted (it may still have been solved earlier)";
-    const verdict = (inApp && progress[inApp.id]?.status === "DONE") || onLeet || where.length ? "TREAT AS SOLVED / USED: do not pick it" : "no sign of it being solved: usable";
-    console.log(`${raw}${inApp ? " " + inApp.title : slug ? " " + slug : ""}\n   tracker: ${app}\n   LeetCode: ${leet}\n   in sessions: ${where.join(", ") || "no"}\n   => ${verdict}`);
+    const leet = recent.error ? `unknown (${recent.error})` : onLeet ? `accepted ${onLeet.date}` : "not among the last 20 accepted (it may still have been solved earlier: only the solved ledger knows)";
+    const num = inApp ? inApp.lcNumber : /^\d+$/.test(raw) ? Number(raw) : null;
+    const known = num ? solvedEntry(num) : null;
+    const verdict = (inApp && progress[inApp.id]?.status === "DONE") || onLeet || known || where.length ? "TREAT AS SOLVED / USED: do not pick it" : "no sign of it being solved: usable";
+    console.log(`${raw}${inApp ? " " + inApp.title : slug ? " " + slug : ""}\n   tracker: ${app}\n   solved ledger: ${known ? `solved (${known.how}, ${new Date(known.at).toISOString().slice(0, 10)})` : "not in it"}\n   LeetCode: ${leet}\n   in sessions: ${where.join(", ") || "no"}\n   => ${verdict}`);
   }
 }
 
@@ -594,6 +606,7 @@ async function exportPack() {
   L.push(recent.error ? `LeetCode: ${recent.error}` : `LeetCode user: ${recent.user}, ${recent.total.all} solved (${recent.total.easy} easy, ${recent.total.medium} medium, ${recent.total.hard} hard)`);
   if (recent.list) L.push(`last accepted on LeetCode (newest first, max 20): ${recent.list.map((s) => `${s.slug} ${s.date}`).join("; ")}`);
   L.push(`\nSOLVED in the tracker (Done), LeetCode numbers: ${PROBLEMS.filter((p) => status(p) === "DONE").map((p) => p.lcNumber).sort((a, b) => a - b).join(",")}`);
+  L.push(`SOLVED LEDGER (imported, seen on sync or swapped out; never draw these), LeetCode numbers: ${[...solvedNumbers()].sort((a, b) => a - b).join(",") || "none yet"}`);
   L.push(`REVISIT (Done, but flagged or low confidence): ${PROBLEMS.filter(weak).map((p) => p.lcNumber).sort((a, b) => a - b).join(",")}`);
   L.push(`\nUSED IN PAST DSA SESSIONS (never reuse): ${contests.map(({ c }) => `Practice ${c.n}: ${c.items.map((p) => p.number).join(",")}`).join(" | ") || "none"}`);
   L.push("\nNOT SOLVED YET, from the app's own list, by pattern (number title level):");

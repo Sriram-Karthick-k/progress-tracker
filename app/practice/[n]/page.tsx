@@ -3,7 +3,7 @@ import { DesignSession } from "@/components/practice/DesignSession";
 import { DsaSession } from "@/components/practice/DsaSession";
 import { MysqlWorkspace } from "@/components/practice/MysqlWorkspace";
 import { renderMarkdown } from "@/lib/notes";
-import { getSessions } from "@/lib/practice";
+import { getSessions, solvedBefore } from "@/lib/practice";
 import { drafts, reviewsOf, works } from "@/lib/practiceAnswers";
 import { publicSession } from "@/lib/practiceParse";
 import type { Metadata } from "next";
@@ -22,7 +22,7 @@ export default async function PracticeSessionPage({ params }: { params: { n: str
   const session = publicSession(found); // a MySQL task's schema and reference query, and a design task's rubric, never reach the browser
   const prev = [...all].reverse().find((s) => s.n < n)?.n ?? null;
   const next = all.find((s) => s.n > n)?.n ?? null;
-  if (session.kind === "dsa") return <DsaSession session={session} prev={prev} next={next} />;
+  if (session.kind === "dsa") return <DsaSession session={session} prev={prev} next={next} solvedBefore={solvedBefore(session.items.flatMap((p) => (p.number ? [p.number] : [])))} />;
 
   // the statements are markdown: render them the way the Notebook does
   const statements: Record<string, string> = {};
