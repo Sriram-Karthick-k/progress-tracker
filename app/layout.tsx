@@ -8,6 +8,7 @@ import { AppearanceProvider } from "@/components/AppearanceProvider";
 import { APPEARANCE_NO_FLASH_SCRIPT } from "@/lib/appearance";
 import { APPEARANCE_CSS } from "@/lib/appearanceCss";
 import { AppShell } from "@/components/AppShell";
+import { LiveFavicon } from "@/components/LiveFavicon";
 import { CommandPalette } from "@/components/CommandPalette";
 import { NoteEditorHost } from "@/components/notebook/NoteEditorHost";
 import { AutoSync } from "@/components/notebook/AutoSync";
@@ -48,6 +49,7 @@ export default function RootLayout({
                     <RouteResume />
                   </Suspense>
                   <AppShell>{children}</AppShell>
+                  <LiveFavicon />
                   <CommandPalette />
                   <NoteEditorHost />
                   <AutoSync />

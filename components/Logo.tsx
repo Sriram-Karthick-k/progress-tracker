@@ -3,7 +3,7 @@ import { useId } from "react";
 /**
  * The app's mark: a rounded tile with a rising line that ends in a dot (progress, one step at a time). Drawn in SVG so it is
  * sharp at every size and takes the accent colours (the tile uses the accent ramp, so Appearance > Accent recolours it).
- * The same drawing is the favicon (app/icon.svg).
+ * The favicon is this same drawing in the same colours (LiveFavicon); app/icon.svg is the copy shown until the page has loaded.
  */
 export function Logo({ size = 40, className = "" }: { size?: number; className?: string }) {
   const id = useId().replace(/:/g, "");

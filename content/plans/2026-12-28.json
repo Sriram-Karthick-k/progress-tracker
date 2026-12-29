@@ -1,0 +1,229 @@
+{
+  "week": "2026-12-28",
+  "summary": "You asked for more revision, LLD and HLD, so the week goes to the LLD patterns that are still planned in your map (Command, Chain of Responsibility, Adapter, Proxy, Template Method, Composite), the HLD interview framework, and your open HLD practice session. Patterns you already wrote notes for (Strategy, State, Observer, Decorator, caching, circuit breaker) are revised first. DSA stays small and leans on design problems and Concurrency, two of your weakest patterns.",
+  "days": [
+    {
+      "date": "2026-12-28",
+      "focus": "Past day",
+      "tasks": []
+    },
+    {
+      "date": "2026-12-29",
+      "focus": "Command pattern + design problems",
+      "tasks": [
+        {
+          "id": "t1",
+          "kind": "other",
+          "title": "Reread your note: Strategy pattern",
+          "minutes": 15,
+          "href": "/notebook/system-design/pattern/lld/strategy",
+          "why": "You have a Strategy note from 23 Nov"
+        },
+        {
+          "id": "t2",
+          "kind": "learn",
+          "title": "Learn: Command pattern",
+          "minutes": 50,
+          "ref": "r-lld-command",
+          "why": "Next in your LLD pattern map (tier 2)"
+        },
+        {
+          "id": "t3",
+          "kind": "dsa",
+          "title": "Design HashMap",
+          "minutes": 20,
+          "ref": "p-lc706",
+          "why": "Design & OOD is at 0 of 9"
+        },
+        {
+          "id": "t4",
+          "kind": "dsa",
+          "title": "Design Circular Queue",
+          "minutes": 35,
+          "ref": "p-lc622",
+          "why": "Design & OOD is at 0 of 9"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "focus": "Chain of Responsibility + Adapter",
+      "tasks": [
+        {
+          "id": "t5",
+          "kind": "other",
+          "title": "Reread your note: State pattern",
+          "minutes": 10,
+          "href": "/notebook/system-design/pattern/lld/state",
+          "why": "You have a State note from 23 Nov"
+        },
+        {
+          "id": "t6",
+          "kind": "learn",
+          "title": "Learn: Chain of Responsibility",
+          "minutes": 45,
+          "ref": "r-lld-chain-of-responsibility",
+          "why": "Planned in your LLD map, tier 2"
+        },
+        {
+          "id": "t7",
+          "kind": "learn",
+          "title": "Learn: Adapter pattern",
+          "minutes": 30,
+          "ref": "r-lld-adapter",
+          "why": "Planned in your LLD map, tier 2"
+        },
+        {
+          "id": "t8",
+          "kind": "dsa",
+          "title": "Insert Delete GetRandom O(1)",
+          "minutes": 35,
+          "ref": "p-lc380",
+          "why": "A design problem in Hashing, one of the few unsolved there"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-31",
+      "focus": "HLD interview framework + caching",
+      "tasks": [
+        {
+          "id": "t9",
+          "kind": "other",
+          "title": "Reread your note: Caching patterns and pitfalls",
+          "minutes": 20,
+          "href": "/notebook/system-design/caching",
+          "why": "You have a caching note"
+        },
+        {
+          "id": "t10",
+          "kind": "learn",
+          "title": "Learn: HLD interview framework and estimation",
+          "minutes": 60,
+          "ref": "r-hld-framework",
+          "why": "Gives structure to the HLD practice session later this week"
+        },
+        {
+          "id": "t11",
+          "kind": "dsa",
+          "title": "Snapshot Array",
+          "minutes": 40,
+          "ref": "p-lc1146",
+          "why": "Design & OOD is at 0 of 9"
+        }
+      ]
+    },
+    {
+      "date": "2027-01-01",
+      "focus": "Proxy + Template Method",
+      "tasks": [
+        {
+          "id": "t12",
+          "kind": "other",
+          "title": "Reread your note: Observer pattern",
+          "minutes": 15,
+          "href": "/notebook/system-design/pattern/lld/observer",
+          "why": "You have an Observer note from 23 Nov"
+        },
+        {
+          "id": "t13",
+          "kind": "learn",
+          "title": "Learn: Proxy pattern",
+          "minutes": 40,
+          "ref": "r-lld-proxy",
+          "why": "Builds on Decorator, which you have a note for"
+        },
+        {
+          "id": "t14",
+          "kind": "learn",
+          "title": "Learn: Template Method",
+          "minutes": 30,
+          "ref": "r-lld-template-method",
+          "why": "Planned in your LLD map, tier 2"
+        },
+        {
+          "id": "t15",
+          "kind": "dsa",
+          "title": "Design HashSet",
+          "minutes": 20,
+          "ref": "p-lc705",
+          "why": "Easy design problem in Hashing"
+        }
+      ]
+    },
+    {
+      "date": "2027-01-02",
+      "focus": "HLD practice + resilience revision",
+      "tasks": [
+        {
+          "id": "t16",
+          "kind": "other",
+          "title": "Reread your note: Circuit breaker and retries",
+          "minutes": 20,
+          "href": "/notebook/system-design/pattern/hld/circuit-breaker",
+          "why": "You have a circuit breaker note"
+        },
+        {
+          "id": "t17",
+          "kind": "practice",
+          "title": "Continue HLD practice session",
+          "minutes": 90,
+          "ref": "practice:14",
+          "why": "In progress, 180 minute time box"
+        }
+      ]
+    },
+    {
+      "date": "2027-01-03",
+      "focus": "Composite + revision",
+      "tasks": [
+        {
+          "id": "t18",
+          "kind": "other",
+          "title": "Reread your note: Decorator pattern",
+          "minutes": 15,
+          "href": "/notebook/system-design/pattern/lld/decorator",
+          "why": "You have a Decorator note from 23 Nov"
+        },
+        {
+          "id": "t19",
+          "kind": "learn",
+          "title": "Learn: Composite pattern",
+          "minutes": 40,
+          "ref": "r-lld-composite",
+          "why": "Planned in your LLD map, tier 2"
+        },
+        {
+          "id": "t20",
+          "kind": "other",
+          "title": "Reread your train ticket booking HLD board",
+          "minutes": 25,
+          "href": "/notebook/system-design/practice/hld/train-ticket-booking",
+          "why": "Ties the week's patterns back to one design"
+        },
+        {
+          "id": "t21",
+          "kind": "revise",
+          "title": "Revise: Sliding Window Maximum",
+          "minutes": 20,
+          "ref": "p-lc239",
+          "why": "Flagged, confidence 3/5"
+        },
+        {
+          "id": "t22",
+          "kind": "dsa",
+          "title": "Print in Order",
+          "minutes": 20,
+          "ref": "p-lc1114",
+          "why": "Concurrency (Threads) is at 0 of 5"
+        }
+      ]
+    }
+  ],
+  "goal": {
+    "hoursPerDay": 2,
+    "daysOff": [],
+    "focus": "focus more on revision, LLD, HLD"
+  },
+  "generatedAt": 1798563635437
+}
