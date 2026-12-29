@@ -44,7 +44,7 @@ export function RoadmapView({ roadmapKey }: { roadmapKey: string }) {
   const secondaryLabel = isDsa ? "Open the problem list" : "Open topic resources";
 
   return (
-    <div className={`flex h-[calc(100dvh-3.25rem)] flex-col lg:h-screen ${PAGE}`}>
+    <div className={`flex h-[calc(100dvh-3.25rem)] flex-col lg:h-[calc(100dvh-var(--nav-top,0px))] ${PAGE}`}>
       <BackLink phoneOnly href="/roadmap">All roadmaps</BackLink>
 
       <div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-3">

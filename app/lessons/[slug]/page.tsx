@@ -59,7 +59,7 @@ export default async function LessonPage({ params }: { params: { slug: string } 
               <LessonNotes slug={params.slug} html={notesHtml} editable={EDITABLE} />
             </div>
             {rail && (
-              <aside aria-label="More to watch" className="mt-10 space-y-5 2xl:sticky 2xl:top-6 2xl:mt-0">
+              <aside aria-label="More to watch" className="mt-10 space-y-5 2xl:sticky 2xl:top-[calc(1.5rem+var(--nav-top,0px))] 2xl:mt-0">
                 {lesson.recap && !notesHtml && (
                   <Card className="p-5">
                     <h2 className="text-base font-semibold tracking-tight text-white">Summary</h2>

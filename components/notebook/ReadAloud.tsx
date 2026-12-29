@@ -407,7 +407,7 @@ export function ReadAloud() {
   const busy = status !== "idle";
 
   return (
-    <div className="fixed bottom-4 right-4 z-30" data-ra-ui>
+    <div className="fixed bottom-4 right-[calc(1rem+var(--nav-right,0px))] z-30" data-ra-ui>
       {panel && (
         <div className="absolute bottom-full right-0 mb-2 w-72 rounded-2xl border border-white/10 bg-slate-900 p-4 text-sm shadow-card">
           <div className="mb-3 font-semibold text-white">Read aloud</div>

@@ -120,7 +120,7 @@ export function ProblemsClient() {
   return (
     <>
       {/* the filters stay in view while the list scrolls under them */}
-      <div className="sticky top-14 z-20 -mx-4 mb-4 bg-[rgb(var(--c-bg)/0.88)] px-4 pb-3 pt-2 backdrop-blur sm:-mx-6 sm:px-6 lg:top-0 lg:-mx-10 lg:px-10">
+      <div className="sticky top-14 z-20 -mx-4 mb-4 bg-[rgb(var(--c-bg)/0.88)] px-4 pb-3 pt-2 backdrop-blur sm:-mx-6 sm:px-6 lg:top-[var(--nav-top,0px)] lg:-mx-10 lg:px-10">
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2.5">
           <div className="flex gap-2 sm:min-w-[200px] sm:flex-1">
             <div className="relative min-w-0 flex-1">

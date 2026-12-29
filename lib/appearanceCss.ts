@@ -7,6 +7,7 @@
 // highlight follows without touching a component. Same selectors as the themes but with one more attribute, so it wins.
 import colors from "tailwindcss/colors";
 import { ACCENTS, READINGS, ROUNDNESS, SIZES, ATTRIBUTE } from "./appearance";
+import { NAV_CSS } from "./navCss";
 
 const SHADES = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950] as const;
 type Shade = (typeof SHADES)[number];
@@ -68,4 +69,4 @@ function simpleRules(): string {
   return out.join("\n");
 }
 
-export const APPEARANCE_CSS = `${accentRules()}\n${simpleRules()}`;
+export const APPEARANCE_CSS = `${accentRules()}\n${simpleRules()}\n${NAV_CSS}`;

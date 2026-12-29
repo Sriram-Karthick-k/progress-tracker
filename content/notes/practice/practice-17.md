@@ -4,9 +4,9 @@
 |---|---|---|---|---|---|---|
 | Q1 | [118 Pascal's Triangle](https://leetcode.com/problems/pascals-triangle/) | Easy | 3 | | | Solved |
 | Q2 | [1588 Sum of All Odd Length Subarrays](https://leetcode.com/problems/sum-of-all-odd-length-subarrays/) | Easy | 3 | | | Solved |
-| Q3 | [888 Fair Candy Swap](https://leetcode.com/problems/fair-candy-swap/) | Easy | 3 | | | Not started |
+| Q3 | [888 Fair Candy Swap](https://leetcode.com/problems/fair-candy-swap/) | Easy | 3 | | | Solved |
 | Q4 | [705 Design HashSet](https://leetcode.com/problems/design-hashset/) | Easy | 3 | | | Not started |
-| Q5 | [744 Find Smallest Letter Greater Than Target](https://leetcode.com/problems/find-smallest-letter-greater-than-target/) | Easy | 3 | | | Not started |
+| Q5 | [744 Find Smallest Letter Greater Than Target](https://leetcode.com/problems/find-smallest-letter-greater-than-target/) | Easy | 3 | | | Solved |
 | Q6 | [2976 Minimum Cost to Convert String I](https://leetcode.com/problems/minimum-cost-to-convert-string-i/) | Medium | 4 | | | Not started |
 | Q7 | [581 Shortest Unsorted Continuous Subarray](https://leetcode.com/problems/shortest-unsorted-continuous-subarray/) | Medium | 4 | | | Not started |
 | Q8 | [2095 Delete the Middle Node of a Linked List](https://leetcode.com/problems/delete-the-middle-node-of-a-linked-list/) | Medium | 4 | | | Not started |

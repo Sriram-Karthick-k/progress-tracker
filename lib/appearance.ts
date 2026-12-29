@@ -62,6 +62,53 @@ export const MOTIONS: Option<MotionId>[] = [
   { id: "off", label: "Off", hint: "No animation at all" },
 ];
 
+// ---- the app's menu: where it sits and how it behaves (the layout rules are in lib/navCss.ts) ----
+
+export type NavPlaceId = "left" | "right" | "top";
+export const NAV_PLACES: Option<NavPlaceId>[] = [
+  { id: "left", label: "Left" },
+  { id: "right", label: "Right" },
+  { id: "top", label: "Top bar" },
+];
+
+/** On a top bar the same three mean: icons, names, icons with names. */
+export type NavSizeId = "icons" | "default" | "wide";
+export const NAV_SIZES: Option<NavSizeId>[] = [
+  { id: "icons", label: "Icons" },
+  { id: "default", label: "Normal" },
+  { id: "wide", label: "Wide" },
+];
+
+export type NavOpenId = "hover" | "names";
+export const NAV_OPENS: Option<NavOpenId>[] = [
+  { id: "hover", label: "Open the menu", hint: "The strip widens over the page, and folds back when you move away" },
+  { id: "names", label: "Show the name", hint: "The strip never moves; a small label names each icon" },
+];
+
+export type NavMotionId = "smooth" | "instant";
+export const NAV_MOTIONS: Option<NavMotionId>[] = [
+  { id: "smooth", label: "On", hint: "The menu slides open and closed. Follows Motion: Calm and Off keep it still" },
+  { id: "instant", label: "Off", hint: "The menu opens and closes at once" },
+];
+
+export type NavStyleId = "attached" | "floating";
+export const NAV_STYLES: Option<NavStyleId>[] = [
+  { id: "attached", label: "Attached", hint: "Runs along the edge of the window" },
+  { id: "floating", label: "Floating", hint: "A rounded panel with space around it" },
+];
+
+export type NavGroupsId = "shown" | "hidden";
+export const NAV_GROUPS: Option<NavGroupsId>[] = [
+  { id: "shown", label: "Shown" },
+  { id: "hidden", label: "Hidden" },
+];
+
+export type NavNotesId = "same" | "icons";
+export const NAV_NOTES: Option<NavNotesId>[] = [
+  { id: "same", label: "Same menu", hint: "The menu stays put and your notes open beside it. Below 1440 px wide it shrinks to icons to leave room for the note" },
+  { id: "icons", label: "Shrink to icons", hint: "More room for the note" },
+];
+
 export type Appearance = {
   accent: AccentId;
   size: SizeId;
@@ -69,6 +116,13 @@ export type Appearance = {
   roundness: RoundnessId;
   typeface: TypefaceId;
   motion: MotionId;
+  nav: NavPlaceId;
+  navSize: NavSizeId;
+  navOpen: NavOpenId;
+  navMotion: NavMotionId;
+  navStyle: NavStyleId;
+  navGroups: NavGroupsId;
+  navNotes: NavNotesId;
 };
 
 export const DEFAULT_APPEARANCE: Appearance = {
@@ -78,7 +132,29 @@ export const DEFAULT_APPEARANCE: Appearance = {
   roundness: "default",
   typeface: "inter",
   motion: "full",
+  nav: "left",
+  navSize: "default",
+  navOpen: "hover",
+  navMotion: "smooth",
+  navStyle: "attached",
+  navGroups: "shown",
+  navNotes: "same",
 };
+
+/** Ready-made menus. Each sets only what makes it that menu; the rest of the choices are left as they are. */
+export type NavPreset = { id: string; label: string; set: Pick<Appearance, "nav" | "navSize" | "navStyle"> & Partial<Pick<Appearance, "navOpen">> };
+export const NAV_PRESETS: NavPreset[] = [
+  { id: "sidebar", label: "Sidebar", set: { nav: "left", navSize: "default", navStyle: "attached" } },
+  { id: "wide", label: "Wide", set: { nav: "left", navSize: "wide", navStyle: "attached" } },
+  { id: "icons", label: "Icons", set: { nav: "left", navSize: "icons", navStyle: "attached", navOpen: "hover" } },
+  { id: "floating", label: "Floating", set: { nav: "left", navSize: "default", navStyle: "floating" } },
+  { id: "dock", label: "Dock", set: { nav: "left", navSize: "icons", navStyle: "floating", navOpen: "names" } },
+  { id: "top", label: "Top bar", set: { nav: "top", navSize: "default", navStyle: "attached" } },
+];
+
+/** The ready-made menu these settings amount to, or undefined once something in it was changed by hand. */
+export const navPresetOf = (a: Appearance): NavPreset | undefined =>
+  NAV_PRESETS.find((p) => (Object.keys(p.set) as (keyof NavPreset["set"])[]).every((k) => a[k] === p.set[k]));
 
 /** The attribute each setting is written to on <html> (the CSS selects on these). */
 export const ATTRIBUTE: Record<keyof Appearance, string> = {
@@ -88,6 +164,13 @@ export const ATTRIBUTE: Record<keyof Appearance, string> = {
   roundness: "round",
   typeface: "font",
   motion: "motion",
+  nav: "nav",
+  navSize: "navsize",
+  navOpen: "navopen",
+  navMotion: "navmotion",
+  navStyle: "navstyle",
+  navGroups: "navgroups",
+  navNotes: "navnotes",
 };
 
 export const ALLOWED: Record<keyof Appearance, string[]> = {
@@ -97,6 +180,13 @@ export const ALLOWED: Record<keyof Appearance, string[]> = {
   roundness: ROUNDNESS.map((o) => o.id),
   typeface: TYPEFACES.map((o) => o.id),
   motion: MOTIONS.map((o) => o.id),
+  nav: NAV_PLACES.map((o) => o.id),
+  navSize: NAV_SIZES.map((o) => o.id),
+  navOpen: NAV_OPENS.map((o) => o.id),
+  navMotion: NAV_MOTIONS.map((o) => o.id),
+  navStyle: NAV_STYLES.map((o) => o.id),
+  navGroups: NAV_GROUPS.map((o) => o.id),
+  navNotes: NAV_NOTES.map((o) => o.id),
 };
 
 /** What was saved, made safe: a missing, old or hand-edited value falls back to its default, field by field. */

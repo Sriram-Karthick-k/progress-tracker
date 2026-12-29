@@ -199,7 +199,7 @@ export function NotebookTree({ tree, active, trailing }: { tree: NoteNode[]; act
   return (
     <>
       {/* header + root create actions */}
-      <div className="mb-2 flex items-center gap-1 px-1">
+      <div className="mb-2 flex items-center pl-1">
         <span className="mr-auto text-2xs font-bold uppercase tracking-wider text-slate-600">Notebook</span>
         <IconButton label="Collapse all folders" size="sm" onClick={() => collapseAll(folderIds(tree))} >
           <ChevronsDownUp size={15} />

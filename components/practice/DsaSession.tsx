@@ -201,7 +201,7 @@ export function DsaSession({ session, prev, next }: { session: DsaSessionData; p
           })}
         </div>
 
-        <aside className="order-first space-y-4 lg:order-none lg:sticky lg:top-6 lg:self-start">
+        <aside className="order-first space-y-4 lg:order-none lg:sticky lg:top-[calc(1.5rem+var(--nav-top,0px))] lg:self-start">
           {isLongBox(session.timeBoxMinutes) ? (
             <DeadlinePanel day={session.day} minutes={session.timeBoxMinutes} solved={sum.solved} total={sum.total} finished={sum.finished} completed={!!session.completedOn} />
           ) : (

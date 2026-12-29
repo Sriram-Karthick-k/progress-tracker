@@ -110,10 +110,10 @@ export function ThemeToggle({ iconOnly = false }: { iconOnly?: boolean }) {
           <span className="text-slate-500 transition group-open:rotate-180">▾</span>
         </summary>
       )}
-      <div className={`absolute bottom-full z-20 mb-1.5 max-h-[70vh] overflow-y-auto ${iconOnly ? "right-0 w-48" : "left-0 w-full"} rounded-xl border border-white/10 bg-slate-950 p-1.5 shadow-card`}>
+      <div className={`theme-pop absolute bottom-full z-20 mb-1.5 max-h-[70vh] overflow-y-auto ${iconOnly ? "right-0 w-48" : "left-0 w-full"} rounded-xl border border-white/10 bg-slate-950 p-1.5 shadow-card`}>
         <ButtonLink size="sm" href="/appearance" onClick={(e) => e.currentTarget.closest("details")?.removeAttribute("open")}>
           <Palette size={13} className="shrink-0 text-indigo-300" />
-          <span className="truncate">Accent, sizes, motion…</span>
+          <span className="truncate">Menu, accent, sizes…</span>
         </ButtonLink>
         <div className="mt-1.5">{item("system", "System (auto)", <Monitor size={13} className="shrink-0" />)}</div>
         {GROUPS.map((g) => (

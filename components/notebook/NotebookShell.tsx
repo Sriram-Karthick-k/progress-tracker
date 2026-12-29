@@ -2,31 +2,20 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { BookText, LayoutGrid, PanelLeft, X } from "lucide-react";
-import { Segments, SegmentPill } from "@/components/Segments";
+import { PanelLeft, PanelLeftClose, X } from "lucide-react";
 import { NotebookTree } from "@/components/notebook/NotebookTree";
 import { LiveNotes } from "@/components/notebook/LiveNotes";
 import { SearchJump } from "@/components/notebook/SearchJump";
 import { ReadAloud } from "@/components/notebook/ReadAloud";
-import { SidebarBrand, SidebarFooter, SidebarNav, SidebarSearch } from "@/components/Sidebar";
 import { useKeepScroll } from "@/components/notebook/treeState";
 import type { NoteNode } from "@/lib/notes";
 import { IconButton, Button } from "@/components/ui";
 
 const isDesktop = () => typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches;
 
-// One segment of the Notes | Menu switch at the top of the desktop sidebar. The lighter patch behind the chosen one
-// is a <SegmentPill> that slides across.
-const seg = (on: boolean) =>
-  `relative flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-medium transition-colors ${
-    on ? "text-white" : "text-slate-400 hover:text-slate-200"
-  }`;
-const PILL = "rounded-lg bg-white/[0.08] shadow-sm";
-
 export function NotebookShell({ tree, active, children }: { tree: NoteNode[]; active: string; children: ReactNode }) {
   const [open, setOpen] = useState(false); // mobile drawer
-  const [collapsed, setCollapsed] = useState(false); // desktop sidebar hidden
-  const [view, setView] = useState<"tree" | "menu">("tree"); // desktop sidebar: the notes, or the app menu
+  const [collapsed, setCollapsed] = useState(false); // desktop notes panel hidden
   const path = usePathname();
   const deskScroll = useKeepScroll<HTMLElement>();
   const drawerScroll = useKeepScroll<HTMLElement>();
@@ -55,47 +44,31 @@ export function NotebookShell({ tree, active, children }: { tree: NoteNode[]; ac
       <SearchJump />
       <ReadAloud />
 
-      {/* desktop sidebar: the same frame as every other page's sidebar (logo + hide button, search, footer);
-          the switch under the search box flips it between the notes and the app menu */}
+      {/* desktop: the notes panel, nothing but notes. The app's own menu is beside or above it, the same as on every page */}
       <aside
+        aria-label="Notes"
         {...deskScroll}
-        className={`sticky top-0 hidden h-screen w-64 shrink-0 flex-col gap-1.5 overflow-y-auto border-r border-white/10 bg-slate-950/60 p-4 ${collapsed ? "lg:hidden" : "lg:flex"}`}
+        className={`sticky top-[var(--nav-top,0px)] hidden h-[calc(100vh-var(--nav-top,0px))] w-64 shrink-0 overflow-y-auto border-r border-white/10 bg-slate-950/60 px-4 py-3 ${collapsed ? "" : "lg:block"}`}
       >
-        <SidebarBrand onHide={() => setCollapsedPersist(true)} />
-        <SidebarSearch />
-        <div role="tablist" aria-label="Sidebar" className="mb-2 grid grid-cols-2 gap-1 rounded-xl border border-white/10 bg-white/[0.03] p-1">
-          <Segments>
-            <button role="tab" aria-selected={view === "tree"} onClick={() => setView("tree")} className={seg(view === "tree")}>
-              {view === "tree" && <SegmentPill className={PILL} />}
-              <BookText size={14} className="relative shrink-0" /> <span className="relative">Notes</span>
-            </button>
-            <button role="tab" aria-selected={view === "menu"} onClick={() => setView("menu")} className={seg(view === "menu")}>
-              {view === "menu" && <SegmentPill className={PILL} />}
-              <LayoutGrid size={14} className="relative shrink-0" /> <span className="relative">Menu</span>
-            </button>
-          </Segments>
-        </div>
-        {view === "tree" ? (
-          <NotebookTree tree={tree} active={active} />
-        ) : (
-          <div className="flex flex-col gap-1.5">
-            <SidebarNav />
-          </div>
-        )}
-        <div className="flex-1" />
-        <SidebarFooter />
+        <NotebookTree
+          tree={tree}
+          active={active}
+          trailing={
+            <IconButton label="Hide notes" size="sm" onClick={() => setCollapsedPersist(true)}>
+              <PanelLeftClose size={15} />
+            </IconButton>
+          }
+        />
       </aside>
 
-      {/* desktop: bring the sidebar back, same button as the app's own */}
-      <button
-        onClick={() => setCollapsedPersist(false)}
-        aria-label="Show sidebar"
-        className={`fixed left-3 top-3 z-40 hidden h-9 w-9 place-items-center rounded-lg border border-white/10 bg-slate-950/80 text-slate-300 backdrop-blur transition hover:text-white ${
-          collapsed ? "lg:grid" : "lg:hidden"
-        }`}
-      >
-        <PanelLeft size={18} />
-      </button>
+      {/* desktop: bring the notes panel back, from the place it was in */}
+      {collapsed && (
+        <div className="hidden shrink-0 pl-3 lg:block">
+          <IconButton label="Show notes" variant="secondary" size="sm" onClick={() => setCollapsedPersist(false)} className="sticky top-[calc(0.75rem+var(--nav-top,0px))] mt-3">
+            <PanelLeft size={18} />
+          </IconButton>
+        </div>
+      )}
 
       {/* mobile drawer */}
       {open && <div className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden" onClick={() => setOpen(false)} aria-hidden />}
@@ -108,7 +81,7 @@ export function NotebookShell({ tree, active, children }: { tree: NoteNode[]; ac
         <NotebookTree tree={tree} active={active} trailing={closeBtn} />
       </aside>
 
-      <div className={`min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8 ${collapsed ? "lg:pl-16" : ""}`}>
+      <div className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
         <Button size="sm" onClick={showContents} className="mb-4 lg:hidden">
           <PanelLeft size={15} /> Contents
         </Button>

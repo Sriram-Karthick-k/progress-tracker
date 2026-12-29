@@ -15,10 +15,20 @@ import {
   ACCENTS,
   DEFAULT_APPEARANCE,
   MOTIONS,
+  NAV_GROUPS,
+  NAV_MOTIONS,
+  NAV_NOTES,
+  NAV_OPENS,
+  NAV_PLACES,
+  NAV_PRESETS,
+  NAV_SIZES,
+  NAV_STYLES,
   READINGS,
   ROUNDNESS,
   SIZES,
   TYPEFACES,
+  navPresetOf,
+  type NavPreset,
   type Option,
 } from "@/lib/appearance";
 
@@ -94,7 +104,55 @@ function ThemeTile({ name, on, onPick }: { name: ThemeName; on: boolean; onPick:
   );
 }
 
+/** A ready-made menu as a small picture of itself: the window, with the menu where it would be. */
+function MenuTile({ preset, on, onPick }: { preset: NavPreset; on: boolean; onPick: () => void }) {
+  const { nav, navSize, navStyle } = preset.set;
+  const bar = nav === "top";
+  const words = navSize !== "icons";
+  const thick = bar ? "h-3.5 w-full" : navSize === "icons" ? "w-3.5" : navSize === "wide" ? "w-12" : "w-9";
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={on}
+      onClick={onPick}
+      className={`lift group min-w-0 rounded-xl border p-1.5 text-left ${on ? "border-indigo-400 ring-1 ring-indigo-400" : "border-white/10 hover:border-white/25"}`}
+    >
+      <span
+        aria-hidden
+        className={`flex h-20 gap-2 overflow-hidden rounded-lg border border-white/10 bg-[rgb(var(--c-bg))] ${bar ? "flex-col" : nav === "right" ? "flex-row-reverse" : ""} ${navStyle === "floating" ? "p-1" : ""}`}
+      >
+        <span className={`flex shrink-0 gap-1 bg-white/[0.12] p-1 ${thick} ${bar ? "items-center" : "flex-col"} ${navStyle === "floating" ? "rounded-md" : ""}`}>
+          {[0, 1, 2, 3, 4].map((i) => (
+            <span key={i} className={`block shrink-0 rounded-full ${bar ? "h-1 w-3.5" : words ? "h-1 w-full" : "h-1.5 w-1.5"} ${i === 0 ? "bg-indigo-400" : "bg-white/30"}`} />
+          ))}
+        </span>
+        <span className={`block min-w-0 flex-1 ${bar ? "px-2" : "p-2"}`}>
+          <span className="block h-1.5 w-1/2 rounded-full bg-white/30" />
+          <span className="mt-1.5 block h-1 w-full rounded-full bg-white/[0.12]" />
+          <span className="mt-1 block h-1 w-2/3 rounded-full bg-white/[0.12]" />
+        </span>
+      </span>
+      <span className="mt-1.5 flex items-center gap-1.5 px-0.5 text-xs font-medium text-slate-300 group-hover:text-white">
+        <span className="truncate">{preset.label}</span>
+        {on && <Check size={12} strokeWidth={3} className="ml-auto shrink-0 text-indigo-300" />}
+      </span>
+    </button>
+  );
+}
+
 const names = Object.keys(THEMES) as ThemeName[];
+
+// a top bar has no width to choose, so the same three settings say what it shows; and nothing in it opens, only the highlight moves
+const TOP_SIZES: Option<(typeof NAV_SIZES)[number]["id"]>[] = [
+  { id: "icons", label: "Icons" },
+  { id: "default", label: "Names", hint: "Icons instead when the window is too narrow for the names" },
+  { id: "wide", label: "Both", hint: "Icons with names when there is room; otherwise one or the other" },
+];
+const TOP_MOTIONS: Option<(typeof NAV_MOTIONS)[number]["id"]>[] = [
+  { id: "smooth", label: "On", hint: "The highlight slides to the page you open" },
+  { id: "instant", label: "Off" },
+];
 
 export function AppearanceClient() {
   const { pref, theme, setPref } = useTheme();
@@ -103,6 +161,8 @@ export function AppearanceClient() {
   const changed = (Object.keys(DEFAULT_APPEARANCE) as (keyof typeof DEFAULT_APPEARANCE)[]).some((k) => a[k] !== DEFAULT_APPEARANCE[k]);
 
   const pick = (p: ThemePref) => setPref(p);
+  const preset = navPresetOf(a);
+  const topBar = a.nav === "top";
 
   return (
     <div className={PAGE}>
@@ -199,6 +259,26 @@ export function AppearanceClient() {
               </div>
             </div>
           ))}
+        </div>
+      </Card>
+
+      {/* ---- the app's menu ---- */}
+      <Card className="mb-5 p-5 sm:p-6">
+        <SectionTitle>Menu</SectionTitle>
+        <p className="-mt-2 mb-4 text-xs text-slate-500">Start from a ready-made one, then change any part of it below. On a phone the menu is always a drawer.</p>
+        <div role="radiogroup" aria-label="Ready-made menus" className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-6">
+          {NAV_PRESETS.map((p) => (
+            <MenuTile key={p.id} preset={p} on={preset?.id === p.id} onPick={() => update(p.set)} />
+          ))}
+        </div>
+        <div className="mt-6 grid gap-x-10 gap-y-6 md:grid-cols-2 [&>*]:min-w-0">
+          <Segmented label="Position" value={a.nav} options={NAV_PLACES} onChange={(nav) => update({ nav })} />
+          <Segmented label="Width" value={a.navSize} options={topBar ? TOP_SIZES : NAV_SIZES} onChange={(navSize) => update({ navSize })} />
+          <Segmented label="Style" value={a.navStyle} options={NAV_STYLES} onChange={(navStyle) => update({ navStyle })} />
+          <Segmented label={topBar ? "Lines between groups" : "Group names"} value={a.navGroups} options={NAV_GROUPS} onChange={(navGroups) => update({ navGroups })} />
+          {!topBar && <Segmented label="Pointing at the icons" value={a.navOpen} options={NAV_OPENS} onChange={(navOpen) => update({ navOpen })} />}
+          <Segmented label="Menu animation" value={a.navMotion} options={topBar ? TOP_MOTIONS : NAV_MOTIONS} onChange={(navMotion) => update({ navMotion })} />
+          {!topBar && <Segmented label="In the Notebook" value={a.navNotes} options={NAV_NOTES} onChange={(navNotes) => update({ navNotes })} />}
         </div>
       </Card>
 

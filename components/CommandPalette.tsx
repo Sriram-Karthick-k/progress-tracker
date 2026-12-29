@@ -38,7 +38,7 @@ function buildIndex(): Hit[] {
     { title: "Video lessons (animated, with voice)", href: "/lessons" },
     { title: "Resources", href: "/resources" },
     { title: "Topics (every subject, with resources)", href: "/topics" },
-    { title: "Appearance (theme, accent, sizes, motion)", href: "/appearance" },
+    { title: "Appearance (theme, menu, accent, sizes, motion)", href: "/appearance" },
   ].forEach((p) => hits.push({ group: "Pages", title: p.title, sub: "go to page", href: p.href }));
 
   ROADMAPS.forEach((r) =>

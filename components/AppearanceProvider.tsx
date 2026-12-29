@@ -31,12 +31,14 @@ function save(a: Appearance) {
 export function AppearanceProvider({ children }: { children: React.ReactNode }) {
   const [appearance, setAppearance] = useState<Appearance>(DEFAULT_APPEARANCE);
   const [reduces, setReduces] = useState(false);
+  const [loaded, setLoaded] = useState(false);
 
   // hydrate from storage (the no-flash script already put the attributes on <html>)
   useEffect(() => {
     const a = parseAppearance(localStorage.getItem(APPEARANCE_KEY));
     setAppearance(a);
     setReduces(deviceReducesMotion());
+    setLoaded(true);
   }, []);
 
   // the device's "reduce motion" switch can change while the app is open
@@ -47,9 +49,11 @@ export function AppearanceProvider({ children }: { children: React.ReactNode }) 
     return () => mq.removeEventListener("change", on);
   }, []);
 
+  // not before the saved settings are read: the defaults would undo what the no-flash script put on the page, for a moment
   useEffect(() => {
+    if (!loaded) return;
     applyAppearance(appearance, document.documentElement as unknown as { dataset: Record<string, string | undefined> }, reduces);
-  }, [appearance, reduces]);
+  }, [appearance, reduces, loaded]);
 
   const update = useCallback((patch: Partial<Appearance>) => {
     setAppearance((prev) => {

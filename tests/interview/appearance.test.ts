@@ -8,15 +8,18 @@ import {
   APPEARANCE_NO_FLASH_SCRIPT,
   ATTRIBUTE,
   DEFAULT_APPEARANCE,
+  NAV_PRESETS,
   READINGS,
   ROUNDNESS,
   SIZES,
   applyAppearance,
   effectiveMotion,
+  navPresetOf,
   parseAppearance,
   type Appearance,
 } from "../../lib/appearance";
 import { APPEARANCE_CSS, channels, ramp } from "../../lib/appearanceCss";
+import { NAV_CSS } from "../../lib/navCss";
 
 const palette = colors as unknown as Record<string, Record<string, string>>;
 
@@ -54,6 +57,8 @@ test("the no-flash script puts the same attributes on the page as applyAppearanc
     [{ accent: "teal", size: "compact", roundness: "soft", typeface: "system", motion: "off" }, false],
     [{ motion: "full" }, true],
     [{ reading: "large", accent: "pink" }, false],
+    [{ nav: "top", navSize: "wide", navStyle: "floating", navGroups: "hidden" }, false],
+    [{ nav: "right", navSize: "icons", navOpen: "names", navMotion: "instant", navNotes: "icons" }, true],
     ["{broken", true],
   ];
   for (const [saved, reduce] of cases) {
@@ -118,4 +123,39 @@ test("sizes, reading sizes, corners and the system typeface each have a rule", (
   assert.equal(SIZES.find((s) => s.id === "default")?.pct, 100, "default is Tailwind's own size");
   assert.equal(ROUNDNESS.find((r) => r.id === "default")?.k, 1, "default is Tailwind's own corners");
   assert.equal(READINGS.find((r) => r.id === "default")?.px, 16, "default is the notes' original size");
+});
+
+test("someone who never touched the menu keeps the sidebar they had, and an old save without menu settings still loads", () => {
+  assert.equal(navPresetOf(DEFAULT_APPEARANCE)?.id, "sidebar");
+  assert.equal(DEFAULT_APPEARANCE.navNotes, "same", "the menu does not change when the Notebook opens");
+  assert.deepEqual(parseAppearance('{"size":"large","nav":"bottom","navSize":7}'), { ...DEFAULT_APPEARANCE, size: "large" });
+});
+
+test("every ready-made menu is made of allowed choices and is recognised after it is picked, whatever was set before", () => {
+  const before: Appearance[] = [DEFAULT_APPEARANCE, ...NAV_PRESETS.map((p) => ({ ...DEFAULT_APPEARANCE, ...p.set }))];
+  for (const p of NAV_PRESETS) {
+    for (const [k, v] of Object.entries(p.set)) assert.ok(ALLOWED[k as keyof Appearance].includes(v), `${p.id} ${k}`);
+    for (const b of before) assert.equal(navPresetOf({ ...b, ...p.set })?.id, p.id, p.id);
+  }
+  assert.equal(navPresetOf({ ...DEFAULT_APPEARANCE, nav: "right" }), undefined, "changed by hand");
+});
+
+test("every menu setting has a rule, only for wide screens, with balanced braces", () => {
+  assert.ok(APPEARANCE_CSS.includes(NAV_CSS));
+  const keys = (Object.keys(ATTRIBUTE) as (keyof Appearance)[]).filter((k) => k.startsWith("nav"));
+  assert.equal(keys.length, 7);
+  for (const k of keys) {
+    const ruled = ALLOWED[k].some((v) => NAV_CSS.includes(`[data-${ATTRIBUTE[k]}="${v}"]`));
+    assert.ok(ruled, k);
+  }
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < NAV_CSS.length; i++) {
+    if (NAV_CSS[i] === "{") depth++;
+    if (NAV_CSS[i] === "}" && --depth === 0) {
+      assert.match(NAV_CSS.slice(start, i).trim(), /^@media \(min-width:1024px\)/, "a phone always has the drawer");
+      start = i + 1;
+    }
+  }
+  assert.equal(depth, 0);
 });

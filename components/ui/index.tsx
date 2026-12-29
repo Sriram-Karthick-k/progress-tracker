@@ -77,7 +77,7 @@ export { Segmented, type SegmentOption } from "./segmented";
 export { Skeleton } from "./skeleton";
 export { Stat } from "./stat";
 export { SectionHeading, Overline } from "./section";
-export { Tip, TooltipProvider } from "./tooltip";
+export { Tip, TooltipProvider, type TipSide } from "./tooltip";
 export { ConfirmProvider, useConfirm, type ConfirmOptions } from "./dialog";
 export { Toaster, toast } from "./toast";
 export { cx } from "./cx";

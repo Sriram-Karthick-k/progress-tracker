@@ -83,7 +83,7 @@ export function DesignSession({ session, statements, work, reviews, prev, next }
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-[15rem_minmax(0,1fr)]">
         {/* ---- tasks, timer, score ---- */}
-        <aside className="space-y-4 xl:sticky xl:top-6 xl:self-start">
+        <aside className="space-y-4 xl:sticky xl:top-[calc(1.5rem+var(--nav-top,0px))] xl:self-start">
           <Card className="p-2">
             {session.items.map((t) => {
               const st = effectiveStatus(t, undefined);
