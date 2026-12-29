@@ -2137,6 +2137,22 @@
       "notes": "",
       "attempts": 0,
       "touched": 1798475241000
+    },
+    "p-lc118": {
+      "status": "DONE",
+      "confidence": 0,
+      "revisit": false,
+      "notes": "",
+      "attempts": 0,
+      "touched": 1798556097000
+    },
+    "p-lc1588": {
+      "status": "DONE",
+      "confidence": 0,
+      "revisit": false,
+      "notes": "",
+      "attempts": 0,
+      "touched": 1798558942000
     }
   },
   "activity": {
@@ -2201,9 +2217,10 @@
     "2026-12-18": 7,
     "2026-12-19": 1,
     "2026-12-20": 1,
-    "2026-12-28": 1
+    "2026-12-28": 1,
+    "2026-12-29": 2
   },
-  "lastRoute": "/lessons?folder=HLD",
+  "lastRoute": "/problems",
   "scroll": {
     "/problems?pattern=Two+Pointers": 0,
     "/problems?pattern=Sliding%20Window": 0,
@@ -2212,8 +2229,8 @@
     "/cheatsheets": 0,
     "/problems?pattern=Fast+%26+Slow+Pointers": 771,
     "/problems?pattern=Prefix+Sum": 1134,
-    "/problems": 0,
-    "/": 0,
+    "/problems": 1300,
+    "/": 791,
     "/problems?pattern=Hashing+%2F+Hash+Map": 1757.77783203125,
     "/roadmap/dsa": 0,
     "/problems?pattern=Stack": 1325.5555419921875,
@@ -2287,9 +2304,43 @@
     "/lessons/postgresql-architecture-explained": 0,
     "/lessons/mysql-innodb-architecture": 0,
     "/practice/16": 0,
-    "/problems?q=sum+of+le": 0
+    "/problems?q=sum+of+le": 0,
+    "/practice/17": 0
   },
   "events": [
+    {
+      "id": "ev-1798558958811-v2l581",
+      "ts": 1798558942000,
+      "itemId": "p-lc1588",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1798558958811-hhjkax",
+      "ts": 1798558942000,
+      "itemId": "p-lc1588",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1798556114754-qx2ro8",
+      "ts": 1798556097000,
+      "itemId": "p-lc118",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
     {
       "id": "ev-1798475244575-dh86uq",
       "ts": 1798475241000,
@@ -6656,44 +6707,11 @@
           "to": "LEARNING"
         }
       }
-    },
-    {
-      "id": "ev-1787016053019-qbbhtd",
-      "ts": 1787016053019,
-      "itemId": "p-lc450",
-      "changes": {
-        "status": {
-          "from": "TODO",
-          "to": "ATTEMPTED"
-        }
-      }
-    },
-    {
-      "id": "ev-1787016052495-ty5yzq",
-      "ts": 1787016052495,
-      "itemId": "p-lc450",
-      "changes": {
-        "confidence": {
-          "from": 0,
-          "to": 4
-        }
-      }
-    },
-    {
-      "id": "ev-1787014376400-u6pukz",
-      "ts": 1787014376400,
-      "itemId": "p-lc173",
-      "changes": {
-        "revisit": {
-          "from": false,
-          "to": true
-        }
-      }
     }
   ],
   "leetcode": {
     "username": "user6175a",
-    "lastSync": 1798478974637,
-    "lastAdded": 0
+    "lastSync": 1798558958811,
+    "lastAdded": 1
   }
 }
