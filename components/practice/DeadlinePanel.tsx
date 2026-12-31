@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { CalendarClock } from "lucide-react";
 import { Card } from "@/components/ui";
-import { dueAt, formatTimeBox } from "@/lib/practiceParse";
+import { dueAt, formatTimeBox } from "@/lib/practice/practiceParse";
 
 const DAY = 86_400_000;
 

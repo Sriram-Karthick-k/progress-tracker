@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Root } from "react-dom/client";
 import type { Excalidraw as ExcalidrawType } from "@excalidraw/excalidraw";
-import { useTheme } from "@/components/ThemeProvider";
+import { useTheme } from "@/components/appearance/ThemeProvider";
 import { DiagramLightbox } from "@/components/notebook/DiagramLightbox";
 import { isFollowing } from "@/components/notebook/liveClient";
 import { patchBody, signBlocks } from "@/components/notebook/patchBody";
@@ -11,7 +11,7 @@ import { buildBoard, parseBoard } from "@/components/notebook/sketchBoard";
 import type { IconifyJSON } from "@iconify/types";
 import "katex/dist/katex.min.css";
 import "@excalidraw/excalidraw/index.css";
-import { excalidrawCanvasActions } from "@/components/excalidrawOptions";
+import { excalidrawCanvasActions } from "@/components/ui/excalidrawOptions";
 
 function decodeScene(b64: string): string {
   const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));

@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { store } from "@/lib/interview";
-import { claudeAsk } from "@/lib/claudeAsk";
-import { renderPrompt } from "@/lib/promptFile";
-import { generatePlan, parseJobInput } from "@/lib/interviewPlan";
-import { fail, guardWrite } from "@/lib/interviewRoute";
+import { store } from "@/lib/interview/interview";
+import { claudeAsk } from "@/lib/claude/claudeAsk";
+import { renderPrompt } from "@/lib/claude/promptFile";
+import { generatePlan, parseJobInput } from "@/lib/interview/interviewPlan";
+import { fail, guardWrite } from "@/lib/interview/interviewRoute";
 
 // POST /api/interview/plan -> Claude reads a pasted job description (and the company, when given) and proposes the rounds.
 //   Body { description, company? }. 200 { plan: { summary, level, skills, rounds: [{ type, timeBoxMin, ceiling?, why }] } }.

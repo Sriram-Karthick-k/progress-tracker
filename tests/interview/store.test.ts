@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { HIDDEN_TITLE, createStore, summarize, type Store } from "../../lib/interview";
-import { DEFAULT_SETTINGS, EMPTY_PROFILE, SNAPSHOTS_MAX, SNAPSHOT_CHARS_MAX, type Loop } from "../../lib/interviewTypes";
+import { HIDDEN_TITLE, createStore, summarize, type Store } from "../../lib/interview/interview";
+import { DEFAULT_SETTINGS, EMPTY_PROFILE, SNAPSHOTS_MAX, SNAPSHOT_CHARS_MAX, type Loop } from "../../lib/interview/interviewTypes";
 import { makeLoop, makeRound } from "./fixtures";
 
 let dir = "";

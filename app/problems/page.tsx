@@ -4,11 +4,11 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { GitBranch, Boxes } from "lucide-react";
 import { PageHeader, PAGE, ButtonLink } from "@/components/ui";
-import { ProblemsClient } from "@/components/ProblemsClient";
-import { LeetCodeStatus } from "@/components/LeetCodeSync";
-import { PROBLEMS } from "@/lib/seed-data";
-import { useProgress } from "@/components/ProgressProvider";
-import { usePracticeProblems } from "@/components/usePracticeProblems";
+import { ProblemsClient } from "@/components/problems/ProblemsClient";
+import { LeetCodeStatus } from "@/components/problems/LeetCodeSync";
+import { PROBLEMS } from "@/lib/problems/seed-data";
+import { useProgress } from "@/components/progress/ProgressProvider";
+import { usePracticeProblems } from "@/components/problems/usePracticeProblems";
 
 export default function ProblemsPage() {
   const { get } = useProgress();

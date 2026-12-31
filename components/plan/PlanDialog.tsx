@@ -4,9 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check, Loader2, Minus, Plus, Sparkles, Square, X } from "lucide-react";
-import type { PlanJobView } from "@/lib/planJob";
-import { WEEKDAYS, addDays, mondayOf, weekLabel } from "@/lib/planParse";
-import type { PlanSettings } from "@/lib/plan";
+import type { PlanJobView } from "@/lib/plan/planJob";
+import { WEEKDAYS, addDays, mondayOf, weekLabel } from "@/lib/plan/planParse";
+import type { PlanSettings } from "@/lib/plan/plan";
 import { Button, IconButton } from "@/components/ui";
 
 const MAX_FOCUS = 300;

@@ -1,7 +1,7 @@
 "use client";
 
 import { Toaster as Sonner, toast } from "sonner";
-import { useTheme } from "@/components/ThemeProvider";
+import { useTheme } from "@/components/appearance/ThemeProvider";
 
 export { toast };
 

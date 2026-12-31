@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { deleteFolder } from "@/lib/lessonDelete";
-import { createFolder } from "@/lib/lessons";
-import { LOCAL_ONLY_MESSAGE, isLocalRequest } from "@/lib/localOnly";
+import { deleteFolder } from "@/lib/lesson/lessonDelete";
+import { createFolder } from "@/lib/lesson/lessons";
+import { LOCAL_ONLY_MESSAGE, isLocalRequest } from "@/lib/server/localOnly";
 
 // POST   { parent, name }  makes the folder `name` inside `parent` ("" is the top of the lessons). One level at a time.
 // DELETE  { path }          deletes the folder, the videos in it with their saved voice-overs, and the folders inside it.

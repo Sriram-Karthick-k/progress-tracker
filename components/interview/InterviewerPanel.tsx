@@ -1,8 +1,8 @@
 "use client";
 
 import { ScrollText } from "lucide-react";
-import { replyInProgress, ringFraction, type LiveState } from "@/lib/interviewLive";
-import { INTERVIEWER_NAMES, type Persona, type TurnMode } from "@/lib/interviewTypes";
+import { replyInProgress, ringFraction, type LiveState } from "@/lib/interview/interviewLive";
+import { INTERVIEWER_NAMES, type Persona, type TurnMode } from "@/lib/interview/interviewTypes";
 import type { MicStatus } from "./hooks/useMicStream";
 import { useSaid } from "./hooks/useSaid";
 import { Captions } from "./Captions";

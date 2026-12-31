@@ -3,11 +3,11 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { History, Search, CheckCircle2, Star, Flag, RefreshCw } from "lucide-react";
-import { EmptyState } from "@/components/EmptyState";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { Card, PageHeader, PAGE, Select, LoadMore, useInfinite } from "@/components/ui";
-import { useProgress } from "@/components/ProgressProvider";
-import { getFeed, groupByDay, FeedEntry } from "@/lib/activityFeed";
-import type { ActivityEvent } from "@/lib/progress";
+import { useProgress } from "@/components/progress/ProgressProvider";
+import { getFeed, groupByDay, FeedEntry } from "@/lib/progress/activityFeed";
+import type { ActivityEvent } from "@/lib/progress/progress";
 
 const PAGE_SIZE = 40; // days are drawn this many events at a time
 

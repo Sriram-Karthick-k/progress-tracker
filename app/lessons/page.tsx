@@ -1,12 +1,12 @@
 import { notFound } from "next/navigation";
 import { PageHeader, PAGE } from "@/components/ui";
-import { EmptyState } from "@/components/EmptyState";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { GenerateLesson } from "@/components/lesson/GenerateLesson";
 import { FolderTile, LessonCard } from "@/components/lesson/LessonCard";
 import { LessonBack } from "@/components/lesson/LessonCrumbs";
 import { NewFolder } from "@/components/lesson/NewFolder";
-import { folderView, matchFolder, readTree } from "@/lib/lessons";
-import { folderLabel, parentOf } from "@/lib/lessonPath";
+import { folderView, matchFolder, readTree } from "@/lib/lesson/lessons";
+import { folderLabel, parentOf } from "@/lib/lesson/lessonPath";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Video lessons" };

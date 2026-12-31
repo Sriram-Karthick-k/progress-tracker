@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { findClaude, jobView, startJob, stopJob, type JobTrack } from "@/lib/claudeJob";
-import { LOCAL_ONLY_MESSAGE, isLocalRequest } from "@/lib/localOnly";
-import { loadPrompt } from "@/lib/promptFile";
-import type { Ceiling } from "@/lib/practiceParse";
+import { findClaude, jobView, startJob, stopJob, type JobTrack } from "@/lib/claude/claudeJob";
+import { LOCAL_ONLY_MESSAGE, isLocalRequest } from "@/lib/server/localOnly";
+import { loadPrompt } from "@/lib/claude/promptFile";
+import type { Ceiling } from "@/lib/practice/practiceParse";
 
-// Creating a practice session by running the user's `claude` CLI (lib/claudeJob.ts).
+// Creating a practice session by running the user's `claude` CLI (lib/claude/claudeJob.ts).
 //
 // GET     -> { available, job, chatPrompt }  is the CLI there, the current or last job, and the prompt in content/prompts/practice/chat.md (the words to paste into Claude Code; the page fills it in)
 // POST    -> { track: "dsa" | "mysql" | "lld" | "hld", count, timeBoxMinutes?, difficulty?: "easy" | "medium" | "hard" }  starts a job (one at a time)

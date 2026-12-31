@@ -1,6 +1,6 @@
 # Data Model: Voice Interview Module
 
-Everything is plain files (JSON and WAV), written atomically (temp file, then rename). No database. Pure types live in `lib/interviewTypes.ts` (no Node imports, so client components can use them); file IO lives in `lib/interview.ts`.
+Everything is plain files (JSON and WAV), written atomically (temp file, then rename). No database. Pure types live in `lib/interview/interviewTypes.ts` (no Node imports, so client components can use them); file IO lives in `lib/interview/interview.ts`.
 
 ## On disk
 
@@ -40,7 +40,7 @@ voice-service/                     (code is committed; the next two are git-igno
 | `currentRound` | integer | index into `rounds` |
 | `report` | LoopReport or null | set after analysis |
 
-### JobContext (inside a Loop, `lib/interviewTypes.ts`)
+### JobContext (inside a Loop, `lib/interview/interviewTypes.ts`)
 
 | Field | Type | Rules |
 |---|---|---|
@@ -60,7 +60,7 @@ voice-service/                     (code is committed; the next two are git-igno
 | `turnMode` | `auto`, `ptt` | `auto` | `ptt` = push to talk (Space) |
 | `endSilenceMs` | integer | 1600 | 800 to 4000 |
 | `revealEmotion` | `after`, `live` | `after` | |
-| `ceiling` | `easy`, `medium`, `hard` | `hard` | same type as `Ceiling` in `lib/practiceParse.ts` |
+| `ceiling` | `easy`, `medium`, `hard` | `hard` | same type as `Ceiling` in `lib/practice/practiceParse.ts` |
 | `audioRetention` | `never`, `7d`, `30d`, `forever` | `30d` | `never` = delete audio when analysis finishes |
 | `saveToNotebook` | boolean | true | writes the interview's folder `interview-<NNN>/` |
 | `captionsShown`, `transcriptDrawer` | boolean | true, false | live room view options |

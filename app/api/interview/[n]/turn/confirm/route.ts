@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { store } from "@/lib/interview";
-import { parseConfirm, recordInterviewerTurn } from "@/lib/interviewApi";
-import { fail, guardWrite, loopNumber } from "@/lib/interviewRoute";
+import { store } from "@/lib/interview/interview";
+import { parseConfirm, recordInterviewerTurn } from "@/lib/interview/interviewApi";
+import { fail, guardWrite, loopNumber } from "@/lib/interview/interviewRoute";
 
 // POST /api/interview/{n}/turn/confirm
 //   Body: { round, turn, spoken, t0, t1, bargeIn }

@@ -7,10 +7,10 @@
 
 import { useState } from "react";
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, CartesianGrid } from "recharts";
-import { CountUp } from "@/components/CountUp";
-import { SegmentPill, Segments } from "@/components/Segments";
-import { useMotionLevel } from "@/components/useMotionLevel";
-import { TREND_KEYS, trendChange, trendSeries, type ProgressStats, type TrendKey, type TrendPoint } from "@/lib/interviewTrends";
+import { CountUp } from "@/components/ui/CountUp";
+import { SegmentPill, Segments } from "@/components/ui/Segments";
+import { useMotionLevel } from "@/components/appearance/useMotionLevel";
+import { TREND_KEYS, trendChange, trendSeries, type ProgressStats, type TrendKey, type TrendPoint } from "@/lib/interview/interviewTrends";
 
 const v = (name: string, alpha?: number) => `rgb(var(--c-${name})${alpha === undefined ? "" : ` / ${alpha}`})`;
 

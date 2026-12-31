@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildLoopReport, deliveryNotes, effectiveLabel, emotionSummary, normalisedWeights, overallScore } from "../../lib/interviewReport";
-import type { LoopSummaryOutput } from "../../lib/interviewValidate";
-import { ACTIONS_COUNT, verdictFor, type AffectSample, type Round, type RoundScore } from "../../lib/interviewTypes";
+import { buildLoopReport, deliveryNotes, effectiveLabel, emotionSummary, normalisedWeights, overallScore } from "../../lib/interview/interviewReport";
+import type { LoopSummaryOutput } from "../../lib/interview/interviewValidate";
+import { ACTIONS_COUNT, verdictFor, type AffectSample, type Round, type RoundScore } from "../../lib/interview/interviewTypes";
 import { NOW, makeRound, turn } from "./fixtures";
 
 const score = (overall: number, actions: string[] = ["a1", "a2", "a3"]): RoundScore => ({ dimensions: [], overall, verdict: verdictFor(overall), strengths: ["s"], improvements: ["i"], actions });

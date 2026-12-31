@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { LOCAL_ONLY_MESSAGE, isLocalRequest } from "@/lib/localOnly";
-import { needsStart, restartVoice, startSetup, startVoice, stopVoice, voiceStatus, type VoiceStatus } from "@/lib/voiceEngine";
+import { LOCAL_ONLY_MESSAGE, isLocalRequest } from "@/lib/server/localOnly";
+import { needsStart, restartVoice, startSetup, startVoice, stopVoice, voiceStatus, type VoiceStatus } from "@/lib/voice/voiceEngine";
 
-// The voice engine of the Interview module (lib/voiceEngine.ts: a Python service on 127.0.0.1).
+// The voice engine of the Interview module (lib/voice/voiceEngine.ts: a Python service on 127.0.0.1).
 //
 // GET  /api/interview/voice  -> { state, detail, stt, tts, benchmark, url, token }
 //        starts a stopped engine the first time it is asked, so opening the Interview page is enough.

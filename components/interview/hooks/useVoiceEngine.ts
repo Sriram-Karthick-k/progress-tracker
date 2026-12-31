@@ -7,8 +7,8 @@
 // When the service restarts the token changes, so a reconnect always fetches fresh status first.
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { VoiceStatus } from "@/lib/voiceEngine";
-import type { ClientMessage, ServerMessage, SocketState, SttConfig } from "@/lib/interviewVoice";
+import type { VoiceStatus } from "@/lib/voice/voiceEngine";
+import type { ClientMessage, ServerMessage, SocketState, SttConfig } from "@/lib/interview/interviewVoice";
 
 const STATUS_URL = "/api/interview/voice";
 const RECONNECT_DELAYS = [1000, 2000, 4000, 8000, 8000];

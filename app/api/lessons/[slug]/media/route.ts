@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { LOCAL_ONLY_MESSAGE, isLocalRequest } from "@/lib/localOnly";
-import { getLesson } from "@/lib/lessons";
-import { mediaStatus, startBuild } from "@/lib/lessonMedia";
+import { LOCAL_ONLY_MESSAGE, isLocalRequest } from "@/lib/server/localOnly";
+import { getLesson } from "@/lib/lesson/lessons";
+import { mediaStatus, startBuild } from "@/lib/lesson/lessonMedia";
 
-// The voice-over of a lesson (lib/lessonMedia.ts).
+// The voice-over of a lesson (lib/lesson/lessonMedia.ts).
 //
 // GET  /api/lessons/<id>/media -> { state: "missing" | "building" | "ready" | "error", done, total, error?, steps }
 //        `steps` has, for every step made so far, { file, durationSec, words } (the clip is /api/lessons/<id>/audio/<file>).

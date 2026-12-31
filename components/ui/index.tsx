@@ -68,7 +68,7 @@ export function PageHeader({
   );
 }
 
-// ---- the component set (see PREMIUM-PLAN.md) ----
+// ---- the component set ----
 export { Button, ButtonLink, IconButton, buttonClass, type ButtonSize, type ButtonVariant } from "./button";
 export { Badge, type BadgeTone } from "./badge";
 export { Field, Input, Textarea, fieldClass } from "./field";

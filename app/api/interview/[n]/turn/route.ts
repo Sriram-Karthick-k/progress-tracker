@@ -1,10 +1,10 @@
-import { workspaceView } from "@/lib/interviewScene";
+import { workspaceView } from "@/lib/interview/interviewScene";
 import { NextRequest } from "next/server";
-import { store } from "@/lib/interview";
-import { parseTurnRequest, recordMyTurn, undoMyTurn } from "@/lib/interviewApi";
-import { BrainError, brainFor, createBrain } from "@/lib/interviewBrain";
-import { turnMessage, type PromptTurn } from "@/lib/interviewPrompts";
-import { fail, guardWrite, loopNumber } from "@/lib/interviewRoute";
+import { store } from "@/lib/interview/interview";
+import { parseTurnRequest, recordMyTurn, undoMyTurn } from "@/lib/interview/interviewApi";
+import { BrainError, brainFor, createBrain } from "@/lib/interview/interviewBrain";
+import { turnMessage, type PromptTurn } from "@/lib/interview/interviewPrompts";
+import { fail, guardWrite, loopNumber } from "@/lib/interview/interviewRoute";
 
 // POST /api/interview/{n}/turn -> Server-Sent Events (specs/001-interview-module/contracts/interview-api.md)
 //   Body: { round, me: { text, source, t0, t1, words?, audio?, bargeIn } | null, event: null | "start" | "hint" | "repeat"

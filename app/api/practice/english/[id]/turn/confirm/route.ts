@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { parseEnglishConfirm, recordPartner } from "@/lib/english";
-import { englishStore } from "@/lib/englishStore";
-import { fail, guardWrite, loopNumber } from "@/lib/interviewRoute";
+import { parseEnglishConfirm, recordPartner } from "@/lib/english/english";
+import { englishStore } from "@/lib/english/englishStore";
+import { fail, guardWrite, loopNumber } from "@/lib/interview/interviewRoute";
 
 // POST /api/practice/english/{id}/turn/confirm
 //   Body: { round: 0, turn, spoken, t0, t1, bargeIn, words?: [{ word, meaning, example }] }

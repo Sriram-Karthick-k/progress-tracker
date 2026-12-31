@@ -5,8 +5,8 @@
 
 import { useState } from "react";
 import { ChevronDown, ChevronRight, Wand2 } from "lucide-react";
-import { SKETCH_STARTER, diagramOf } from "@/lib/interviewSketch";
-import { CodeEditor } from "@/components/CodeEditor";
+import { SKETCH_STARTER, diagramOf } from "@/lib/interview/interviewSketch";
+import { CodeEditor } from "@/components/ui/CodeEditor";
 import { useDiagram } from "./useDiagram";
 import { Button } from "@/components/ui";
 

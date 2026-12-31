@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Clock, ListChecks, Trophy } from "lucide-react";
-import { formatTimeBox, type Session } from "@/lib/practiceParse";
+import { formatTimeBox, type Session } from "@/lib/practice/practiceParse";
 import { SessionActions } from "./SessionActions";
 import { BackLink } from "@/components/ui";
 

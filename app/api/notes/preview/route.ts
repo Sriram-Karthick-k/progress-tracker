@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { renderMarkdown } from "@/lib/notes";
+import { renderMarkdown } from "@/lib/notes/notes";
 
 // Renders arbitrary (unsaved) markdown through the real pipeline, for the
 // editor's live preview — it used to run its own bare marked.parse() with
-// none of lib/notes.ts's custom renderers, so mermaid/excalidraw/katex/shiki
+// none of lib/notes/notes.ts's custom renderers, so mermaid/excalidraw/katex/shiki
 // never showed up while editing.
 export const dynamic = "force-dynamic";
 

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Undo2 } from "lucide-react";
-import { AFFECT_LABELS, type AffectLabel, type EmotionMoment, type PublicRound } from "@/lib/interviewTypes";
+import { AFFECT_LABELS, type AffectLabel, type EmotionMoment, type PublicRound } from "@/lib/interview/interviewTypes";
 import { EMOTION_STYLE, clock, percent } from "./style";
 import { Button } from "@/components/ui";
 

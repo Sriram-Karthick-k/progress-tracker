@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { findClaude } from "@/lib/claudeRun";
-import { cleanSettings, readSettings } from "@/lib/plan";
-import { planJobView, resolveWeek, startPlanJob, stopPlanJob } from "@/lib/planJob";
-import { LOCAL_ONLY_MESSAGE, isLocalRequest } from "@/lib/localOnly";
+import { findClaude } from "@/lib/claude/claudeRun";
+import { cleanSettings, readSettings } from "@/lib/plan/plan";
+import { planJobView, resolveWeek, startPlanJob, stopPlanJob } from "@/lib/plan/planJob";
+import { LOCAL_ONLY_MESSAGE, isLocalRequest } from "@/lib/server/localOnly";
 
-// Planning a week by running the user's `claude` CLI (lib/planJob.ts).
+// Planning a week by running the user's `claude` CLI (lib/plan/planJob.ts).
 //
 // GET     -> { available, job, settings }  is the CLI there, the current or last job, and the last goal form
 // POST    -> { week: "this" | "next" | <monday>, hoursPerDay, weekdaysOff: [0..6], focus }  starts a job (one at a time)

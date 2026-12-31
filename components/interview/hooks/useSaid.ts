@@ -1,11 +1,11 @@
 "use client";
 
 // What the interviewer has said so far, kept moving with the voice. While a sentence plays, the words it has reached are
-// asked for about twelve times a second, and the panel only draws again when a new word is there (lib/interviewLive.ts,
+// asked for about twelve times a second, and the panel only draws again when a new word is there (lib/interview/interviewLive.ts,
 // interviewerText). Nothing is scheduled while nobody is talking.
 
 import { useEffect, useReducer, useRef } from "react";
-import { interviewerText, type LiveState } from "@/lib/interviewLive";
+import { interviewerText, type LiveState } from "@/lib/interview/interviewLive";
 
 const LOOK_EVERY_MS = 80;
 

@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { deleteReportNote, noteFolder, renderReportNote, renderRoundNote, reportNote, writeReportNote } from "../../lib/interviewNote";
-import { buildLoopReport } from "../../lib/interviewReport";
-import { verdictFor, type Loop, type Round } from "../../lib/interviewTypes";
+import { deleteReportNote, noteFolder, renderReportNote, renderRoundNote, reportNote, writeReportNote } from "../../lib/interview/interviewNote";
+import { buildLoopReport } from "../../lib/interview/interviewReport";
+import { verdictFor, type Loop, type Round } from "../../lib/interview/interviewTypes";
 import { NOW, makeLoop, makeRound, turn } from "./fixtures";
 
 const SECRET = "ZEBRA-TRANSCRIPT-LINE should never reach the note";

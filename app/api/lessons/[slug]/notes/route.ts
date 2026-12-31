@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { findClaude } from "@/lib/claudeRun";
-import { LOCAL_ONLY_MESSAGE, isLocalRequest } from "@/lib/localOnly";
-import { readNotes } from "@/lib/lessonNotes";
-import { notesJobView, startNotesJob, stopNotesJob } from "@/lib/lessonNotesJob";
+import { findClaude } from "@/lib/claude/claudeRun";
+import { LOCAL_ONLY_MESSAGE, isLocalRequest } from "@/lib/server/localOnly";
+import { readNotes } from "@/lib/lesson/lessonNotes";
+import { notesJobView, startNotesJob, stopNotesJob } from "@/lib/lesson/lessonNotesJob";
 
-// The notes of one video (lib/lessonNotes.ts): the README under the video, with diagrams. Claude writes it.
+// The notes of one video (lib/lesson/lessonNotes.ts): the README under the video, with diagrams. Claude writes it.
 //
 // GET     -> { available, has, job }  is the claude command there, does the video have notes, and the current or last job for it
 // POST    -> starts writing the notes (again, when there are some already). One job at a time.

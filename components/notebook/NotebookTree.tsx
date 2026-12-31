@@ -15,8 +15,8 @@ import {
   MoreVertical,
   Lock,
 } from "lucide-react";
-import type { NoteNode } from "@/lib/notes";
-import { containsLocked, isLocked, LOCKED_MESSAGE } from "@/lib/noteLock";
+import type { NoteNode } from "@/lib/notes/notes";
+import { containsLocked, isLocked, LOCKED_MESSAGE } from "@/lib/notes/noteLock";
 import { noteApi, openNoteEditor, cleanPath } from "@/components/notebook/noteClient";
 import { NOTES_EDITABLE as EDITABLE } from "@/components/notebook/editable";
 import { collapseAll, revealNote, setFolderOpen, useFolderOpen } from "@/components/notebook/treeState";
@@ -38,7 +38,7 @@ type Dialog =
 
 // -------------------------------- nodes --------------------------------
 
-// Shown instead of the "⋮" menu on locked notes and folders (lib/noteLock.ts).
+// Shown instead of the "⋮" menu on locked notes and folders (lib/notes/noteLock.ts).
 function LockBadge() {
   return (
     <span title={LOCKED_MESSAGE} aria-label="Locked" className="absolute right-2 grid h-6 w-6 place-items-center text-slate-600">
@@ -240,7 +240,7 @@ export function NotebookTree({ tree, active, trailing }: { tree: NoteNode[]; act
               <button className={menuItem} onClick={() => openDialog({ kind: "newFolder", parent: menu.node.slug })}>
                 <FolderPlus size={14} /> New nested folder
               </button>
-              {/* a folder that holds a locked note (lib/noteLock.ts) cannot be deleted */}
+              {/* a folder that holds a locked note (lib/notes/noteLock.ts) cannot be deleted */}
               {!containsLocked(menu.node.slug) && (
                 <>
                   <div className="my-1 border-t border-white/10" />

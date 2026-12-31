@@ -1,6 +1,6 @@
 // A version 2 (slides) lesson, made usable. Almost nothing is refused: a script is cut out of a slide, symbols in the spoken words become words,
 // a cue that is not in the narration is dropped, a text that is too long is shortened. Only what cannot be put right is an error, and each is one
-// sentence that starts with the step it is about (`Step 7: …`) so that the model can send back just that slide (see lib/lessonGen.ts). Pure.
+// sentence that starts with the step it is about (`Step 7: …`) so that the model can send back just that slide (see lib/lesson/lessonGen.ts). Pure.
 
 import { ASSET_NAMES } from "./assets";
 import { cleanMarkup, cutAt, slugOf, speakable } from "./clean";

@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { getNotesTree, getNote, type NoteNode } from "@/lib/notes";
+import { getNotesTree, getNote, type NoteNode } from "@/lib/notes/notes";
 import { NotebookShell } from "@/components/notebook/NotebookShell";
 import { NoteArticle } from "@/components/notebook/NoteArticle";
 import { ArticleSkeleton } from "@/components/notebook/ArticleSkeleton";

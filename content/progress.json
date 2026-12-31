@@ -2169,6 +2169,22 @@
       "notes": "",
       "attempts": 0,
       "touched": 1798560441000
+    },
+    "p-lc1043": {
+      "status": "DONE",
+      "confidence": 0,
+      "revisit": false,
+      "notes": "",
+      "attempts": 0,
+      "touched": 1798694296000
+    },
+    "p-lc865": {
+      "status": "DONE",
+      "confidence": 0,
+      "revisit": false,
+      "notes": "",
+      "attempts": 0,
+      "touched": 1798703832000
     }
   },
   "activity": {
@@ -2234,9 +2250,10 @@
     "2026-12-19": 1,
     "2026-12-20": 1,
     "2026-12-28": 1,
-    "2026-12-29": 4
+    "2026-12-29": 4,
+    "2026-12-31": 2
   },
-  "lastRoute": "/lessons",
+  "lastRoute": "/practice/17",
   "scroll": {
     "/problems?pattern=Two+Pointers": 0,
     "/problems?pattern=Sliding%20Window": 0,
@@ -2324,6 +2341,28 @@
     "/practice/17": 0
   },
   "events": [
+    {
+      "id": "ev-1798703826806-ibab1i",
+      "ts": 1798703832000,
+      "itemId": "p-lc865",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1798701911078-6h1hpa",
+      "ts": 1798694296000,
+      "itemId": "p-lc1043",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
     {
       "id": "ev-1798561350446-aw7b1q",
       "ts": 1798561218000,
@@ -6701,33 +6740,11 @@
           "to": true
         }
       }
-    },
-    {
-      "id": "ev-1787016057541-agda9f",
-      "ts": 1787016057541,
-      "itemId": "p-lc230",
-      "changes": {
-        "status": {
-          "from": "LEARNING",
-          "to": "DONE"
-        }
-      }
-    },
-    {
-      "id": "ev-1787016057344-kchjtg",
-      "ts": 1787016057344,
-      "itemId": "p-lc230",
-      "changes": {
-        "status": {
-          "from": "ATTEMPTED",
-          "to": "LEARNING"
-        }
-      }
     }
   ],
   "leetcode": {
     "username": "user6175a",
-    "lastSync": 1798563870267,
+    "lastSync": 1798722844269,
     "lastAdded": 0
   }
 }

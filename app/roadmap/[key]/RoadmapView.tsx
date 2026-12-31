@@ -3,16 +3,16 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { ArrowUpRight } from "lucide-react";
-import { roadmapByKey, roadmapProgressIds } from "@/lib/roadmap";
-import { weightedPct } from "@/lib/status";
-import { useProgress } from "@/components/ProgressProvider";
+import { roadmapByKey, roadmapProgressIds } from "@/lib/learn/roadmap";
+import { weightedPct } from "@/lib/progress/status";
+import { useProgress } from "@/components/progress/ProgressProvider";
 import { domainIcon } from "@/components/learn/domainIcons";
-import { CountUp } from "@/components/CountUp";
+import { CountUp } from "@/components/ui/CountUp";
 import { PAGE, BackLink } from "@/components/ui";
 
 // React Flow measures the DOM, so render it client-only.
 const RoadmapGraph = dynamic(
-  () => import("@/components/RoadmapGraph").then((m) => m.RoadmapGraph),
+  () => import("@/components/roadmap/RoadmapGraph").then((m) => m.RoadmapGraph),
   {
     ssr: false,
     loading: () => (

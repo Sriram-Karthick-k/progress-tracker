@@ -1,6 +1,6 @@
 # Contract: Voice service (Python sidecar)
 
-A local FastAPI process, `voice-service/main.py`, started and stopped by the app (`lib/voiceEngine.ts`). It does speech-to-text, voice-activity detection, text-to-speech and audio file storage. It knows nothing about interviews except file names.
+A local FastAPI process, `voice-service/main.py`, started and stopped by the app (`lib/voice/voiceEngine.ts`). It does speech-to-text, voice-activity detection, text-to-speech and audio file storage. It knows nothing about interviews except file names.
 
 - **Address**: `127.0.0.1:7375` only (never `0.0.0.0`).
 - **Auth**: every request carries the per-run token, as header `X-Voice-Token` (HTTP) or query `?token=` (WebSocket). The token is random per engine start, written by the app into the sidecar's environment and returned to the page by `GET /api/interview/voice`.

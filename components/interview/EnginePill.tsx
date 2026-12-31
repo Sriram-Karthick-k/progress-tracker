@@ -6,8 +6,8 @@
 
 import { useState } from "react";
 import { AlertTriangle, Check, ChevronDown, ChevronRight, Download, Loader2, Mic, RotateCw } from "lucide-react";
-import type { VoiceStatus } from "@/lib/voiceEngine";
-import { STEP_LABEL } from "@/lib/voiceSetupParse";
+import type { VoiceStatus } from "@/lib/voice/voiceEngine";
+import { STEP_LABEL } from "@/lib/voice/voiceSetupParse";
 import { Button } from "@/components/ui";
 
 const button = "inline-flex h-9 items-center gap-2 rounded-lg px-4 text-sm font-semibold transition";

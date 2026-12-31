@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { markSpans } from "@/lib/interviewLexicon";
-import type { AffectLabel, Turn } from "@/lib/interviewTypes";
+import { markSpans } from "@/lib/interview/interviewLexicon";
+import type { AffectLabel, Turn } from "@/lib/interview/interviewTypes";
 import { EMOTION_STYLE, clock } from "./style";
 
 type Filter = "all" | "me" | "interviewer";

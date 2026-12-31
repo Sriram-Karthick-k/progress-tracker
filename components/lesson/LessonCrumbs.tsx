@@ -1,5 +1,5 @@
 import { BackLink } from "@/components/ui";
-import { folderLabel } from "@/lib/lessonPath";
+import { folderLabel } from "@/lib/lesson/lessonPath";
 
 export const folderHref = (folder: string) => (folder ? `/lessons?folder=${encodeURIComponent(folder)}` : "/lessons");
 

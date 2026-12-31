@@ -6,9 +6,9 @@ import { LessonBack, folderHref } from "@/components/lesson/LessonCrumbs";
 import { LessonNotes } from "@/components/lesson/LessonNotes";
 import { MoreVideos } from "@/components/lesson/MoreVideos";
 import { LessonView } from "@/components/lesson/LessonView";
-import { readNotes } from "@/lib/lessonNotes";
-import { getLesson, randomLessons } from "@/lib/lessons";
-import { renderMarkdown } from "@/lib/notes";
+import { readNotes } from "@/lib/lesson/lessonNotes";
+import { getLesson, randomLessons } from "@/lib/lesson/lessons";
+import { renderMarkdown } from "@/lib/notes/notes";
 import type { Metadata } from "next";
 
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {

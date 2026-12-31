@@ -1,10 +1,10 @@
 import { LoopBuilder } from "@/components/interview/LoopBuilder";
 import type { TopicOption, TopicOptions } from "@/components/interview/RoundRow";
-import { store } from "@/lib/interview";
+import { store } from "@/lib/interview/interview";
 import { RESOURCE_DOMAINS } from "@/lib/learn/resources";
 import { allTopics, topicProgressId } from "@/lib/learn/resource-types";
-import { PATTERN_ORDER, PROBLEMS } from "@/lib/problems";
-import { PRESETS, isOneOf } from "@/lib/interviewTypes";
+import { PATTERN_ORDER, PROBLEMS } from "@/lib/problems/problems";
+import { PRESETS, isOneOf } from "@/lib/interview/interviewTypes";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "New interview" };

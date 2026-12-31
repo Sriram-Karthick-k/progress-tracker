@@ -8,7 +8,7 @@ import {
   type RoundType,
   type Turn,
   type Workspace,
-} from "../../lib/interviewTypes";
+} from "../../lib/interview/interviewTypes";
 
 export const NOW = "2026-12-14T10:00:00.000Z";
 

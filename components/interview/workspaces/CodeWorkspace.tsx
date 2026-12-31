@@ -1,11 +1,11 @@
 "use client";
 
-// The DSA round's editor: the shared code editor (components/CodeEditor.tsx) with a language picker and a collapsed strip
+// The DSA round's editor: the shared code editor (components/ui/CodeEditor.tsx) with a language picker and a collapsed strip
 // with the problem as the interviewer put it. It only reports changes; the room saves them.
 
 import { useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
-import { CodeEditor } from "@/components/CodeEditor";
+import { CodeEditor } from "@/components/ui/CodeEditor";
 import { Select, Button } from "@/components/ui";
 
 export const LANGUAGES = [

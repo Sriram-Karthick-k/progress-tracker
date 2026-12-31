@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { Eye, Pencil, Save, X, Trash2 } from "lucide-react";
 import { noteApi, previewNote, readNote } from "@/components/notebook/noteClient";
 import { useLiveNotes } from "@/components/notebook/liveClient";
-import { CodeEditor } from "@/components/CodeEditor";
+import { CodeEditor } from "@/components/ui/CodeEditor";
 import { Button } from "@/components/ui";
 
 // dynamic + ssr:false: NotebookContent pulls in Excalidraw/Mermaid, and a

@@ -1,14 +1,14 @@
 "use client";
 
-// The Excalidraw canvas itself: the same library and settings as the Notebook's drawings (components/excalidrawOptions.ts),
+// The Excalidraw canvas itself: the same library and settings as the Notebook's drawings (components/ui/excalidrawOptions.ts),
 // in its own file so it is only fetched, in the browser only, when an HLD round opens (WhiteboardWorkspace loads it with
 // next/dynamic and ssr off).
 
 import { useEffect, useMemo, useRef, type ComponentProps } from "react";
 import { Excalidraw } from "@excalidraw/excalidraw";
 import "@excalidraw/excalidraw/index.css";
-import { excalidrawCanvasActions } from "@/components/excalidrawOptions";
-import { useTheme } from "@/components/ThemeProvider";
+import { excalidrawCanvasActions } from "@/components/ui/excalidrawOptions";
+import { useTheme } from "@/components/appearance/ThemeProvider";
 
 type Initial = ComponentProps<typeof Excalidraw>["initialData"];
 type Api = Parameters<NonNullable<ComponentProps<typeof Excalidraw>["excalidrawAPI"]>>[0];

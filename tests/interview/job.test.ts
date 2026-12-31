@@ -1,13 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createRounds } from "../../lib/interviewCreate";
-import { parseBuild } from "../../lib/interviewBuild";
-import { designPrompt } from "../../lib/interviewDesign";
-import { pickFinal } from "../../lib/interviewPick";
-import { jobBlock, loopSummaryPrompt, rubricPrompt, systemPrompt } from "../../lib/interviewPrompts";
-import { loopDelivery } from "../../lib/interviewReport";
-import { DEFAULT_PROGRESS } from "../../lib/progress";
-import { DEFAULT_SETTINGS, EMPTY_PROFILE, type JobContext } from "../../lib/interviewTypes";
+import { createRounds } from "../../lib/interview/interviewCreate";
+import { parseBuild } from "../../lib/interview/interviewBuild";
+import { designPrompt } from "../../lib/interview/interviewDesign";
+import { pickFinal } from "../../lib/interview/interviewPick";
+import { jobBlock, loopSummaryPrompt, rubricPrompt, systemPrompt } from "../../lib/interview/interviewPrompts";
+import { loopDelivery } from "../../lib/interview/interviewReport";
+import { DEFAULT_PROGRESS } from "../../lib/progress/progress";
+import { DEFAULT_SETTINGS, EMPTY_PROFILE, type JobContext } from "../../lib/interview/interviewTypes";
 import { makeRound } from "./fixtures";
 
 // What the job description changes once an interview has been planned from one: the design questions, the final brief and

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { deletePlan, listWeeks, readPlan, readSettings, updateTask } from "@/lib/plan";
-import { isDateString, mondayOf } from "@/lib/planParse";
-import { LOCAL_ONLY_MESSAGE, isLocalRequest } from "@/lib/localOnly";
+import { deletePlan, listWeeks, readPlan, readSettings, updateTask } from "@/lib/plan/plan";
+import { isDateString, mondayOf } from "@/lib/plan/planParse";
+import { LOCAL_ONLY_MESSAGE, isLocalRequest } from "@/lib/server/localOnly";
 
 // The weekly plans (content/plans/<monday>.json).
 //

@@ -1,12 +1,12 @@
 import { NextRequest } from "next/server";
-import { recordMine, undoMine } from "@/lib/english";
-import { turnMessage } from "@/lib/englishPrompts";
-import { partnerBrain } from "@/lib/englishPartner";
-import { englishStore } from "@/lib/englishStore";
-import { parseTurnRequest } from "@/lib/interviewApi";
-import { BrainError } from "@/lib/interviewBrain";
-import type { PromptTurn } from "@/lib/interviewPrompts";
-import { fail, guardWrite, loopNumber } from "@/lib/interviewRoute";
+import { recordMine, undoMine } from "@/lib/english/english";
+import { turnMessage } from "@/lib/english/englishPrompts";
+import { partnerBrain } from "@/lib/english/englishPartner";
+import { englishStore } from "@/lib/english/englishStore";
+import { parseTurnRequest } from "@/lib/interview/interviewApi";
+import { BrainError } from "@/lib/interview/interviewBrain";
+import type { PromptTurn } from "@/lib/interview/interviewPrompts";
+import { fail, guardWrite, loopNumber } from "@/lib/interview/interviewRoute";
 
 // POST /api/practice/english/{id}/turn -> Server-Sent Events, the same stream as an interview turn
 //   Body: { round: 0, me: { text, source, t0, t1, words?, audio?, bargeIn } | null, event: null | "start" | "hint" | "repeat"

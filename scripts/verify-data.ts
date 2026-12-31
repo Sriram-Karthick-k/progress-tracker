@@ -1,5 +1,5 @@
 // Data integrity check for the DSA content. Run: npx tsx scripts/verify-data.ts
-import { PROBLEMS, PATTERN_ORDER, PATTERN_CUE, TOPICS, ROUNDS, topicsForRound } from "../lib/seed-data";
+import { PROBLEMS, PATTERN_ORDER, PATTERN_CUE, TOPICS, ROUNDS, topicsForRound } from "../lib/problems/seed-data";
 
 let failures = 0;
 const fail = (msg: string) => {

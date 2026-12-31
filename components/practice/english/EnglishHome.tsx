@@ -9,12 +9,12 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, BookOpenText, Loader2, MessagesSquare, Play } from "lucide-react";
-import { EmptyState } from "@/components/EmptyState";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { Card, PageHeader, SectionTitle, PAGE, BackLink, Button, LoadMore, useInfinite } from "@/components/ui";
 import { EngineLine } from "@/components/interview/EngineLine";
 import { useMediaQuery } from "@/components/interview/hooks/useMediaQuery";
 import { useVoiceEngine } from "@/components/interview/hooks/useVoiceEngine";
-import { TOPIC_MAX, type EnglishSummary, type KnownWord } from "@/lib/english";
+import { TOPIC_MAX, type EnglishSummary, type KnownWord } from "@/lib/english/english";
 import { LocalDate, WordItem } from "./shared";
 
 const WORDS_SHOWN = 12;

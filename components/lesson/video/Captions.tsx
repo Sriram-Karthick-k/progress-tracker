@@ -5,7 +5,7 @@ import type { StepSpan } from "@/lib/lesson/timeline";
 import { FONT, LAYOUT, WIDTH, clamp01 } from "./palette";
 
 // The captions of a video: the line being spoken, a few words at a time, with the word that is being said lit up.
-// The words' times come from the speech model's own hearing of the clip (lib/lessonMedia.ts), so the light keeps up with the voice.
+// The words' times come from the speech model's own hearing of the clip (lib/lesson/lessonMedia.ts), so the light keeps up with the voice.
 
 const LEAD_IN = 4; // a page appears a few frames before its first word
 const ACTIVE = { damping: 11, stiffness: 260, mass: 0.5 };

@@ -1,5 +1,5 @@
 // Checks Mermaid diagrams the way the page will read them. stdin: a JSON array of diagram sources. stdout: a JSON array with, for each
-// one, null when it parses and the parser's message when it does not. Used by lib/lessonNotesGen.ts.
+// one, null when it parses and the parser's message when it does not. Used by lib/lesson/lessonNotesGen.ts.
 //
 // It is a program of its own because Mermaid's parser only starts when a browser's `window` and `document` exist, and the stand-in for
 // them below must never exist inside the app's server (other code asks `typeof window` to know where it runs).

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { store } from "@/lib/interview";
-import { noteFolder, reportNote, writeReportNote } from "@/lib/interviewNote";
-import { fail, guardWrite, loopNumber } from "@/lib/interviewRoute";
+import { store } from "@/lib/interview/interview";
+import { noteFolder, reportNote, writeReportNote } from "@/lib/interview/interviewNote";
+import { fail, guardWrite, loopNumber } from "@/lib/interview/interviewRoute";
 
 // POST /api/interview/{n}/note -> writes this interview's Notebook folder (content/notes/interviews/interview-<NNN>/: the
 //                                 report and a file per round with the question and what was made) even when the setting

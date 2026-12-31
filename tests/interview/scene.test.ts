@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { sceneSummary, workspaceView, type SceneElement } from "../../lib/interviewScene";
+import { sceneSummary, workspaceView, type SceneElement } from "../../lib/interview/interviewScene";
 
 let seq = 0;
 const id = () => `e${++seq}`;

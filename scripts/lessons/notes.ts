@@ -1,13 +1,13 @@
 // Writes the notes (the README under the video) of lessons that have none, with your own claude. Run: npm run lessons:notes
 //   npm run lessons:notes                 every lesson without notes
 //   npm run lessons:notes -- <id> <id>    those lessons, again if they have notes already
-// The same code as the "Write the notes" button (lib/lessonNotesGen.ts), one lesson at a time.
+// The same code as the "Write the notes" button (lib/lesson/lessonNotesGen.ts), one lesson at a time.
 import fs from "node:fs";
 import path from "node:path";
-import { claudeAsk } from "../../lib/claudeAsk";
-import { LESSONS_DIR, listLessons } from "../../lib/lessons";
-import { readNotes, saveNotes } from "../../lib/lessonNotes";
-import { checkWithMermaid, makeNotes } from "../../lib/lessonNotesGen";
+import { claudeAsk } from "../../lib/claude/claudeAsk";
+import { LESSONS_DIR, listLessons } from "../../lib/lesson/lessons";
+import { readNotes, saveNotes } from "../../lib/lesson/lessonNotes";
+import { checkWithMermaid, makeNotes } from "../../lib/lesson/lessonNotesGen";
 
 async function main() {
   const guide = fs.readFileSync(path.join(LESSONS_DIR, "AUTHORING-NOTES.md"), "utf8");

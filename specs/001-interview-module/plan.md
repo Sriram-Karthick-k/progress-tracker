@@ -15,11 +15,11 @@ Technical approach, in one paragraph: the Next.js app owns the UI, the session f
 **Language/Version**: TypeScript 5 on Next.js 14.2.5 / React 18 (existing); Python 3.13 for the sidecar (3.13.15 is installed; the pinned packages resolve on it in a dry run)
 
 **Primary Dependencies**:
-- Existing: `recharts` (trend and timeline charts), `@excalidraw/excalidraw` (HLD whiteboard), `mermaid` (LLD diagram preview), `framer-motion` (interviewer orb), `lucide-react`, the Claude CLI via `lib/claudeRun.ts`.
+- Existing: `recharts` (trend and timeline charts), `@excalidraw/excalidraw` (HLD whiteboard), `mermaid` (LLD diagram preview), `framer-motion` (interviewer orb), `lucide-react`, the Claude CLI via `lib/claude/claudeRun.ts`.
 - New JS: CodeMirror 6 (`@codemirror/state`, `view`, `commands`, `language`, `lang-java`, `lang-python`, `lang-javascript`, `lang-cpp`, theme) for the DSA editor.
 - New Python (pinned in `voice-service/requirements.txt`): `faster-whisper`, `onnxruntime`, `kokoro-onnx`, `piper-tts`, `fastapi`, `uvicorn`, `websockets`, `numpy`, `psutil`. No PyTorch.
 
-**Storage**: files only. `data/interviews/**` (session JSON, WAV audio, settings, profile; git-ignored) and a locked Notebook folder per interview `content/notes/interviews/interview-<NNN>/` (the report and a file per round). Atomic writes (temp file then rename) as in `lib/practice.ts`.
+**Storage**: files only. `data/interviews/**` (session JSON, WAV audio, settings, profile; git-ignored) and a locked Notebook folder per interview `content/notes/interviews/interview-<NNN>/` (the report and a file per round). Atomic writes (temp file then rename) as in `lib/practice/practice.ts`.
 
 **Testing**: `node:test` through `tsx` for pure TypeScript (metrics, lexicons, turn state machine, schema and quote validation, session store); `pytest` for the sidecar with recorded WAV fixtures; Playwright (already used for this app) with Chromium's fake microphone fed from a WAV for the live room. Three timed spikes (S1 STT speed, S2 TTS speed, S3 Claude streaming) gate the design before UI work depends on them.
 
@@ -248,8 +248,8 @@ lib/
 ├── interviewAnalyze.ts    # the analysis job (delivery, affect, rubric, report)
 ├── interviewNote.ts       # renders the locked report note
 └── voiceEngine.ts         # sidecar lifecycle: setup, start, stop, status, token
-lib/claudeRun.ts           # small additions: optional cwd, stream-json input, partial messages
-lib/noteLock.ts            # add ["interviews"] to LOCKED_FOLDERS
+lib/claude/claudeRun.ts           # small additions: optional cwd, stream-json input, partial messages
+lib/notes/noteLock.ts            # add ["interviews"] to LOCKED_FOLDERS
 
 voice-service/
 ├── requirements.txt  setup.ps1  README.md
@@ -265,7 +265,7 @@ tests/interview/        # node:test files for the pure lib code
 .gitignore              # add: data/, voice-service/.venv/, voice-service/models/, __pycache__/
 ```
 
-**Structure Decision**: extend the existing single Next.js project (new pages, routes, components and lib files following the Practice module's layout) and add one sibling folder, `voice-service/`, for the only part that cannot be done in Node practically: CPU speech recognition and synthesis. Pure logic (metrics, lexicons, validation, types) is separated into import-free lib files so it is testable without a browser or an engine, the same way `lib/practiceParse.ts` is.
+**Structure Decision**: extend the existing single Next.js project (new pages, routes, components and lib files following the Practice module's layout) and add one sibling folder, `voice-service/`, for the only part that cannot be done in Node practically: CPU speech recognition and synthesis. Pure logic (metrics, lexicons, validation, types) is separated into import-free lib files so it is testable without a browser or an engine, the same way `lib/practice/practiceParse.ts` is.
 
 ## Delivery Phases (each ends with something I can try)
 

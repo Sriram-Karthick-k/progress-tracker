@@ -5,8 +5,8 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check, FileText, Loader2, Mic, Sparkles, Square, X } from "lucide-react";
-import type { LessonJobView } from "@/lib/lessonJob";
-import { MAX_REQUEST, MIN_REQUEST } from "@/lib/lessonPath";
+import type { LessonJobView } from "@/lib/lesson/lessonJob";
+import { MAX_REQUEST, MIN_REQUEST } from "@/lib/lesson/lessonPath";
 import { Select, Button, ButtonLink } from "@/components/ui";
 
 // The "Make a video" button of the Lessons page and its window: describe a topic, Claude writes the lesson, it is saved in

@@ -1,6 +1,6 @@
-import { subscribeNotes } from "@/lib/noteWatcher";
+import { subscribeNotes } from "@/lib/notes/noteWatcher";
 
-// Server-Sent Events stream of Notebook file changes (see lib/noteWatcher.ts). One-way
+// Server-Sent Events stream of Notebook file changes (see lib/notes/noteWatcher.ts). One-way
 // disk -> browser, so SSE instead of a WebSocket: no custom server needed, and
 // EventSource reconnects on its own. Off on read-only builds (nothing changes on disk there).
 export const dynamic = "force-dynamic";

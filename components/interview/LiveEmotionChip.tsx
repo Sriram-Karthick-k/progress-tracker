@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { liveMood } from "@/lib/interviewLexicon";
+import { liveMood } from "@/lib/interview/interviewLexicon";
 
 /**
  * An optional, neutral chip under my captions: a cautious guess at how my last words sounded. It is only drawn when the

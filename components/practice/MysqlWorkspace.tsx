@@ -4,11 +4,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Database, Flag, Loader2, Play, RotateCcw, Send, SkipForward, Trophy } from "lucide-react";
 import { Card, PAGE } from "@/components/ui";
-import { CodeEditor } from "@/components/CodeEditor";
-import { isLongBox, type PracticeStatus, type SqlSession, type SqlTask } from "@/lib/practiceParse";
-import type { Review } from "@/lib/practiceAnswers";
+import { CodeEditor } from "@/components/ui/CodeEditor";
+import { isLongBox, type PracticeStatus, type SqlSession, type SqlTask } from "@/lib/practice/practiceParse";
+import type { Review } from "@/lib/practice/practiceAnswers";
 import { DeadlinePanel } from "./DeadlinePanel";
-import type { EngineState, Grid as GridData, RunOutcome, TablePreview } from "@/lib/mysqlEngine";
+import type { EngineState, Grid as GridData, RunOutcome, TablePreview } from "@/lib/practice/mysqlEngine";
 import { SessionHeader } from "./SessionHeader";
 import { ReviewPanel } from "./ReviewPanel";
 import { PracticeTimer } from "./PracticeTimer";
@@ -124,7 +124,7 @@ export function MysqlWorkspace({ session, statements, drafts, reviews, prev, nex
   }
   const ready = engine?.state === "ready";
 
-  /* ----- the query of every task is kept in data/practice/answers-<n>.json (lib/practiceAnswers.ts), not in the browser ----- */
+  /* ----- the query of every task is kept in data/practice/answers-<n>.json (lib/practice/practiceAnswers.ts), not in the browser ----- */
   const text = useRef<Record<string, string>>({ ...drafts }); // the newest text of each task, saved or not
   const unsaved = useRef<string | null>(null); // the task whose newest text the file does not have yet
   const timer = useRef<number | null>(null);

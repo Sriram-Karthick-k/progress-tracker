@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { LessonThumb } from "@/components/lesson/LessonThumb";
 import { Card } from "@/components/ui";
-import { lessonMinutes, type LessonEntry } from "@/lib/lessons";
+import { lessonMinutes, type LessonEntry } from "@/lib/lesson/lessons";
 
 // The rail beside a lesson: a few other videos picked at random, so the space next to the video and the notes is a way on to the
 // next thing to watch. Each row is one click target: the title is a link stretched over the row.

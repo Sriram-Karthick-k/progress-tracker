@@ -7,7 +7,7 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, Check, ChevronDown, ChevronRight, Loader2, OctagonAlert, Sparkles, TriangleAlert } from "lucide-react";
 import { Card, Button } from "@/components/ui";
-import type { Review, ReviewVerdict } from "@/lib/practiceAnswers";
+import type { Review, ReviewVerdict } from "@/lib/practice/practiceAnswers";
 
 const QUESTION_MAX = 600;
 

@@ -1,17 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isLocalRequest, LOCAL_ONLY_MESSAGE } from "@/lib/localOnly";
-import { store, publicLoop } from "@/lib/interview";
-import { applyPatch, parsePatch } from "@/lib/interviewApi";
-import { closeBrain, closeBrainsOfLoop } from "@/lib/interviewBrain";
-import { analysisStatus, startAnalysis } from "@/lib/interviewAnalyze";
-import { deleteReportNote, writeReportNote } from "@/lib/interviewNote";
-import { fail, guardWrite, loopNumber } from "@/lib/interviewRoute";
+import { isLocalRequest, LOCAL_ONLY_MESSAGE } from "@/lib/server/localOnly";
+import { store, publicLoop } from "@/lib/interview/interview";
+import { applyPatch, parsePatch } from "@/lib/interview/interviewApi";
+import { closeBrain, closeBrainsOfLoop } from "@/lib/interview/interviewBrain";
+import { analysisStatus, startAnalysis } from "@/lib/interview/interviewAnalyze";
+import { deleteReportNote, writeReportNote } from "@/lib/interview/interviewNote";
+import { fail, guardWrite, loopNumber } from "@/lib/interview/interviewRoute";
 
 // GET   /api/interview/{n} -> the loop as the browser may see it: no hidden notes and no title of a blind round
 //                             until the loop is done. A phone may read it only when it is done.
 // PATCH /api/interview/{n} -> one action: ready, start, pause, resume, abandon, round.start, round.end, workspace, override,
 //                             reanalyze, round.skip. Ending a round starts its analysis in the background (see ./analyze).
-//                             Each is checked against the allowed moves of lib/interviewState.ts (409 with the reason).
+//                             Each is checked against the allowed moves of lib/interview/interviewState.ts (409 with the reason).
 //                             `elapsedSec` is the page's round clock; the server keeps it, capped by the wall clock.
 // DELETE /api/interview/{n} -> removes the interview for good: its folder (session and my recorded audio) and its report note.
 //                             Refused with 409 while a round is live or the report is being written. The number is never reused.

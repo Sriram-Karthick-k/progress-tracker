@@ -2,14 +2,14 @@
 
 // What I made in a round, kept with the interview: the question, the code, the design notes with their diagram, and the
 // whiteboard as it was left (read only, the same Excalidraw as in the room). Read back out of the saved round by
-// lib/interviewWork.ts, so it is the same thing the Notebook files hold.
+// lib/interview/interviewWork.ts, so it is the same thing the Notebook files hold.
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import { Check, Copy, Download, Loader2 } from "lucide-react";
 import { Card, SectionTitle } from "@/components/ui";
-import { roundWork, type RoundWork } from "@/lib/interviewWork";
-import type { PublicRound } from "@/lib/interviewTypes";
+import { roundWork, type RoundWork } from "@/lib/interview/interviewWork";
+import type { PublicRound } from "@/lib/interview/interviewTypes";
 import { useDiagram } from "../workspaces/useDiagram";
 
 const Board = dynamic(() => import("../workspaces/WhiteboardCanvas"), {

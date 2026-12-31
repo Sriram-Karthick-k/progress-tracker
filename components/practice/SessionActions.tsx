@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Loader2, RotateCcw, Trash2 } from "lucide-react";
-import { ActionMenu, type MenuItem } from "@/components/ActionMenu";
-import { celebrate } from "@/lib/celebrate";
+import { ActionMenu, type MenuItem } from "@/components/ui/ActionMenu";
+import { celebrate } from "@/lib/appearance/celebrate";
 import { toast, useConfirm } from "@/components/ui";
 
 /**

@@ -1,4 +1,4 @@
-import { ROUNDS } from "@/lib/seed-data";
+import { ROUNDS } from "@/lib/problems/seed-data";
 import { RoundView } from "./RoundView";
 import type { Metadata } from "next";
 

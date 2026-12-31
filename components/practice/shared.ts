@@ -2,9 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { useProgress } from "@/components/ProgressProvider";
-import type { PracticeItem, PracticeStatus, Session } from "@/lib/practiceParse";
-import type { Status } from "@/lib/status";
+import { useProgress } from "@/components/progress/ProgressProvider";
+import type { PracticeItem, PracticeStatus, Session } from "@/lib/practice/practiceParse";
+import type { Status } from "@/lib/progress/status";
 
 export const STATUS_STYLE: Record<PracticeStatus, { pill: string; dot: string; fill: string; label: string }> = {
   Solved: { pill: "border-emerald-500/50 bg-emerald-500/10 text-emerald-300", dot: "bg-emerald-400", fill: "bg-emerald-500/25 border-emerald-500/60 text-emerald-200", label: "Solved" },

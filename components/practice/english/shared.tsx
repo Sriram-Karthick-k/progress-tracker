@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { WordMark } from "@/lib/englishWords";
+import type { WordMark } from "@/lib/english/englishWords";
 
 /** A date in the reader's own format. It is filled in after the page loads, so the server and the browser never disagree on it. */
 export function useLocalDate(iso: string | null): string {

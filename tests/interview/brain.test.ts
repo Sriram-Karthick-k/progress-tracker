@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { Run, RunOptions } from "../../lib/claudeRun";
-import { BrainError, createBrain, type BrainDeps, type BrainEvent, type InterviewBrain } from "../../lib/interviewBrain";
-import { interviewerOptions, type PromptTurn } from "../../lib/interviewPrompts";
+import type { Run, RunOptions } from "../../lib/claude/claudeRun";
+import { BrainError, createBrain, type BrainDeps, type BrainEvent, type InterviewBrain } from "../../lib/interview/interviewBrain";
+import { interviewerOptions, type PromptTurn } from "../../lib/interview/interviewPrompts";
 import { makeRound } from "./fixtures";
 
 // A pretend `claude`: every process it "starts" is recorded, and the script decides what each message gets back.

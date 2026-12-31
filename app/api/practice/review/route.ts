@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { claudeAsk } from "@/lib/claudeAsk";
-import { renderPrompt } from "@/lib/promptFile";
-import { findClaude } from "@/lib/claudeRun";
-import { LOCAL_ONLY_MESSAGE, isLocalRequest } from "@/lib/localOnly";
-import { runTask, taskDb } from "@/lib/mysqlEngine";
-import { answeredSessions, getSessions } from "@/lib/practice";
-import { addReview, readAnswers } from "@/lib/practiceAnswers";
-import { QUESTION_MAX, reviewApproach, type ReviewInput } from "@/lib/practiceReview";
+import { claudeAsk } from "@/lib/claude/claudeAsk";
+import { renderPrompt } from "@/lib/claude/promptFile";
+import { findClaude } from "@/lib/claude/claudeRun";
+import { LOCAL_ONLY_MESSAGE, isLocalRequest } from "@/lib/server/localOnly";
+import { runTask, taskDb } from "@/lib/practice/mysqlEngine";
+import { answeredSessions, getSessions } from "@/lib/practice/practice";
+import { addReview, readAnswers } from "@/lib/practice/practiceAnswers";
+import { QUESTION_MAX, reviewApproach, type ReviewInput } from "@/lib/practice/practiceReview";
 
-// Claude's review of the approach in a MySQL, LLD or HLD practice task (lib/practiceReview.ts).
+// Claude's review of the approach in a MySQL, LLD or HLD practice task (lib/practice/practiceReview.ts).
 //
 // GET  /api/practice/review  -> { available }  is the claude command on this PC
 // POST /api/practice/review  -> { session, q, question? }

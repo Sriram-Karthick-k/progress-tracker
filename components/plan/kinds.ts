@@ -1,5 +1,5 @@
 import { BookOpen, Code2, Dumbbell, NotebookPen, RotateCcw, type LucideIcon } from "lucide-react";
-import type { TaskKind } from "@/lib/planParse";
+import type { TaskKind } from "@/lib/plan/planParse";
 
 /** How each kind of task looks: its label, icon, and colours for the chip and the day's bar. */
 export const KIND: Record<TaskKind, { label: string; icon: LucideIcon; chip: string; bar: string }> = {

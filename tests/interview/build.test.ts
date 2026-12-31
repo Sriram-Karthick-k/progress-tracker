@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { PRESET_ROUNDS, parseBuild, totalMinutes, type BuildRequest } from "../../lib/interviewBuild";
-import { DEFAULT_TIME_BOX, ROUNDS_MAX, ROUNDS_MIN, TIME_BOX_MAX, TIME_BOX_MIN } from "../../lib/interviewTypes";
+import { PRESET_ROUNDS, parseBuild, totalMinutes, type BuildRequest } from "../../lib/interview/interviewBuild";
+import { DEFAULT_TIME_BOX, ROUNDS_MAX, ROUNDS_MIN, TIME_BOX_MAX, TIME_BOX_MIN } from "../../lib/interview/interviewTypes";
 
 const ok = (body: unknown): BuildRequest => {
   const r = parseBuild(body);

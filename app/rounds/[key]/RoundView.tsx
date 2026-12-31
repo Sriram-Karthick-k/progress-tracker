@@ -1,11 +1,11 @@
 "use client";
 
-import { ROUNDS, topicsForRound, TopicDef } from "@/lib/seed-data";
-import { weightedPct, statusCounts, STATUS_META, STATUSES } from "@/lib/status";
-import { StatusDonut } from "@/components/Charts";
-import { CategoryBlock } from "@/components/CategoryBlock";
-import { useProgress } from "@/components/ProgressProvider";
-import { roundStatuses } from "@/lib/progress";
+import { ROUNDS, topicsForRound, TopicDef } from "@/lib/problems/seed-data";
+import { weightedPct, statusCounts, STATUS_META, STATUSES } from "@/lib/progress/status";
+import { StatusDonut } from "@/components/progress/Charts";
+import { CategoryBlock } from "@/components/learn/CategoryBlock";
+import { useProgress } from "@/components/progress/ProgressProvider";
+import { roundStatuses } from "@/lib/progress/progress";
 import { PAGE } from "@/components/ui";
 
 export function RoundView({ roundKey }: { roundKey: string }) {

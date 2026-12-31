@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { LOCAL_ONLY_MESSAGE, isLocalRequest } from "@/lib/localOnly";
-import { capGrid, engineStatus, expectedFor, previewTables, runTask, startEngine, taskDb } from "@/lib/mysqlEngine";
-import { getSessions, sqlSessions, updateRow } from "@/lib/practice";
-import { MAX_SQL_CHARS, recordAttempt } from "@/lib/practiceAnswers";
+import { LOCAL_ONLY_MESSAGE, isLocalRequest } from "@/lib/server/localOnly";
+import { capGrid, engineStatus, expectedFor, previewTables, runTask, startEngine, taskDb } from "@/lib/practice/mysqlEngine";
+import { getSessions, sqlSessions, updateRow } from "@/lib/practice/practice";
+import { MAX_SQL_CHARS, recordAttempt } from "@/lib/practice/practiceAnswers";
 
-// The MySQL engine for MySQL practice sessions (lib/mysqlEngine.ts: a mysql:8.4 container driven through docker).
+// The MySQL engine for MySQL practice sessions (lib/practice/mysqlEngine.ts: a mysql:8.4 container driven through docker).
 //
 // GET  /api/practice/mysql  -> { state, detail }: is Docker there, is the container running
 // POST /api/practice/mysql  -> { action, session, q, sql? }
@@ -12,7 +12,7 @@ import { MAX_SQL_CHARS, recordAttempt } from "@/lib/practiceAnswers";
 //        preview  the tables of a task with their first rows, and the expected output (so it can be read before any run)
 //        run      run your query and compare it with the expected output (the status in the note is not touched)
 //        submit   the same, then record it: correct -> Solved, wrong -> In progress
-//      Every run and submit that reached MySQL is also added to data/practice/answers-<n>.json (lib/practiceAnswers.ts).
+//      Every run and submit that reached MySQL is also added to data/practice/answers-<n>.json (lib/practice/practiceAnswers.ts).
 
 export const dynamic = "force-dynamic";
 const EDITABLE = process.env.NEXT_PUBLIC_NOTES_READONLY !== "1";

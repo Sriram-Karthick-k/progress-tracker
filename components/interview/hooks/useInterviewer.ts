@@ -1,16 +1,16 @@
 "use client";
 
-// The live room's glue. It runs the pure state machine (lib/interviewLive.ts) and carries out what it asks for:
+// The live room's glue. It runs the pure state machine (lib/interview/interviewLive.ts) and carries out what it asks for:
 //   - the speech engine's messages (speech.start, phrase, silence, turn.end) become events of the machine,
 //   - "ask" and "submit" open the turn stream (POST /api/interview/{n}/turn) and speak each sentence as it arrives,
 //   - "cut" stops the voice and the stream (barge-in, Hint, Pause), "confirm" tells the server what was really heard.
 // Every async piece checks the reply id it was started with, so a cut reply can never speak or write again.
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { cleanMark, type WordMark } from "@/lib/englishWords";
-import { initialLive, reduce, type AskEvent, type LiveEffect, type LiveEvent, type LiveState } from "@/lib/interviewLive";
-import type { LoopSettings, TurnMode, Word } from "@/lib/interviewTypes";
-import type { ServerMessage, SttConfig } from "@/lib/interviewVoice";
+import { cleanMark, type WordMark } from "@/lib/english/englishWords";
+import { initialLive, reduce, type AskEvent, type LiveEffect, type LiveEvent, type LiveState } from "@/lib/interview/interviewLive";
+import type { LoopSettings, TurnMode, Word } from "@/lib/interview/interviewTypes";
+import type { ServerMessage, SttConfig } from "@/lib/interview/interviewVoice";
 import type { TranscriptLine } from "../TranscriptDrawer";
 import type { useVoiceEngine } from "./useVoiceEngine";
 

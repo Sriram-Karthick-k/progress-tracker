@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { SKETCH_STARTER, diagramOf } from "../../lib/interviewSketch";
+import { SKETCH_STARTER, diagramOf } from "../../lib/interview/interviewSketch";
 
 test("a fenced mermaid block is found among the notes", () => {
   const text = "Notes first\n\n```mermaid\nclassDiagram\n  class A\n  A --> B\n```\n\nand more notes";

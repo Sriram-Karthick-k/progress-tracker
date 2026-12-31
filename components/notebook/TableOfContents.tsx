@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Heading } from "@/lib/notes";
+import type { Heading } from "@/lib/notes/notes";
 
 // Collapsed "On this page" menu for screens too narrow for the sidebar rail (< xl).
 export function MobileContents({ headings }: { headings: Heading[] }) {

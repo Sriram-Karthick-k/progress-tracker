@@ -20,9 +20,9 @@ import { HistoryList } from "./HistoryList";
 import { TrendsCard } from "./TrendsCard";
 import { useMediaQuery } from "./hooks/useMediaQuery";
 import { useVoiceEngine } from "./hooks/useVoiceEngine";
-import { PRESET_LABEL, PRESET_ROUNDS, totalMinutes } from "@/lib/interviewBuild";
-import { groupLoops, progressStats, trendPoints } from "@/lib/interviewTrends";
-import { ROUND_LABEL, type LoopSummary, type Preset } from "@/lib/interviewTypes";
+import { PRESET_LABEL, PRESET_ROUNDS, totalMinutes } from "@/lib/interview/interviewBuild";
+import { groupLoops, progressStats, trendPoints } from "@/lib/interview/interviewTrends";
+import { ROUND_LABEL, type LoopSummary, type Preset } from "@/lib/interview/interviewTypes";
 
 const FIXED: { preset: Exclude<Preset, "auto">; note: string; Icon: LucideIcon }[] = [
   { preset: "full", note: "DSA, LLD, HLD and a final interview, one after the other.", Icon: Layers },

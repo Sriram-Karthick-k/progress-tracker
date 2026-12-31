@@ -8,8 +8,8 @@ import { ExternalLink, FileText, Play, BookOpen, FileCode, Dumbbell, GraduationC
 import type { Resource, ResourceKind } from "@/lib/learn/resource-types";
 import { topicProgressId } from "@/lib/learn/resource-types";
 import type { ResourceDomain } from "@/lib/learn/resources";
-import { StatusToggle } from "@/components/StatusToggle";
-import { RevisitFlag } from "@/components/RevisitFlag";
+import { StatusToggle } from "@/components/progress/StatusToggle";
+import { RevisitFlag } from "@/components/progress/RevisitFlag";
 import { openNoteEditor } from "@/components/notebook/noteClient";
 import { NOTES_EDITABLE } from "@/components/notebook/editable";
 import { Card, IconButton } from "@/components/ui";

@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { PROBLEMS, PATTERN_CUE } from "../../lib/problems";
-import { DEFAULT_PROGRESS, type Progress } from "../../lib/progress";
-import { pickDsa } from "../../lib/interviewPick";
+import { PROBLEMS, PATTERN_CUE } from "../../lib/problems/problems";
+import { DEFAULT_PROGRESS, type Progress } from "../../lib/progress/progress";
+import { pickDsa } from "../../lib/interview/interviewPick";
 
 type Get = (id: string) => Progress;
 const rank = { Easy: 0, Medium: 1, Hard: 2 } as Record<string, number>;
@@ -91,8 +91,8 @@ test("the same draw gives the same problem", () => {
 // ---------- design and final rounds, chosen topics ----------
 
 import { RESOURCE_DOMAINS, allTopics, topicProgressId } from "../../lib/learn/resources/index";
-import { designTargets, pickFinal, pickTopic, type PickContext } from "../../lib/interviewPick";
-import { EMPTY_PROFILE, type Profile } from "../../lib/interviewTypes";
+import { designTargets, pickFinal, pickTopic, type PickContext } from "../../lib/interview/interviewPick";
+import { EMPTY_PROFILE, type Profile } from "../../lib/interview/interviewTypes";
 
 const domainTopics = (key: string) => new Map(allTopics(RESOURCE_DOMAINS.find((d) => d.key === key)!).map((t) => [t.id, t]));
 const DONE: Progress = { ...DEFAULT_PROGRESS, status: "DONE", confidence: 5 };

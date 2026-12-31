@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { applyPatch, parseConfirm, parsePatch, parseTurnRequest, recordInterviewerTurn, recordMyTurn, undoMyTurn, type TurnRequest } from "../../lib/interviewApi";
-import { SNAPSHOTS_MAX, type Loop } from "../../lib/interviewTypes";
+import { applyPatch, parseConfirm, parsePatch, parseTurnRequest, recordInterviewerTurn, recordMyTurn, undoMyTurn, type TurnRequest } from "../../lib/interview/interviewApi";
+import { SNAPSHOTS_MAX, type Loop } from "../../lib/interview/interviewTypes";
 import { makeLoop, makeRound, NOW, turn } from "./fixtures";
 
 const T0 = Date.parse(NOW);
@@ -270,7 +270,7 @@ test("when the interviewer cannot answer, my turn and the hint are taken back so
 
 // ---------- override and reanalyze ----------
 
-const sample = (k: number, label: "confident" | "uncertain", over: Partial<import("../../lib/interviewTypes").AffectSample> = {}) => ({
+const sample = (k: number, label: "confident" | "uncertain", over: Partial<import("../../lib/interview/interviewTypes").AffectSample> = {}) => ({
   k, label, valence: 0, arousal: 0.4, certainty: 0.5, evidence: ["x"], context: "", override: null, ...over,
 });
 const doneLoop = (): Loop => {

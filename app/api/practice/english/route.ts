@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { parseCreate, summarize } from "@/lib/english";
-import { englishStore } from "@/lib/englishStore";
-import { fail, guardWrite } from "@/lib/interviewRoute";
+import { parseCreate, summarize } from "@/lib/english/english";
+import { englishStore } from "@/lib/english/englishStore";
+import { fail, guardWrite } from "@/lib/interview/interviewRoute";
 
 // /api/practice/english
 //   GET   -> { sessions: EnglishSummary[], words: KnownWord[] }   every conversation, newest first, and every word taught
 //   POST  { topic? } -> { id }                                     a new conversation (the page then opens it)
-// English practice is an open conversation with a partner that teaches words (lib/english.ts). Nothing is scored.
+// English practice is an open conversation with a partner that teaches words (lib/english/english.ts). Nothing is scored.
 
 export const dynamic = "force-dynamic";
 

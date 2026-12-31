@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { PRESSURE_AREAS, pressureArea, pressureWindow, seedOf } from "../../lib/interviewPressure";
-import { affectPrompt, pressureGuide, rubricPrompt, loopSummaryPrompt, systemPrompt, type PromptRound } from "../../lib/interviewPrompts";
-import { DEFAULT_SETTINGS, PERSONAS, RUBRICS, type RoundType } from "../../lib/interviewTypes";
-import { validateRubric } from "../../lib/interviewValidate";
+import { PRESSURE_AREAS, pressureArea, pressureWindow, seedOf } from "../../lib/interview/interviewPressure";
+import { affectPrompt, pressureGuide, rubricPrompt, loopSummaryPrompt, systemPrompt, type PromptRound } from "../../lib/interview/interviewPrompts";
+import { DEFAULT_SETTINGS, PERSONAS, RUBRICS, type RoundType } from "../../lib/interview/interviewTypes";
+import { validateRubric } from "../../lib/interview/interviewValidate";
 import { makeRound, turn } from "./fixtures";
 
 const roundOf = (type: RoundType, over: Partial<PromptRound> = {}): PromptRound => ({ type, topic: { kind: "free", ref: null, title: `Topic of ${type}`, hints: [] }, brief: `notes for ${type}`, timeBoxMin: 45, ...over });

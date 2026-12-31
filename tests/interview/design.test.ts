@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { designPrompt, generateDesign, similarTitle, validateDesign } from "../../lib/interviewDesign";
-import { EMPTY_PROFILE } from "../../lib/interviewTypes";
+import { designPrompt, generateDesign, similarTitle, validateDesign } from "../../lib/interview/interviewDesign";
+import { EMPTY_PROFILE } from "../../lib/interview/interviewTypes";
 
 const targets = [
   { ref: "r-hld-caching", title: "Caching", blurb: "Where to cache, eviction and invalidation." },

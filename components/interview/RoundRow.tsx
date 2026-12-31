@@ -4,8 +4,8 @@
 // control is a plain button or a native select, so it works with a thumb at 390 px and with the keyboard (no drag-only).
 
 import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
-import { CEILING_VALUES, ROUND_LABEL, ROUND_TYPES, TIME_BOX_MAX, TIME_BOX_MIN, DEFAULT_TIME_BOX, type Ceiling, type RoundType } from "@/lib/interviewTypes";
-import type { RoundSpec, TopicSpec } from "@/lib/interviewBuild";
+import { CEILING_VALUES, ROUND_LABEL, ROUND_TYPES, TIME_BOX_MAX, TIME_BOX_MIN, DEFAULT_TIME_BOX, type Ceiling, type RoundType } from "@/lib/interview/interviewTypes";
+import type { RoundSpec, TopicSpec } from "@/lib/interview/interviewBuild";
 import { Select, IconButton } from "@/components/ui";
 
 export type TopicOption = { ref: string; title: string; group: string };

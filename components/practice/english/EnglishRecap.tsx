@@ -8,8 +8,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Loader2, MessageCircle, RefreshCw, Trash2 } from "lucide-react";
 import { Card, PageHeader, SectionTitle, PAGE, BackLink, Button } from "@/components/ui";
-import { PARTNER_NAME, myTurns, type EnglishSession } from "@/lib/english";
-import { wordCount } from "@/lib/interviewLexicon";
+import { PARTNER_NAME, myTurns, type EnglishSession } from "@/lib/english/english";
+import { wordCount } from "@/lib/interview/interviewLexicon";
 import { useLocalDate, WordItem } from "./shared";
 
 const POLL_MS = 2500;

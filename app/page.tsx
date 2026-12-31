@@ -1,5 +1,5 @@
-import { listNotes } from "@/lib/notes";
-import { DashboardClient } from "@/components/DashboardClient";
+import { listNotes } from "@/lib/notes/notes";
+import { DashboardClient } from "@/components/dashboard/DashboardClient";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Dashboard" };

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { deliveryMetrics, turnSignals } from "../../lib/interviewMetrics";
-import type { Turn, Word } from "../../lib/interviewTypes";
+import { deliveryMetrics, turnSignals } from "../../lib/interview/interviewMetrics";
+import type { Turn, Word } from "../../lib/interview/interviewTypes";
 
 // Word times are milliseconds from the start of the round, the same clock as Turn.t0 and Turn.t1.
 const w = (text: string, s: number, e: number): Word => ({ w: text, s, e, p: 0.95 });

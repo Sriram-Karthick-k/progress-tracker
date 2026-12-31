@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Loader2, RotateCw } from "lucide-react";
-import type { VoiceStatus } from "@/lib/voiceEngine";
+import type { VoiceStatus } from "@/lib/voice/voiceEngine";
 import { Button } from "@/components/ui";
 
 /** One line about the speech engine: ready (and on what), starting, or what went wrong with a Restart button. */

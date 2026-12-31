@@ -1,7 +1,7 @@
 "use client";
 
 // The HLD round's board: an Excalidraw canvas for the diagram and a box for notes (requirements, numbers, API). The
-// scene is saved as JSON; the interviewer is told about it in words (lib/interviewScene.ts). It only reports changes.
+// scene is saved as JSON; the interviewer is told about it in words (lib/interview/interviewScene.ts). It only reports changes.
 
 import { useRef, useState } from "react";
 import dynamic from "next/dynamic";

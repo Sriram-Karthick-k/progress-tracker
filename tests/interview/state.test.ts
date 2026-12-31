@@ -13,8 +13,8 @@ import {
   setLoopStatus,
   skipRound,
   startRound,
-} from "../../lib/interviewState";
-import { LOOP_STATUSES, ROUND_STATUSES, type Loop, type LoopStatus, type Word } from "../../lib/interviewTypes";
+} from "../../lib/interview/interviewState";
+import { LOOP_STATUSES, ROUND_STATUSES, type Loop, type LoopStatus, type Word } from "../../lib/interview/interviewTypes";
 import { makeLoop, makeRound, NOW, turn } from "./fixtures";
 
 const LATER = "2026-12-14T10:30:00.000Z";

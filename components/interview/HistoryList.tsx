@@ -8,11 +8,11 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ExternalLink, Loader2, Trash2 } from "lucide-react";
-import { ActionMenu } from "@/components/ActionMenu";
+import { ActionMenu } from "@/components/ui/ActionMenu";
 import { ScoreRing } from "./report/ScoreRing";
 import { VERDICT_STYLE } from "./report/style";
-import { PRESET_LABEL } from "@/lib/interviewBuild";
-import { ROUND_LABEL, VERDICT_LABEL, verdictFor, type LoopSummary } from "@/lib/interviewTypes";
+import { PRESET_LABEL } from "@/lib/interview/interviewBuild";
+import { ROUND_LABEL, VERDICT_LABEL, verdictFor, type LoopSummary } from "@/lib/interview/interviewTypes";
 import { Button, LoadMore, useInfinite } from "@/components/ui";
 
 const when = (l: LoopSummary) => new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(new Date(l.finishedAt ?? l.createdAt));

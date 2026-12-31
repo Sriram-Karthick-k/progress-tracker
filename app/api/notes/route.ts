@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import fs from "node:fs";
 import path from "node:path";
-import { containsLocked, isLocked, LOCKED_MESSAGE, LOCKED_PARENT_MESSAGE } from "@/lib/noteLock";
+import { containsLocked, isLocked, LOCKED_MESSAGE, LOCKED_PARENT_MESSAGE } from "@/lib/notes/noteLock";
 
 // CRUD for Notebook markdown files. Editing is ON by default; a public build
 // sets NEXT_PUBLIC_NOTES_READONLY=1 → every write 403s (read-only).
@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
   const slug = sanitize(body.slug);
   if (!slug.length) return NextResponse.json({ error: "missing slug" }, { status: 400 });
 
-  // Locked folders (lib/noteLock.ts) refuse every write: save, create, mkdir, delete, deleteFolder.
+  // Locked folders (lib/notes/noteLock.ts) refuse every write: save, create, mkdir, delete, deleteFolder.
   if (isLocked(slug)) return NextResponse.json({ error: LOCKED_MESSAGE }, { status: 403 });
   // deleting a folder that contains a locked note would delete that note
   if (body.action === "deleteFolder" && containsLocked(slug)) return NextResponse.json({ error: LOCKED_PARENT_MESSAGE }, { status: 403 });

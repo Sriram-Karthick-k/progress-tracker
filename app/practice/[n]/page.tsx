@@ -2,9 +2,9 @@ import { notFound } from "next/navigation";
 import { DesignSession } from "@/components/practice/DesignSession";
 import { DsaSession } from "@/components/practice/DsaSession";
 import { MysqlWorkspace } from "@/components/practice/MysqlWorkspace";
-import { renderMarkdown } from "@/lib/notes";
-import { browserSessions, getSessions } from "@/lib/practice";
-import { drafts, reviewsOf, works } from "@/lib/practiceAnswers";
+import { renderMarkdown } from "@/lib/notes/notes";
+import { browserSessions, getSessions } from "@/lib/practice/practice";
+import { drafts, reviewsOf, works } from "@/lib/practice/practiceAnswers";
 import type { Metadata } from "next";
 
 export function generateMetadata({ params }: { params: { n: string } }): Metadata {

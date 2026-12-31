@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { PROBLEMS } from "@/lib/seed-data";
-import { addSolved, readCatalogue } from "@/lib/leetcodeSolved";
-import { dsaSessions, getSessions } from "@/lib/practice";
+import { PROBLEMS } from "@/lib/problems/seed-data";
+import { addSolved, readCatalogue } from "@/lib/problems/leetcodeSolved";
+import { dsaSessions, getSessions } from "@/lib/practice/practice";
 
 // GET /api/leetcode?u=<username>
 //

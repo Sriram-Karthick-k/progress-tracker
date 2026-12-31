@@ -5,11 +5,11 @@ import { ReportView } from "@/components/interview/report/ReportView";
 import { WorkSection } from "@/components/interview/report/WorkSection";
 import { Card, PageHeader, PAGE, BackLink } from "@/components/ui";
 import { PcOnlyNotice } from "@/components/interview/PcOnlyNotice";
-import { publicLoop, store } from "@/lib/interview";
-import { loopNumber } from "@/lib/interviewRoute";
-import { ROUND_LABEL } from "@/lib/interviewTypes";
-import { roundWork } from "@/lib/interviewWork";
-import { isLocalHost } from "@/lib/localOnly";
+import { publicLoop, store } from "@/lib/interview/interview";
+import { loopNumber } from "@/lib/interview/interviewRoute";
+import { ROUND_LABEL } from "@/lib/interview/interviewTypes";
+import { roundWork } from "@/lib/interview/interviewWork";
+import { isLocalHost } from "@/lib/server/localOnly";
 import type { Metadata } from "next";
 
 export function generateMetadata({ params }: { params: { n: string } }): Metadata {

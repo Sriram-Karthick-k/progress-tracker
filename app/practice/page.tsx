@@ -1,5 +1,5 @@
 import { PracticeHub } from "@/components/practice/PracticeHub";
-import { browserSessions, getSessions, nextSessionNumber } from "@/lib/practice";
+import { browserSessions, getSessions, nextSessionNumber } from "@/lib/practice/practice";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Practice" };

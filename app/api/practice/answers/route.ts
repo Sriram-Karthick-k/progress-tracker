@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { LOCAL_ONLY_MESSAGE, isLocalRequest } from "@/lib/localOnly";
-import { answeredSessions, getSessions } from "@/lib/practice";
-import { MAX_SCENE_CHARS, MAX_SQL_CHARS, MAX_TEXT_CHARS, importDrafts, saveDraft, saveWork } from "@/lib/practiceAnswers";
+import { LOCAL_ONLY_MESSAGE, isLocalRequest } from "@/lib/server/localOnly";
+import { answeredSessions, getSessions } from "@/lib/practice/practice";
+import { MAX_SCENE_CHARS, MAX_SQL_CHARS, MAX_TEXT_CHARS, importDrafts, saveDraft, saveWork } from "@/lib/practice/practiceAnswers";
 
 // Where the editor of a MySQL, LLD or HLD practice session keeps your work (data/practice/answers-<n>.json, see
-// lib/practiceAnswers.ts). The page hands the saved work to the editor when it opens, so there is no GET.
+// lib/practice/practiceAnswers.ts). The page hands the saved work to the editor when it opens, so there is no GET.
 //
 // PUT  /api/practice/answers  -> MySQL: { session, q, sql }   the query as it stands now (the editor sends it a moment after you stop typing)
 //                               LLD / HLD: { session, q, text, scene? }   the notes and class sketch, and for HLD the whiteboard as JSON

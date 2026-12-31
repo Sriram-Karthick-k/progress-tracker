@@ -249,7 +249,7 @@ Numbers can also come from running the algorithm: write a small script that emit
 with the code. See `scripts/lessons/container-water.ts` (boxes) and `scripts/lessons/url-shortener.ts` (a system diagram):
 they use `LessonBuilder`, `box`, `pointer`, `band`, `text`, `chip`, `component`, `link`, `packet`, `node`, `edge`, `cell`,
 `shape`, `set` and `gone` from `lib/lesson/build.ts`, and write the JSON with `serializeLesson`. Their tests
-(`tests/interview/lesson.test.ts`, `tests/interview/lessonDiagram.test.ts`) check the files against a brute-force answer and
+(`tests/lesson/lesson.test.ts`, `tests/lesson/lessonDiagram.test.ts`) check the files against a brute-force answer and
 against what the script writes, so change the script and rerun it instead of editing the JSON.
 
 Check every lesson with `npm run lessons:check`. Each problem comes back as one sentence that says where it is.

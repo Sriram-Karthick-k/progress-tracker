@@ -4,7 +4,7 @@
 // On a narrow screen it scrolls sideways instead of wrapping.
 
 import { Check } from "lucide-react";
-import { ROUND_LABEL, type RoundStatus, type RoundType } from "@/lib/interviewTypes";
+import { ROUND_LABEL, type RoundStatus, type RoundType } from "@/lib/interview/interviewTypes";
 
 export type StepperRound = { i: number; type: RoundType; status: RoundStatus };
 

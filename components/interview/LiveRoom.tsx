@@ -8,8 +8,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Code2, Keyboard, Loader2, MessagesSquare, Mic, Pause, PenLine, PenTool, Play, RotateCw, Square, WifiOff, X } from "lucide-react";
-import { workspaceView } from "@/lib/interviewScene";
-import { INTERVIEWER_NAMES, ROUND_LABEL, type LoopStatus, type PublicLoop, type RoundStatus } from "@/lib/interviewTypes";
+import { workspaceView } from "@/lib/interview/interviewScene";
+import { INTERVIEWER_NAMES, ROUND_LABEL, type LoopStatus, type PublicLoop, type RoundStatus } from "@/lib/interview/interviewTypes";
 import { BreakScreen } from "./BreakScreen";
 import { EngineLine } from "./EngineLine";
 import { InterviewerPanel } from "./InterviewerPanel";

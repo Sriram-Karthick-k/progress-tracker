@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { INTERVIEWER_NAMES, PERSONAS } from "../../lib/interviewTypes";
-import { affectPrompt, historyMessage, interviewerOptions, loopSummaryPrompt, rubricPrompt, systemPrompt, turnMessage, type TurnInput } from "../../lib/interviewPrompts";
-import { loopDelivery } from "../../lib/interviewReport";
+import { INTERVIEWER_NAMES, PERSONAS } from "../../lib/interview/interviewTypes";
+import { affectPrompt, historyMessage, interviewerOptions, loopSummaryPrompt, rubricPrompt, systemPrompt, turnMessage, type TurnInput } from "../../lib/interview/interviewPrompts";
+import { loopDelivery } from "../../lib/interview/interviewReport";
 import { makeRound, turn } from "./fixtures";
 
 const SECRET = "SECRET-APPROACH-ONE-PASS-HASH-MAP";

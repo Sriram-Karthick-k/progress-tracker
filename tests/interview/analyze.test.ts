@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { analysisStatus, analyzeLoop, analyzeRound, askValidated, extractJson, finishReport, startAnalysis, type AnalyzeDeps } from "../../lib/interviewAnalyze";
-import { createStore, type Store } from "../../lib/interview";
-import { NO_SUMMARY } from "../../lib/interviewReport";
-import type { Loop } from "../../lib/interviewTypes";
+import { analysisStatus, analyzeLoop, analyzeRound, askValidated, extractJson, finishReport, startAnalysis, type AnalyzeDeps } from "../../lib/interview/interviewAnalyze";
+import { createStore, type Store } from "../../lib/interview/interview";
+import { NO_SUMMARY } from "../../lib/interview/interviewReport";
+import type { Loop } from "../../lib/interview/interviewTypes";
 import { NOW, makeLoop, makeRound, turn } from "./fixtures";
 
 let dir = "";

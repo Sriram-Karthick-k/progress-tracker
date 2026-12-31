@@ -11,7 +11,7 @@ import {
   liveMood,
   tokenize,
   wordCount,
-} from "../../lib/interviewLexicon";
+} from "../../lib/interview/interviewLexicon";
 
 test("tokenize lowercases, drops punctuation, keeps apostrophes and hyphenated words whole", () => {
   assert.deepEqual(tokenize("Um, I’m NOT sure -- uh-huh!"), ["um", "i'm", "not", "sure", "uh-huh"]);

@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { ROADMAPS, roadmapProgressIds, stepProgressIds } from "@/lib/roadmap";
-import { weightedPct } from "@/lib/status";
+import { ROADMAPS, roadmapProgressIds, stepProgressIds } from "@/lib/learn/roadmap";
+import { weightedPct } from "@/lib/progress/status";
 import { Card, PageHeader, PAGE } from "@/components/ui";
-import { useProgress } from "@/components/ProgressProvider";
-import { CountUp } from "@/components/CountUp";
+import { useProgress } from "@/components/progress/ProgressProvider";
+import { CountUp } from "@/components/ui/CountUp";
 import { domainIcon } from "@/components/learn/domainIcons";
 
 export default function RoadmapOverview() {

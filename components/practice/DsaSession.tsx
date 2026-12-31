@@ -4,8 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, ExternalLink, Flag, Repeat2, RotateCcw, SkipForward, Trophy, X } from "lucide-react";
 import { Card, PAGE } from "@/components/ui";
-import { useProgress } from "@/components/ProgressProvider";
-import { isLongBox, type DsaProblem, type DsaSession as DsaSessionData, type PracticeStatus } from "@/lib/practiceParse";
+import { useProgress } from "@/components/progress/ProgressProvider";
+import { isLongBox, type DsaProblem, type DsaSession as DsaSessionData, type PracticeStatus } from "@/lib/practice/practiceParse";
 import { DeadlinePanel } from "./DeadlinePanel";
 import { SessionHeader } from "./SessionHeader";
 import { PracticeTimer } from "./PracticeTimer";
@@ -147,7 +147,7 @@ export function DsaSession({ session, prev, next }: { session: DsaSessionData; p
     }
   }
 
-  // "I have already solved this one": the problem is remembered as solved and the row gets another of the same level (lib/practice.ts swapProblem)
+  // "I have already solved this one": the problem is remembered as solved and the row gets another of the same level (lib/practice/practice.ts swapProblem)
   async function swap(q: string) {
     setBusy(q);
     setError("");

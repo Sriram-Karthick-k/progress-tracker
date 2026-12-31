@@ -1,7 +1,7 @@
-# One-time setup of the voice engine, run by the app (lib/voiceEngine.ts) when "Set up voice engine" is pressed.
+# One-time setup of the voice engine, run by the app (lib/voice/voiceEngine.ts) when "Set up voice engine" is pressed.
 # Safe to run again: every step checks what is already done and skips it, so a stopped run carries on where it stopped.
 #
-# Prints, one per line (lib/voiceSetupParse.ts reads these; everything else is log):
+# Prints, one per line (lib/voice/voiceSetupParse.ts reads these; everything else is log):
 #   STEP <environment|packages|models|benchmark|done> <0-100> <what is happening>
 #   ERROR <what went wrong, in words to act on>
 #

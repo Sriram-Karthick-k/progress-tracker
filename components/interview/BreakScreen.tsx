@@ -8,9 +8,9 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check, Coffee, Loader2, LogOut, Play, SkipForward, Timer } from "lucide-react";
-import { ActionMenu } from "@/components/ActionMenu";
+import { ActionMenu } from "@/components/ui/ActionMenu";
 import { useAnalysis } from "./report/useAnalysis";
-import { ROUND_LABEL, WPM_BAND, type DeliveryMetrics, type PublicLoop, type PublicRound, type WorkspaceKind } from "@/lib/interviewTypes";
+import { ROUND_LABEL, WPM_BAND, type DeliveryMetrics, type PublicLoop, type PublicRound, type WorkspaceKind } from "@/lib/interview/interviewTypes";
 import { Button, ButtonLink } from "@/components/ui";
 
 const STEP_TEXT = { delivery: "Counting pace, pauses and fillers", affect: "Reading how you came across", rubric: "Scoring the round", report: "Writing the report" } as const;

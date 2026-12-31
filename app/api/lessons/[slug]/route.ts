@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { deleteLesson } from "@/lib/lessonDelete";
-import { LOCAL_ONLY_MESSAGE, isLocalRequest } from "@/lib/localOnly";
+import { deleteLesson } from "@/lib/lesson/lessonDelete";
+import { LOCAL_ONLY_MESSAGE, isLocalRequest } from "@/lib/server/localOnly";
 
 // DELETE /api/lessons/<id> deletes the video (the lesson file) and its saved voice-over.
 

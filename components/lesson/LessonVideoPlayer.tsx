@@ -6,7 +6,7 @@ import { Player, type PlayerRef, type RenderFullscreenButton, type RenderPlayPau
 import { Card, Button } from "@/components/ui";
 import { FPS, HEIGHT, WIDTH, compileTimeline, type StepMedia } from "@/lib/lesson/timeline";
 import type { AnyLesson as Lesson } from "@/lib/lesson/types";
-import type { MediaStatus } from "@/lib/lessonMedia";
+import type { MediaStatus } from "@/lib/lesson/lessonMedia";
 import { LessonVideo, type LessonVideoProps } from "./video/LessonVideo";
 
 // The lesson as a video: a Remotion player with the picture, the captions and the voice-over.

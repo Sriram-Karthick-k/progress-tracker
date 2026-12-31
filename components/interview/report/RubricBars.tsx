@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { SCORE_MAX, type ScoredDimension } from "@/lib/interviewTypes";
+import { SCORE_MAX, type ScoredDimension } from "@/lib/interview/interviewTypes";
 import { scoreFill } from "./style";
 import { Button } from "@/components/ui";
 

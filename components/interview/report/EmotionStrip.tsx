@@ -1,4 +1,4 @@
-import { AFFECT_LABELS, ROUND_LABEL, type AffectLabel, type RoundType, type TimelinePoint } from "@/lib/interviewTypes";
+import { AFFECT_LABELS, ROUND_LABEL, type AffectLabel, type RoundType, type TimelinePoint } from "@/lib/interview/interviewTypes";
 import { EMOTION_STYLE } from "./style";
 
 type RoundInfo = { i: number; type: RoundType };

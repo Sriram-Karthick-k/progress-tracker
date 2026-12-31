@@ -1,4 +1,4 @@
-import { ROADMAPS } from "@/lib/roadmap";
+import { ROADMAPS } from "@/lib/learn/roadmap";
 import { RoadmapView } from "./RoadmapView";
 import type { Metadata } from "next";
 

@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { summarize } from "../../lib/interview";
-import { TREND_MAX, groupLoops, progressStats, trendChange, trendPoints, trendSeries } from "../../lib/interviewTrends";
-import { DEFAULT_SETTINGS, type Loop, type LoopReport, type LoopSummary } from "../../lib/interviewTypes";
+import { summarize } from "../../lib/interview/interview";
+import { TREND_MAX, groupLoops, progressStats, trendChange, trendPoints, trendSeries } from "../../lib/interview/interviewTrends";
+import { DEFAULT_SETTINGS, type Loop, type LoopReport, type LoopSummary } from "../../lib/interview/interviewTypes";
 import { makeLoop, makeRound } from "./fixtures";
 
 const report = (overall: number, over: Partial<LoopReport> = {}): LoopReport => ({

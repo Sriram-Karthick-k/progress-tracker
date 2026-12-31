@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { FolderPlus, X } from "lucide-react";
-import { folderLabel, folderNameProblem } from "@/lib/lessonPath";
+import { folderLabel, folderNameProblem } from "@/lib/lesson/lessonPath";
 import { Button } from "@/components/ui";
 
 /** "New folder": one name, made inside the folder that is open. */

@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { parseSolvedPaste } from "@/lib/leetcodeImport";
-import { addSolved, handoverList, ledgerSummary, markTracked } from "@/lib/leetcodeSolved";
-import { LOCAL_ONLY_MESSAGE, isLocalRequest } from "@/lib/localOnly";
+import { parseSolvedPaste } from "@/lib/problems/leetcodeImport";
+import { addSolved, handoverList, ledgerSummary, markTracked } from "@/lib/problems/leetcodeSolved";
+import { LOCAL_ONLY_MESSAGE, isLocalRequest } from "@/lib/server/localOnly";
 
 // GET  /api/leetcode/solved  -> the solved ledger in numbers: { total, updated, byHow }; with ?handover=1 also every number with the
-//                               time it was first handed to the tracker, 0 if never (components/solvedTracker.ts works out the rest)
-// POST /api/leetcode/solved  -> { text } the list pasted into the Import panel (see lib/leetcodeImport.ts); every solved problem
+//                               time it was first handed to the tracker, 0 if never (components/problems/solvedTracker.ts works out the rest)
+// POST /api/leetcode/solved  -> { text } the list pasted into the Import panel (see lib/problems/leetcodeImport.ts); every solved problem
 //                               in it is added to the ledger (data/leetcode-solved.json), which the practice draw never picks from.
 // POST /api/leetcode/solved  -> { tracked: number[] } these problems were handed to the tracker now (kept from the first time)
 //

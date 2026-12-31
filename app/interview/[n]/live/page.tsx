@@ -2,10 +2,10 @@ import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { LiveRoom } from "@/components/interview/LiveRoom";
 import { PcOnlyNotice } from "@/components/interview/PcOnlyNotice";
-import { publicLoop, store } from "@/lib/interview";
-import { loopNumber } from "@/lib/interviewRoute";
-import { vocabFor } from "@/lib/interviewVocab";
-import { isLocalHost } from "@/lib/localOnly";
+import { publicLoop, store } from "@/lib/interview/interview";
+import { loopNumber } from "@/lib/interview/interviewRoute";
+import { vocabFor } from "@/lib/interview/interviewVocab";
+import { isLocalHost } from "@/lib/server/localOnly";
 import type { Metadata } from "next";
 
 export function generateMetadata({ params }: { params: { n: string } }): Metadata {

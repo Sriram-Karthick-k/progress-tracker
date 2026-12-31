@@ -2,8 +2,8 @@
 
 import { useEffect } from "react";
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
-import type { LiveMode } from "@/lib/interviewLive";
-import { useMotionLevel } from "@/components/useMotionLevel";
+import type { LiveMode } from "@/lib/interview/interviewLive";
+import { useMotionLevel } from "@/components/appearance/useMotionLevel";
 
 const LABEL: Record<LiveMode, string> = { idle: "Ready", listening: "Listening", thinking: "Thinking", speaking: "Speaking" };
 

@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { isVerbatim, validateAffect, validateAnalysis, validateLoopSummary, validateRubric } from "../../lib/interviewValidate";
-import { ACTIONS_COUNT, EVIDENCE_MAX, EVIDENCE_MIN, SCORE_MAX, SCORE_MIN, AFFECT_LABELS, VERDICTS, type Turn } from "../../lib/interviewTypes";
+import { isVerbatim, validateAffect, validateAnalysis, validateLoopSummary, validateRubric } from "../../lib/interview/interviewValidate";
+import { ACTIONS_COUNT, EVIDENCE_MAX, EVIDENCE_MIN, SCORE_MAX, SCORE_MIN, AFFECT_LABELS, VERDICTS, type Turn } from "../../lib/interview/interviewTypes";
 
 const me = (k: number, text: string): Turn => ({ k, who: "me", t0: k * 1000, t1: k * 1000 + 900, text, source: "voice" });
 const turns: Turn[] = [

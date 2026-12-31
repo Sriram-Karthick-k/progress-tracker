@@ -1,6 +1,6 @@
 import { EnglishHome } from "@/components/practice/english/EnglishHome";
-import { summarize } from "@/lib/english";
-import { englishStore } from "@/lib/englishStore";
+import { summarize } from "@/lib/english/english";
+import { englishStore } from "@/lib/english/englishStore";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "English practice" };

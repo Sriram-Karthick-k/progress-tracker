@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ChevronRight, Layers } from "lucide-react";
 import { RESOURCE_DOMAINS, allTopics, topicProgressId } from "@/lib/learn";
 import { Card, PageHeader, PAGE } from "@/components/ui";
-import { useProgress } from "@/components/ProgressProvider";
+import { useProgress } from "@/components/progress/ProgressProvider";
 import { domainIcon } from "@/components/learn/domainIcons";
 
 export default function ResourcesOverview() {

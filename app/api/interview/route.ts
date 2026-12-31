@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { claudeAsk } from "@/lib/claudeAsk";
-import { renderPrompt } from "@/lib/promptFile";
-import { MODEL } from "@/lib/claudeRun";
-import { store, summarize } from "@/lib/interview";
-import { parseBuild } from "@/lib/interviewBuild";
-import { createRounds } from "@/lib/interviewCreate";
-import { progressGetter, recentDesignRefs, recentDesignTitles, recentProblemIds } from "@/lib/interviewPick";
-import { fail, guardWrite } from "@/lib/interviewRoute";
-import type { LoopSettings } from "@/lib/interviewTypes";
-import { voiceStatus } from "@/lib/voiceEngine";
+import { claudeAsk } from "@/lib/claude/claudeAsk";
+import { renderPrompt } from "@/lib/claude/promptFile";
+import { MODEL } from "@/lib/claude/claudeRun";
+import { store, summarize } from "@/lib/interview/interview";
+import { parseBuild } from "@/lib/interview/interviewBuild";
+import { createRounds } from "@/lib/interview/interviewCreate";
+import { progressGetter, recentDesignRefs, recentDesignTitles, recentProblemIds } from "@/lib/interview/interviewPick";
+import { fail, guardWrite } from "@/lib/interview/interviewRoute";
+import type { LoopSettings } from "@/lib/interview/interviewTypes";
+import { voiceStatus } from "@/lib/voice/voiceEngine";
 
 // GET  /api/interview -> { loops: LoopSummary[], profile, settings }   (also for a phone: it only reads history)
 // POST /api/interview -> creates a loop in the draft state and answers 201 { n, status }.

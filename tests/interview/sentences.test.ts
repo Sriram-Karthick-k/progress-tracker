@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { SentenceSplitter, toSpeech, type SentenceEvent } from "../../lib/interviewSentences";
+import { SentenceSplitter, toSpeech, type SentenceEvent } from "../../lib/interview/interviewSentences";
 
 /** Feed the chunks one by one, then end the stream; return everything that came out, in order. */
 function run(chunks: string[]): SentenceEvent[] {

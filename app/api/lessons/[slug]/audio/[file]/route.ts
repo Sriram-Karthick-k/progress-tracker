@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { NextRequest, NextResponse } from "next/server";
 import { LIMITS } from "@/lib/lesson/types";
-import { clipPath } from "@/lib/lessonMedia";
+import { clipPath } from "@/lib/lesson/lessonMedia";
 
 // One voice clip of a lesson: GET /api/lessons/<id>/audio/step-03-1a2b3c4d.wav (the name comes from the media route).
 // Answers byte ranges, which browsers need to seek in audio. The name carries a hash of the text, so a clip never changes.

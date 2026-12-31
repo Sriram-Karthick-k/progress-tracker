@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isLocalRequest, LOCAL_ONLY_MESSAGE } from "@/lib/localOnly";
-import { store } from "@/lib/interview";
-import { applyPatch } from "@/lib/interviewApi";
-import { analysisStatus, startAnalysis } from "@/lib/interviewAnalyze";
-import { fail, guardWrite, isObject, loopNumber } from "@/lib/interviewRoute";
+import { isLocalRequest, LOCAL_ONLY_MESSAGE } from "@/lib/server/localOnly";
+import { store } from "@/lib/interview/interview";
+import { applyPatch } from "@/lib/interview/interviewApi";
+import { analysisStatus, startAnalysis } from "@/lib/interview/interviewAnalyze";
+import { fail, guardWrite, isObject, loopNumber } from "@/lib/interview/interviewRoute";
 
 // POST /api/interview/{n}/analyze -> start a background job (202). Body { round: 0 } for one round, { round: null } for all
 //                                    rounds again, or {} for what is still waiting (a job the server lost when it restarted).

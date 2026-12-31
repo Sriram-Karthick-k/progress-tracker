@@ -5,10 +5,10 @@ import { useRouter } from "next/navigation";
 import { FileText, Loader2, RefreshCw, Square } from "lucide-react";
 import { Button, Card, useConfirm } from "@/components/ui";
 import { NotebookContent } from "@/components/notebook/NotebookContent";
-import type { NotesJobView } from "@/lib/lessonNotesJob";
+import type { NotesJobView } from "@/lib/lesson/lessonNotesJob";
 
 // The notes of a video: the README under the player, drawn like a Notebook note (diagrams, tables, callouts, questions to reveal).
-// The markdown is written by Claude and kept next to the lesson (lib/lessonNotes.ts); the page renders it on the server and this
+// The markdown is written by Claude and kept next to the lesson (lib/lesson/lessonNotes.ts); the page renders it on the server and this
 // component shows it, and the control to write the notes (or write them again). While Claude is writing, it follows the job and
 // the page refreshes when the notes are saved.
 

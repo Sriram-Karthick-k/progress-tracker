@@ -3,14 +3,14 @@
 import { useState } from "react";
 import { Check, Monitor, Play, RotateCcw, Sparkles } from "lucide-react";
 import { Card, PageHeader, SectionTitle, PAGE, Button } from "@/components/ui";
-import { Ring } from "@/components/Ring";
-import { ProgressBar } from "@/components/ProgressBar";
-import { CountUp } from "@/components/CountUp";
-import { SegmentPill, Segments } from "@/components/Segments";
-import { THEMES } from "@/components/ThemeToggle";
-import { THEME_MODE, useTheme, type ThemeName, type ThemePref } from "@/components/ThemeProvider";
-import { useAppearance } from "@/components/AppearanceProvider";
-import { celebrate } from "@/lib/celebrate";
+import { Ring } from "@/components/progress/Ring";
+import { ProgressBar } from "@/components/progress/ProgressBar";
+import { CountUp } from "@/components/ui/CountUp";
+import { SegmentPill, Segments } from "@/components/ui/Segments";
+import { THEMES } from "@/components/appearance/ThemeToggle";
+import { THEME_MODE, useTheme, type ThemeName, type ThemePref } from "@/components/appearance/ThemeProvider";
+import { useAppearance } from "@/components/appearance/AppearanceProvider";
+import { celebrate } from "@/lib/appearance/celebrate";
 import {
   ACCENTS,
   DEFAULT_APPEARANCE,
@@ -30,7 +30,7 @@ import {
   navPresetOf,
   type NavPreset,
   type Option,
-} from "@/lib/appearance";
+} from "@/lib/appearance/appearance";
 
 /** One row of choices: a labelled group of buttons, one selected. The selected one takes the chosen accent. */
 function Segmented<T extends string>({

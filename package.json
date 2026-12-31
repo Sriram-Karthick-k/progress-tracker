@@ -6,10 +6,17 @@
     "dev": "next dev -p 7373",
     "build": "next build",
     "start": "next start -p 7373",
-    "verify": "tsx scripts/verify-data.ts",
+    "test": "tsx --test tests/*/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm test && npm run data:check",
+    "data:check": "tsx scripts/verify-data.ts",
     "lessons:check": "tsx scripts/lessons/check.ts",
     "lessons:notes": "tsx scripts/lessons/notes.ts",
-    "test:interview": "tsx --test tests/interview/*.test.ts"
+    "practice": "node scripts/practice-tools.mjs",
+    "plan:check": "node scripts/plan-tools.mjs check",
+    "voice:setup": "powershell -NoProfile -ExecutionPolicy Bypass -File voice-service/setup.ps1",
+    "voice:test": "voice-service\\.venv\\Scripts\\python.exe -m pytest voice-service/tests",
+    "launcher:build": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/build-exe.ps1"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",

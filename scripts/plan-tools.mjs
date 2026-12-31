@@ -6,7 +6,7 @@
 //       (content/plans/.work/context.json): real ids, the daily time budget, days off, the past left alone.
 //       Prints READY when nothing failed.
 //
-// Plain Node, no dependencies. The rules themselves live in lib/planParse.ts (validatePlan).
+// Plain Node, no dependencies. The rules themselves live in lib/plan/planParse.ts (validatePlan).
 
 import fs from "node:fs";
 import path from "node:path";
@@ -17,7 +17,7 @@ process.removeAllListeners("warning");
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PLAN_DIR = path.join(ROOT, "content", "plans");
-const { validatePlan, isDateString, mondayOf } = await import(pathToFileURL(path.join(ROOT, "lib", "planParse.ts")).href);
+const { validatePlan, isDateString, mondayOf } = await import(pathToFileURL(path.join(ROOT, "lib", "plan", "planParse.ts")).href);
 
 const args = process.argv.slice(2);
 const flag = (name, dflt) => {

@@ -12,7 +12,7 @@ import {
   type LiveEffect,
   type LiveEvent,
   type LiveState,
-} from "../../lib/interviewLive";
+} from "../../lib/interview/interviewLive";
 
 /** Feed events in order; return the final state and every effect that came out, in order. */
 function run(events: LiveEvent[], from: LiveState = initialLive({ patienceMs: 3000 })) {

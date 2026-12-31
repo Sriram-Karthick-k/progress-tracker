@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { CalendarDays, Check } from "lucide-react";
-import { WEEKDAYS, addDays, minutesText, weekdayOf, type PlanTask, type TaskState } from "@/lib/planParse";
-import { formatTimeBox } from "@/lib/practiceParse";
+import { WEEKDAYS, addDays, minutesText, weekdayOf, type PlanTask, type TaskState } from "@/lib/plan/planParse";
+import { formatTimeBox } from "@/lib/practice/practiceParse";
 import { NewSessionButton } from "@/components/practice/NewSession";
 import { KIND } from "./kinds";
 import { IconButton } from "@/components/ui";

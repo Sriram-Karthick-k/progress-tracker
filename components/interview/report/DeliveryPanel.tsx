@@ -1,4 +1,4 @@
-import { WPM_BAND, type LoopDelivery } from "@/lib/interviewTypes";
+import { WPM_BAND, type LoopDelivery } from "@/lib/interview/interviewTypes";
 import { percent } from "./style";
 
 export type DeliveryView = Pick<LoopDelivery, "wpmMedian" | "fillerPer100" | "hedgePer100" | "longPauseCount" | "medianResponseLatencyMs" | "talkRatio">;

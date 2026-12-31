@@ -1,7 +1,7 @@
 """The voice service: a small FastAPI app on 127.0.0.1 that hears the microphone and speaks the interviewer's replies.
 
 Contract: specs/001-interview-module/contracts/voice-service.md. Started and stopped by the Next.js server
-(lib/voiceEngine.ts). Run by hand for development:
+(lib/voice/voiceEngine.ts). Run by hand for development:
 
     set VOICE_TOKEN=dev & voice-service\\.venv\\Scripts\\python.exe voice-service\\main.py --port 7375 --app-port 7373
 

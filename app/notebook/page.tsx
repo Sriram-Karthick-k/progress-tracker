@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { getNotesTree, getNote, countNotes } from "@/lib/notes";
+import { getNotesTree, getNote, countNotes } from "@/lib/notes/notes";
 import { NotebookShell } from "@/components/notebook/NotebookShell";
 import { NotebookContent } from "@/components/notebook/NotebookContent";
 import { NoteEditButton } from "@/components/notebook/NoteEditButton";

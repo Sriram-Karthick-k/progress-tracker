@@ -1,7 +1,7 @@
 "use client";
 
 import { Mic, MicOff } from "lucide-react";
-import type { TurnMode } from "@/lib/interviewTypes";
+import type { TurnMode } from "@/lib/interview/interviewTypes";
 import type { MicStatus } from "./hooks/useMicStream";
 import { IconButton, Button } from "@/components/ui";
 

@@ -5,9 +5,9 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, BookOpen, Boxes, Check, Code2, Copy, Database, Loader2, Minus, Network, Plus, Sparkles, Square, X } from "lucide-react";
-import type { JobView } from "@/lib/claudeJob";
-import { fillPrompt } from "@/lib/promptTemplate";
-import { CEILING_LABEL, MAX_BOX_MINUTES, MIN_BOX_MINUTES, MINUTES_PER_ITEM, SESSION_MAX, dueAt, formatTimeBox, isLongBox, type Ceiling, type SessionKind } from "@/lib/practiceParse";
+import type { JobView } from "@/lib/claude/claudeJob";
+import { fillPrompt } from "@/lib/claude/promptTemplate";
+import { CEILING_LABEL, MAX_BOX_MINUTES, MIN_BOX_MINUTES, MINUTES_PER_ITEM, SESSION_MAX, dueAt, formatTimeBox, isLongBox, type Ceiling, type SessionKind } from "@/lib/practice/practiceParse";
 import { Select, Button, IconButton, ButtonLink } from "@/components/ui";
 
 export type Track = SessionKind;

@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CountUp } from "@/components/CountUp";
-import { VERDICT_LABEL, type Verdict } from "@/lib/interviewTypes";
+import { CountUp } from "@/components/ui/CountUp";
+import { VERDICT_LABEL, type Verdict } from "@/lib/interview/interviewTypes";
 import { VERDICT_STYLE } from "./style";
 
 /** The overall score as a ring, with the verdict beside or under it as a text chip. The ring draws itself in and the number counts up. */

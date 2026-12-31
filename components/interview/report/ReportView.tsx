@@ -3,10 +3,10 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { BookOpen, Loader2, RefreshCw } from "lucide-react";
-import { ActionMenu } from "@/components/ActionMenu";
+import { ActionMenu } from "@/components/ui/ActionMenu";
 import { Card, PageHeader, SectionTitle, PAGE, BackLink } from "@/components/ui";
-import { ROUND_LABEL, VERDICT_LABEL, type AffectLabel, type PublicLoop, type PublicRound } from "@/lib/interviewTypes";
-import { roundWork, workSummary } from "@/lib/interviewWork";
+import { ROUND_LABEL, VERDICT_LABEL, type AffectLabel, type PublicLoop, type PublicRound } from "@/lib/interview/interviewTypes";
+import { roundWork, workSummary } from "@/lib/interview/interviewWork";
 import { DeliveryPanel } from "./DeliveryPanel";
 import { EmotionStrip } from "./EmotionStrip";
 import { MomentsList } from "./MomentsList";

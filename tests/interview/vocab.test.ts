@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { HINT_MAX, VOCAB, vocabFor } from "../../lib/interviewVocab";
-import { ROUND_TYPES } from "../../lib/interviewTypes";
+import { HINT_MAX, VOCAB, vocabFor } from "../../lib/interview/interviewVocab";
+import { ROUND_TYPES } from "../../lib/interview/interviewTypes";
 
 test("every round type has words, and a list never exceeds what the engine keeps", () => {
   for (const t of ROUND_TYPES) {

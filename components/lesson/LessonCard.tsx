@@ -4,7 +4,7 @@ import { DeleteButton } from "@/components/lesson/DeleteButton";
 import { folderHref } from "@/components/lesson/LessonCrumbs";
 import { LessonThumb } from "@/components/lesson/LessonThumb";
 import { Card } from "@/components/ui";
-import { lessonMinutes, type FolderCard, type LessonEntry } from "@/lib/lessons";
+import { lessonMinutes, type FolderCard, type LessonEntry } from "@/lib/lesson/lessons";
 
 // The whole card is one click target: the title is a link stretched over the card (after:absolute after:inset-0), so the
 // delete button can sit in the card as a real button of its own, above the stretched link, and never inside the link.

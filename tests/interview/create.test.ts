@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createRounds } from "../../lib/interviewCreate";
-import { parseBuild } from "../../lib/interviewBuild";
-import { DEFAULT_PROGRESS } from "../../lib/progress";
-import { DEFAULT_SETTINGS, EMPTY_PROFILE } from "../../lib/interviewTypes";
+import { createRounds } from "../../lib/interview/interviewCreate";
+import { parseBuild } from "../../lib/interview/interviewBuild";
+import { DEFAULT_PROGRESS } from "../../lib/progress/progress";
+import { DEFAULT_SETTINGS, EMPTY_PROFILE } from "../../lib/interview/interviewTypes";
 
 const build = (body: unknown) => {
   const r = parseBuild(body);

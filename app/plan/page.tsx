@@ -1,7 +1,7 @@
 import { PlanView } from "@/components/plan/PlanView";
-import { listWeeks, readPlan, readSettings } from "@/lib/plan";
-import { browserSessions, getSessions, nextSessionNumber } from "@/lib/practice";
-import { dateString, isDateString, mondayOf } from "@/lib/planParse";
+import { listWeeks, readPlan, readSettings } from "@/lib/plan/plan";
+import { browserSessions, getSessions, nextSessionNumber } from "@/lib/practice/practice";
+import { dateString, isDateString, mondayOf } from "@/lib/plan/planParse";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Weekly Plan" };

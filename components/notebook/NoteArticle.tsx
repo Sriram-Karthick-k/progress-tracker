@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Clock, ListTree, CalendarDays } from "lucide-react";
-import type { LoadedNote } from "@/lib/notes";
+import type { LoadedNote } from "@/lib/notes/notes";
 import { NotebookContent } from "@/components/notebook/NotebookContent";
 import { NoteEditButton } from "@/components/notebook/NoteEditButton";
 import { LivePill } from "@/components/notebook/LivePill";
-import { RevisitFlag } from "@/components/RevisitFlag";
-import { noteProgressId } from "@/lib/noteBookmark";
+import { RevisitFlag } from "@/components/progress/RevisitFlag";
+import { noteProgressId } from "@/lib/notes/noteBookmark";
 import { TableOfContents, MobileContents } from "@/components/notebook/TableOfContents";
 import { ARTICLE_WIDTH, BOARD_WIDTH } from "@/components/notebook/layout";
 

@@ -10,7 +10,7 @@ const config: Config = {
   theme: {
     extend: {
       // --font-sans is Inter with the system fonts behind it; the Appearance page can switch it to system-only
-      // (globals.css defines it, lib/appearanceCss.ts overrides it).
+      // (globals.css defines it, lib/appearance/appearanceCss.ts overrides it).
       fontFamily: {
         sans: ["var(--font-sans)"],
       },

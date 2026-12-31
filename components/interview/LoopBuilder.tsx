@@ -15,10 +15,10 @@ import { EngineLine } from "./EngineLine";
 import { RoundRow, type TopicOptions } from "./RoundRow";
 import { useMediaQuery } from "./hooks/useMediaQuery";
 import { useVoiceEngine } from "./hooks/useVoiceEngine";
-import { PRESET_LABEL, PRESET_ROUNDS, totalMinutes, type RoundSpec } from "@/lib/interviewBuild";
-import { COMPANY_MAX, JOB_MAX, JOB_MIN } from "@/lib/interviewJob";
-import type { Plan } from "@/lib/interviewPlan";
-import { CEILING_VALUES, DEFAULT_TIME_BOX, INTERVIEWER_NAMES, PERSONAS, PRESETS, ROUNDS_MAX, type Ceiling, type Persona, type Preset } from "@/lib/interviewTypes";
+import { PRESET_LABEL, PRESET_ROUNDS, totalMinutes, type RoundSpec } from "@/lib/interview/interviewBuild";
+import { COMPANY_MAX, JOB_MAX, JOB_MIN } from "@/lib/interview/interviewJob";
+import type { Plan } from "@/lib/interview/interviewPlan";
+import { CEILING_VALUES, DEFAULT_TIME_BOX, INTERVIEWER_NAMES, PERSONAS, PRESETS, ROUNDS_MAX, type Ceiling, type Persona, type Preset } from "@/lib/interview/interviewTypes";
 
 const PRESET_NOTE: Record<Preset, string> = {
   auto: "Paste the job description, with the company if you like. The rounds are planned for that job.",

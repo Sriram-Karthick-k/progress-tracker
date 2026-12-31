@@ -1,7 +1,7 @@
 // Colours and small formatters shared by the report widgets. Class names are written out in full so Tailwind finds
 // them. Colour is never the only signal: every use also shows the label as text.
 
-import type { AffectLabel, Verdict } from "@/lib/interviewTypes";
+import type { AffectLabel, Verdict } from "@/lib/interview/interviewTypes";
 
 export const EMOTION_STYLE: Record<AffectLabel, { name: string; chip: string; fill: string }> = {
   confident: { name: "Confident", chip: "border-emerald-400/30 bg-emerald-500/15 text-emerald-300", fill: "bg-emerald-400" },

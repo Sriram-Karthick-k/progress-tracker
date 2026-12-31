@@ -3,11 +3,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Boxes, CalendarDays, Code2, Database, MessagesSquare, Network } from "lucide-react";
-import { EmptyState } from "@/components/EmptyState";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { Card, LoadMore, PAGE, PageHeader, useInfinite } from "@/components/ui";
-import { Ring } from "@/components/Ring";
-import { useProgress } from "@/components/ProgressProvider";
-import { formatTimeBox, isLongBox, type Session } from "@/lib/practiceParse";
+import { Ring } from "@/components/progress/Ring";
+import { useProgress } from "@/components/progress/ProgressProvider";
+import { formatTimeBox, isLongBox, type Session } from "@/lib/practice/practiceParse";
 import { deadlineLabel } from "./DeadlinePanel";
 import { SessionActions } from "./SessionActions";
 import { NewSessionButton, TRACK_LABEL, type Track } from "./NewSession";

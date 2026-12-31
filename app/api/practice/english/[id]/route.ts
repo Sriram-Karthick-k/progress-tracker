@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { endSession, withElapsed } from "@/lib/english";
-import { closePartner } from "@/lib/englishPartner";
-import { settled, startRecap } from "@/lib/englishRecap";
-import { englishStore } from "@/lib/englishStore";
-import { fail, guardWrite, isObject, loopNumber } from "@/lib/interviewRoute";
+import { endSession, withElapsed } from "@/lib/english/english";
+import { closePartner } from "@/lib/english/englishPartner";
+import { settled, startRecap } from "@/lib/english/englishRecap";
+import { englishStore } from "@/lib/english/englishStore";
+import { fail, guardWrite, isObject, loopNumber } from "@/lib/interview/interviewRoute";
 
 // /api/practice/english/{id}
 //   GET                          -> the conversation (a recap that has no job behind it any more is reported as failed)

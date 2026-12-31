@@ -13,7 +13,7 @@
 //   </layout>
 //
 // The placement is done by ELK (elkjs), a layout engine that orders the boxes to cut crossings and routes every line around the others with
-// right angles. ELK works asynchronously, so it runs once, when a lesson is made (lib/lessonGen.ts), and the lesson is saved with the result:
+// right angles. ELK works asynchronously, so it runs once, when a lesson is made (lib/lesson/lessonGen.ts), and the lesson is saved with the result:
 // the <layout> is replaced by shapes at exact positions, one overlay of lines and labels, and the animations of the video. Nothing about it
 // runs in the player. Server side only.
 

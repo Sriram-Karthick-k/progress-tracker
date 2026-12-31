@@ -1,16 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
-import { LOCAL_ONLY_MESSAGE, isLocalRequest } from "@/lib/localOnly";
-import { dropSessionDatabases } from "@/lib/mysqlEngine";
-import { blindProblems, deleteSession, getSessions, markCompleted, practiceExtras, practiceMembership, swapProblem, updateRow } from "@/lib/practice";
-import { deleteAnswers } from "@/lib/practiceAnswers";
-import { PRACTICE_STATUSES, publicSession, type PracticeStatus } from "@/lib/practiceParse";
+import { LOCAL_ONLY_MESSAGE, isLocalRequest } from "@/lib/server/localOnly";
+import { dropSessionDatabases } from "@/lib/practice/mysqlEngine";
+import { blindProblems, deleteSession, getSessions, markCompleted, practiceExtras, practiceMembership, swapProblem, updateRow } from "@/lib/practice/practice";
+import { deleteAnswers } from "@/lib/practice/practiceAnswers";
+import { PRACTICE_STATUSES, publicSession, type PracticeStatus } from "@/lib/practice/practiceParse";
 
 // GET  /api/practice  -> the DSA problems missing from the Problems list, which sessions each problem
 //                        is in, and which are still blind (the Problems page merges these in and hides
 //                        the pattern of a blind problem).
 // POST /api/practice  -> { session, q, status?, start? } writes the Status (and Start date/time) cell of
 //                        one row in that session's note (content/notes/practice/). The note is the one
-//                        source of truth; see updateRow in lib/practice.ts.
+//                        source of truth; see updateRow in lib/practice/practice.ts.
 // POST /api/practice  -> { session, completed: boolean } marks the whole session completed, or reopens it
 //                        (rows untouched; see markCompleted).
 // POST /api/practice  -> { session, q, swap: true } "I have already solved this one": the problem goes into the solved

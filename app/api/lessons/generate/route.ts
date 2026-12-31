@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { findClaude } from "@/lib/claudeRun";
-import { lessonJobView, startLessonJob, stopLessonJob } from "@/lib/lessonJob";
-import { LOCAL_ONLY_MESSAGE, isLocalRequest } from "@/lib/localOnly";
+import { findClaude } from "@/lib/claude/claudeRun";
+import { lessonJobView, startLessonJob, stopLessonJob } from "@/lib/lesson/lessonJob";
+import { LOCAL_ONLY_MESSAGE, isLocalRequest } from "@/lib/server/localOnly";
 
-// Making a video with Claude (lib/lessonJob.ts): Claude writes the lesson, it is saved in a folder, the voice-over is made.
+// Making a video with Claude (lib/lesson/lessonJob.ts): Claude writes the lesson, it is saved in a folder, the voice-over is made.
 //
 // GET     -> { available, job }  is the claude command there, and the current or last job
 // POST    -> { request, folder }  starts a job (one at a time). `folder` is where it goes unless the request names another one.

@@ -8,7 +8,7 @@ import { LiveNotes } from "@/components/notebook/LiveNotes";
 import { SearchJump } from "@/components/notebook/SearchJump";
 import { ReadAloud } from "@/components/notebook/ReadAloud";
 import { useKeepScroll } from "@/components/notebook/treeState";
-import type { NoteNode } from "@/lib/notes";
+import type { NoteNode } from "@/lib/notes/notes";
 import { IconButton, Button } from "@/components/ui";
 
 const isDesktop = () => typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches;

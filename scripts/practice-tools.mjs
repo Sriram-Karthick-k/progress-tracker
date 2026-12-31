@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Helper for whoever creates a practice session (an LLM, following content/notes/practice/overview.md).
-// It supplies FACTS, a random DRAW and CHECKS. What a session is about is decided by the draw (lib/practiceDraw.ts), not by the LLM:
+// It supplies FACTS, a random DRAW and CHECKS. What a session is about is decided by the draw (lib/practice/practiceDraw.ts), not by the LLM:
 // left to itself an LLM keeps picking the same patterns, the same SQL ideas and the same customers-and-orders tables.
 //
 //   node scripts/practice-tools.mjs pool --kind dsa|mysql|lld|hld --count <N> [--difficulty easy|medium] [--patterns "graph,dp"] [--seed 7] [--revisit]
@@ -34,13 +34,13 @@ process.removeAllListeners("warning");
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PRACTICE_DIR = process.env.PRACTICE_NOTES_DIR || path.join(ROOT, "content", "notes", "practice");
 const imp = (rel) => import(pathToFileURL(path.join(ROOT, rel)).href);
-const { PROBLEMS, PATTERN_ORDER } = await imp("lib/problems.ts");
-const { parseSession, formatTimeBox, SESSION_MAX, MINUTES_PER_ITEM } = await imp("lib/practiceParse.ts");
-const { fillPrompt } = await imp("lib/promptTemplate.ts");
+const { PROBLEMS, PATTERN_ORDER } = await imp("lib/problems/problems.ts");
+const { parseSession, formatTimeBox, SESSION_MAX, MINUTES_PER_ITEM } = await imp("lib/practice/practiceParse.ts");
+const { fillPrompt } = await imp("lib/claude/promptTemplate.ts");
 // the solved ledger (data/leetcode-solved.json): every problem known to be solved, from the Import panel, the sync and the swap button
 process.env.LEETCODE_SOLVED_FILE ||= path.join(ROOT, "data", "leetcode-solved.json");
-const { solvedNumbers, solvedEntry, ledgerSummary } = await imp("lib/leetcodeSolved.ts");
-const { makeRng, unmatchedRows, patternOf, buildCandidates, drawDsa, drawSql, drawDesign, domainUsage, describeDraw, conceptsOf, primaryConcept, normalizeSql, SQL_CONCEPTS, conceptById } = await imp("lib/practiceDraw.ts");
+const { solvedNumbers, solvedEntry, ledgerSummary } = await imp("lib/problems/leetcodeSolved.ts");
+const { makeRng, unmatchedRows, patternOf, buildCandidates, drawDsa, drawSql, drawDesign, domainUsage, describeDraw, conceptsOf, primaryConcept, normalizeSql, SQL_CONCEPTS, conceptById } = await imp("lib/practice/practiceDraw.ts");
 
 /* ------------------------------- shared helpers ------------------------------- */
 
@@ -494,7 +494,7 @@ const SQL_HINTS = /\b(window function|cte|common table expression|recursive|subq
 const SQL_FORBIDDEN = /\b(drop\s+(database|user|schema)|create\s+(database|schema|user)|alter\s+user|grant|revoke|set\s+global|load\s+data|into\s+(outfile|dumpfile)|shutdown|use\s+\w+\s*;|install\s+plugin|source\s)/i;
 
 async function checkMysql(n, c, md, ok, say) {
-  const eng = await imp("lib/mysqlEngine.ts");
+  const eng = await imp("lib/practice/mysqlEngine.ts");
 
   // statements, schemas and reference queries are all there, and say nothing about the technique
   for (const t of c.items) {

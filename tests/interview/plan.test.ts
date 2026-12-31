@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { JOB_MAX, JOB_MIN, generatePlan, parseJobInput, planPrompt, validatePlan } from "../../lib/interviewPlan";
-import { EMPTY_PROFILE } from "../../lib/interviewTypes";
+import { JOB_MAX, JOB_MIN, generatePlan, parseJobInput, planPrompt, validatePlan } from "../../lib/interview/interviewPlan";
+import { EMPTY_PROFILE } from "../../lib/interview/interviewTypes";
 
 const JD = "We are hiring a senior backend engineer to build payment services in Java and Spring Boot on AWS, using Kafka and PostgreSQL. You will own services end to end and mentor others.";
 

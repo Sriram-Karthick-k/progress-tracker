@@ -3,7 +3,7 @@
     python fetch_models.py --base 45 --span 45        every model (setup.ps1); skips what is already there
     python fetch_models.py --whisper base.en          one speech model (the benchmark asks for it when small.en is too slow)
 
-Output, one per line (lib/voiceSetupParse.ts reads it):  STEP models <percent> <message>   and   ERROR <message>
+Output, one per line (lib/voice/voiceSetupParse.ts reads it):  STEP models <percent> <message>   and   ERROR <message>
 Downloads go to a .part file first, so a stopped download is resumed from scratch for that file only, never half-used.
 """
 from __future__ import annotations

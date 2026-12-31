@@ -3,12 +3,12 @@ import { notFound } from "next/navigation";
 import { EnglishRecap } from "@/components/practice/english/EnglishRecap";
 import { EnglishRoom } from "@/components/practice/english/EnglishRoom";
 import { PcOnlyNotice } from "@/components/interview/PcOnlyNotice";
-import { settled } from "@/lib/englishRecap";
-import { englishStore } from "@/lib/englishStore";
-import { store } from "@/lib/interview";
-import { loopNumber } from "@/lib/interviewRoute";
-import { isLocalHost } from "@/lib/localOnly";
-import { HINT_MAX } from "@/lib/interviewVocab";
+import { settled } from "@/lib/english/englishRecap";
+import { englishStore } from "@/lib/english/englishStore";
+import { store } from "@/lib/interview/interview";
+import { loopNumber } from "@/lib/interview/interviewRoute";
+import { isLocalHost } from "@/lib/server/localOnly";
+import { HINT_MAX } from "@/lib/interview/interviewVocab";
 import type { Metadata } from "next";
 
 export function generateMetadata({ params }: { params: { id: string } }): Metadata {
