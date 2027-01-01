@@ -2253,7 +2253,7 @@
     "2026-12-29": 4,
     "2026-12-31": 2
   },
-  "lastRoute": "/practice/17",
+  "lastRoute": "/practice/trainer",
   "scroll": {
     "/problems?pattern=Two+Pointers": 0,
     "/problems?pattern=Sliding%20Window": 0,
@@ -2338,7 +2338,9 @@
     "/lessons/mysql-innodb-architecture": 0,
     "/practice/16": 0,
     "/problems?q=sum+of+le": 0,
-    "/practice/17": 0
+    "/practice/17": 0,
+    "/practice/english/3": 0,
+    "/practice/trainer": 0
   },
   "events": [
     {
@@ -6744,7 +6746,7 @@
   ],
   "leetcode": {
     "username": "user6175a",
-    "lastSync": 1798722844269,
+    "lastSync": 1798811442199,
     "lastAdded": 0
   }
 }
