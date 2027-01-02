@@ -2185,6 +2185,38 @@
       "notes": "",
       "attempts": 0,
       "touched": 1798703832000
+    },
+    "p-lc51": {
+      "status": "DONE",
+      "confidence": 0,
+      "revisit": false,
+      "notes": "",
+      "attempts": 0,
+      "touched": 1798896132000
+    },
+    "p-lc149": {
+      "status": "DONE",
+      "confidence": 0,
+      "revisit": false,
+      "notes": "",
+      "attempts": 0,
+      "touched": 1798895734000
+    },
+    "p-lc273": {
+      "status": "DONE",
+      "confidence": 0,
+      "revisit": false,
+      "notes": "",
+      "attempts": 0,
+      "touched": 1798896805000
+    },
+    "p-lc2444": {
+      "status": "DONE",
+      "confidence": 0,
+      "revisit": false,
+      "notes": "",
+      "attempts": 0,
+      "touched": 1798898511000
     }
   },
   "activity": {
@@ -2251,9 +2283,10 @@
     "2026-12-20": 1,
     "2026-12-28": 1,
     "2026-12-29": 4,
-    "2026-12-31": 2
+    "2026-12-31": 2,
+    "2027-01-02": 4
   },
-  "lastRoute": "/practice/trainer",
+  "lastRoute": "/practice/18",
   "scroll": {
     "/problems?pattern=Two+Pointers": 0,
     "/problems?pattern=Sliding%20Window": 0,
@@ -2262,7 +2295,7 @@
     "/cheatsheets": 0,
     "/problems?pattern=Fast+%26+Slow+Pointers": 771,
     "/problems?pattern=Prefix+Sum": 1134,
-    "/problems": 1300,
+    "/problems": 0,
     "/": 0,
     "/problems?pattern=Hashing+%2F+Hash+Map": 1757.77783203125,
     "/roadmap/dsa": 0,
@@ -2317,7 +2350,7 @@
     "/notebook/practice/overview": 0,
     "/interview/31/live": 0,
     "/practice/8": 44,
-    "/notebook/cheat-sheets/sql": 49349,
+    "/notebook/cheat-sheets/sql": 65444,
     "/notebook/system-design/pattern/hld/cqrs": 0,
     "/practice/9": 0,
     "/practice/10": 0,
@@ -2340,9 +2373,55 @@
     "/problems?q=sum+of+le": 0,
     "/practice/17": 0,
     "/practice/english/3": 0,
-    "/practice/trainer": 0
+    "/practice/trainer": 0,
+    "/lessons/event-sourcing-explained": 0,
+    "/practice/18": 400
   },
   "events": [
+    {
+      "id": "ev-1798898524951-m5og2k",
+      "ts": 1798898511000,
+      "itemId": "p-lc2444",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1798896825972-7tj2ye",
+      "ts": 1798896805000,
+      "itemId": "p-lc273",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1798896701620-4j2ldr",
+      "ts": 1798896132000,
+      "itemId": "p-lc51",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
+    {
+      "id": "ev-1798896701621-dtwnre",
+      "ts": 1798895734000,
+      "itemId": "p-lc149",
+      "changes": {
+        "status": {
+          "from": "TODO",
+          "to": "DONE"
+        }
+      }
+    },
     {
       "id": "ev-1798703826806-ibab1i",
       "ts": 1798703832000,
@@ -6698,55 +6777,11 @@
           "to": "LEARNING"
         }
       }
-    },
-    {
-      "id": "ev-1787017075891-zyokc8",
-      "ts": 1787017075891,
-      "itemId": "p-lc124",
-      "changes": {
-        "status": {
-          "from": "TODO",
-          "to": "ATTEMPTED"
-        }
-      }
-    },
-    {
-      "id": "ev-1787017075367-u8oyr6",
-      "ts": 1787017075367,
-      "itemId": "p-lc124",
-      "changes": {
-        "confidence": {
-          "from": 0,
-          "to": 3
-        }
-      }
-    },
-    {
-      "id": "ev-1787016064784-l0qfor",
-      "ts": 1787016064784,
-      "itemId": "p-lc230",
-      "changes": {
-        "revisit": {
-          "from": false,
-          "to": true
-        }
-      }
-    },
-    {
-      "id": "ev-1787016062962-k7uh5d",
-      "ts": 1787016062962,
-      "itemId": "p-lc450",
-      "changes": {
-        "revisit": {
-          "from": false,
-          "to": true
-        }
-      }
     }
   ],
   "leetcode": {
     "username": "user6175a",
-    "lastSync": 1798811442199,
+    "lastSync": 1798898579366,
     "lastAdded": 0
   }
 }
